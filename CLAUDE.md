@@ -78,18 +78,42 @@ Stack: TypeScript, React, Vite, Vitest. Hosted on GitHub Pages at `statementtota
 
 ## Architecture (target)
 
+The code has two halves: a **framework-free engine** (no React, no browser APIs beyond what tests can run in
+Node) and a **React front end organised by feature**, in the style of Kalin's What2Eat front end
+(`C:\Projects\Pro\What2Eat\frontend`).
+
 ```
 src/
-  core/         broker-neutral event model, Decimal helpers, Issue type
+  # Engine (pure TypeScript, unit-tested, never imports from app/, features/, contexts/ or components/)
+  core/         broker-neutral event model, Decimal helpers, dates, Issue type
   brokers/      one folder per broker; registry.ts lists available readers
   rates/        loading of the static BNB rate files shipped with the app (offline)
   tax/bg/       Bulgarian rules: conversion, weighted average, appendices, openQuestions.ts
+  pipeline/     files → readers → merge → enrich → calculate, called by the front end
+
+  # Front end (feature per folder)
+  app/          App.tsx, AppProviders.tsx, layout/ (page chrome: header, footer) — chrome lives only here
+  features/     one folder per feature, owning its components, hooks, reducer and UI types:
+                brokerPick/, upload/, check/, results/, manualEntry/ (step 5)
+  contexts/     state shared across features only; one folder per context with 4 files:
+                <X>ActionTypes.ts, <X>Reducer.ts (pure), <X>ContextProvider.tsx,
+                use<X>Context.ts (named actions; throws outside the provider). Example: contexts/language/
+  components/   shared presentational pieces used by more than one feature
+  lib/          small shared helpers for the UI (number and date formatting, clipboard)
   i18n/         bg.ts (default), en.ts (typed to the same keys)
-  ui/           wizard: Broker → Files → Check → Results (mirrors the NAP form)
   config.ts     app settings, including freeTierBrokerLimit
 scripts/        build-time tools (e.g. fetching BNB rates into data files)
 docs/plans/     implementation plans, one per step
 ```
+
+Front-end conventions (from What2Eat): state private to one feature lives inside that feature (same 4-file
+pattern when it needs a reducer); no business logic in JSX (it goes in hooks, reducers or the engine);
+components `PascalCase.tsx`, other files `camelCase.ts`; `.ts` unless the file has JSX; no TS `enum` (use
+union types or `as const`); every page works at 375px width. Step 1 put the header in `src/ui/` and the
+language context in `src/i18n/`; step 3 moves them to `app/layout/` and `contexts/language/`.
+
+**If a backend is ever added, it is C# with Clean Architecture** (as in What2Eat: Domain and Application in
+Core, Infrastructure separate, dependencies pointing inward). v1 has no backend.
 
 Pipeline: readers → merge and de-duplicate → validate (holdings never negative, unknown corporate actions
 stop the run) → enrich (ISIN, country, Sofia date) → tax module → results with explanations.
