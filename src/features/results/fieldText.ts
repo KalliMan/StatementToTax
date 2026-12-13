@@ -34,7 +34,8 @@ export function copyValue(field: ResultField, m: Messages): string {
     case 'date':
       return formatDate(field.value);
     case 'country':
-      return field.value; // the ISO code
+      // The NAP portal is in Bulgarian and lists countries by name. CHECK WITH NAP PORTAL (Jan 2027)
+      return countryName(field.value, 'bg');
     case 'text':
       return field.valueKey ? m.results.values[field.valueKey] : field.value;
   }
