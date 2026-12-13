@@ -1,0 +1,103 @@
+.step-title {
+  margin: 0 0 8px;
+  font-size: 24px;
+  line-height: 1.25;
+}
+
+.step-lead {
+  margin: 0 0 20px;
+  color: var(--color-muted);
+}
+
+.broker-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.broker-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: #ffffff;
+  color: var(--color-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.broker-card:hover:not(:disabled) {
+  border-color: var(--color-primary);
+}
+
+.broker-card.is-selected {
+  border: 2px solid var(--color-primary);
+  padding: 15px;
+  background: #e6f2ef;
+}
+
+.broker-card:disabled {
+  cursor: not-allowed;
+  background: #f4f4f1;
+  color: var(--color-muted);
+}
+
+.broker-card:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.broker-card-name {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.broker-card-files {
+  font-size: 14px;
+}
+
+.broker-card-status {
+  margin-top: auto;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-primary-dark);
+}
+
+.broker-card:disabled .broker-card-status {
+  color: var(--color-muted);
+}
+
+.broker-more {
+  margin: 16px 0 0;
+  font-size: 14px;
+  color: var(--color-muted);
+}
+
+.broker-more a {
+  color: var(--color-primary-dark);
+}
+
+.how-to {
+  margin-top: 24px;
+  padding: 16px 20px;
+  border-radius: 12px;
+  background: #f4f4f1;
+}
+
+.how-to-title {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+
+.how-to-list {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.how-to-list li + li {
+  margin-top: 6px;
+}

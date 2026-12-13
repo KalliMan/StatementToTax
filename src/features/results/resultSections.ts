@@ -1,0 +1,140 @@
+import type { Messages } from '../../i18n/bg';
+import type { CalcResult } from '../../tax/bg/results';
+
+export type OkCalcResult = Extract<CalcResult, { status: 'ok' }>;
+
+export type ResultSectionId = 'app5' | 'app8p1' | 'app8p3';
+export const resultSectionIds: readonly ResultSectionId[] = ['app5', 'app8p1', 'app8p3'];
+
+export type FieldLabelKey = keyof Messages['results']['fields'];
+export type FieldValueKey = keyof Messages['results']['values'];
+
+export interface ResultField {
+  id: string; // stable, e.g. 'app5.salePrice', 'app8p1.US0378331005.costEur'
+  labelKey: FieldLabelKey; // key into m.results.fields
+  value: string; // engine string (decimal with '.', ISO date, ISO country, code); for a valueKey field, the key itself
+  kind: 'amount' | 'quantity' | 'date' | 'country' | 'text';
+  currency?: string; // shown next to an amount that is not in euro
+  valueKey?: FieldValueKey; // text that comes from m.results.values (the text depends on the language)
+}
+
+export interface ResultBlock {
+  id: string;
+  titleParams: Record<string, string>; // app5: { code }; others: { n, name }
+  fields: ResultField[];
+}
+
+export interface ResultSection {
+  id: ResultSectionId;
+  blocks: ResultBlock[];
+}
+
+const amount = (id: string, labelKey: FieldLabelKey, value: string, currency?: string): ResultField => ({
+  id,
+  labelKey,
+  value,
+  kind: 'amount',
+  ...(currency === undefined ? {} : { currency }),
+});
+
+const text = (id: string, labelKey: FieldLabelKey, value: string): ResultField => ({
+  id,
+  labelKey,
+  value,
+  kind: 'text',
+});
+
+/** Turns the engine's result into the rows and fields of the NAP form. */
+export function buildSections(result: OkCalcResult): ResultSection[] {
+  const a5 = result.appendix5;
+  const app5: ResultSection = {
+    id: 'app5',
+    blocks: [
+      {
+        id: 'app5',
+        titleParams: { code: a5.code },
+        fields: [
+          amount('app5.salePrice', 'salePrice', a5.salePrice.value),
+          amount('app5.acquisitionCost', 'acquisitionCost', a5.acquisitionCost.value),
+          amount('app5.profit', 'profit', a5.profit.value),
+          amount('app5.loss', 'loss', a5.loss.value),
+        ],
+      },
+    ],
+  };
+
+  const app8p1: ResultSection = {
+    id: 'app8p1',
+    blocks: result.appendix8Part1.map((h, index) => {
+      const base = `app8p1.${h.instrumentKey}`;
+      return {
+        id: base,
+        titleParams: {
+          n: String(index + 1),
+          name: h.instrument.name ? `${h.instrument.symbol} · ${h.instrument.name}` : h.instrument.symbol,
+        },
+        fields: [
+          { id: `${base}.kind`, labelKey: 'kind', value: 'shares', kind: 'text', valueKey: 'shares' },
+          { id: `${base}.country`, labelKey: 'country', value: h.country, kind: 'country' },
+          { id: `${base}.quantity`, labelKey: 'quantity', value: h.quantity, kind: 'quantity' },
+          {
+            id: `${base}.acquisitionDate`,
+            labelKey: 'acquisitionDate',
+            value: h.acquisitionDate,
+            kind: 'date',
+          },
+          amount(`${base}.costOriginal`, 'costOriginal', h.costOriginal.amount, h.costOriginal.currency),
+          amount(`${base}.costEur`, 'costEur', h.costEur),
+        ],
+      };
+    }),
+  };
+
+  const app8p3: ResultSection = {
+    id: 'app8p3',
+    blocks: result.appendix8Part3.map((d, index) => {
+      const base = `app8p3.${d.instrumentKey}`;
+      const payer = d.instrument.name ?? d.instrument.symbol;
+      return {
+        id: base,
+        titleParams: { n: String(index + 1), name: payer },
+        fields: [
+          text(`${base}.payer`, 'payer', payer),
+          { id: `${base}.country`, labelKey: 'country', value: d.country, kind: 'country' },
+          text(`${base}.incomeCode`, 'incomeCode', d.incomeCode),
+          text(`${base}.methodCode`, 'methodCode', d.methodCode),
+          amount(`${base}.gross`, 'gross', d.gross),
+          amount(`${base}.foreignTax`, 'foreignTax', d.foreignTax),
+          amount(`${base}.allowedCredit`, 'allowedCredit', d.allowedCredit),
+          amount(`${base}.taxDue`, 'taxDue', d.taxDue),
+        ],
+      };
+    }),
+  };
+
+  return [app5, app8p1, app8p3];
+}
+
+/** The first field of the first section that has one, or null. */
+export function firstFieldId(sections: ResultSection[]): string | null {
+  for (const section of sections) {
+    const field = section.blocks[0]?.fields[0];
+    if (field) return field.id;
+  }
+  return null;
+}
+
+export function sectionFieldIds(section: ResultSection | undefined): string[] {
+  return section ? section.blocks.flatMap((b) => b.fields.map((f) => f.id)) : [];
+}
+
+export function findField(sections: ResultSection[], fieldId: string | null): ResultField | undefined {
+  if (fieldId === null) return undefined;
+  for (const section of sections) {
+    for (const block of section.blocks) {
+      const field = block.fields.find((f) => f.id === fieldId);
+      if (field) return field;
+    }
+  }
+  return undefined;
+}

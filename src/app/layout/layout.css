@@ -1,0 +1,48 @@
+.wizard {
+  display: grid;
+  gap: 16px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.wizard .card {
+  max-width: none;
+  width: 100%;
+  margin: 0;
+}
+
+.hero {
+  padding: 8px 4px 0;
+}
+
+.hero-title {
+  margin: 0 0 8px;
+  font-size: 26px;
+  line-height: 1.25;
+}
+
+.hero-lead {
+  margin: 0;
+  max-width: 760px;
+  color: var(--color-muted);
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 24px;
+  padding: 16px 24px 32px;
+  font-size: 13px;
+  color: var(--color-muted);
+}
+
+.footer a {
+  color: var(--color-primary-dark);
+}
+
+@media (max-width: 480px) {
+  .hero-title {
+    font-size: 21px;
+  }
+}

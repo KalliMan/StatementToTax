@@ -1,0 +1,94 @@
+import { useState, type ChangeEvent, type DragEvent } from 'react';
+import { IssueList } from '../../components/IssueList';
+import { WizardFooter } from '../../components/WizardFooter';
+import { useLanguageContext } from '../../contexts/language/useLanguageContext';
+import { useWizardContext } from '../../contexts/wizard/useWizardContext';
+import { canAdvance } from '../../contexts/wizard/WizardReducer';
+import { useUploadedFiles } from './useUploadedFiles';
+import './upload.css';
+
+export function UploadStep() {
+  const { m } = useLanguageContext();
+  const { state, goToStep } = useWizardContext();
+  const { rows, issues, readError, add, remove } = useUploadedFiles();
+  const [dragging, setDragging] = useState(false);
+
+  const onChoose = (event: ChangeEvent<HTMLInputElement>) => {
+    const input = event.currentTarget;
+    void add(Array.from(input.files ?? []));
+    input.value = ''; // the same file can be chosen again after it was removed
+  };
+
+  const onDrop = (event: DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    setDragging(false);
+    void add(Array.from(event.dataTransfer.files));
+  };
+
+  return (
+    <section className="upload" aria-labelledby="upload-title">
+      <h2 id="upload-title" className="step-title">
+        {m.upload.title}
+      </h2>
+      <p className="step-lead">{m.upload.lead}</p>
+
+      <div
+        className={`dropzone${dragging ? ' is-dragging' : ''}`}
+        onDragOver={(event) => {
+          event.preventDefault();
+          setDragging(true);
+        }}
+        onDragLeave={() => setDragging(false)}
+        onDrop={onDrop}
+      >
+        <p className="dropzone-title">{m.upload.dropHere}</p>
+        <p className="dropzone-or">
+          {m.upload.or}{' '}
+          <label className="dropzone-choose">
+            {m.upload.choose}
+            <input
+              type="file"
+              className="visually-hidden"
+              multiple
+              accept=".csv,text/csv"
+              onChange={onChoose}
+            />
+          </label>
+        </p>
+        <p className="dropzone-formats">{m.upload.formats}</p>
+      </div>
+
+      {readError ? (
+        <p className="upload-error" role="alert">
+          {readError}
+        </p>
+      ) : null}
+
+      {rows.length > 0 ? (
+        <ul className="file-list">
+          {rows.map((row) => (
+            <li key={row.id} className={`file-row file-row-${row.status}`}>
+              <div className="file-row-main">
+                <span className="file-row-name">{row.name}</span>
+                {row.status !== 'pending' ? (
+                  <span className={`file-status file-status-${row.status}`}>
+                    {m.upload.status[row.status]}
+                  </span>
+                ) : null}
+                {row.detail ? <span className="file-row-detail">{row.detail}</span> : null}
+              </div>
+              <button type="button" className="file-remove" onClick={() => remove(row.id)}>
+                {m.upload.remove}
+                <span className="visually-hidden"> {row.name}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+
+      <IssueList issues={issues} />
+
+      <WizardFooter onBack={() => goToStep(1)} onNext={() => goToStep(3)} nextDisabled={!canAdvance(state)} />
+    </section>
+  );
+}

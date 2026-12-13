@@ -1,12 +1,13 @@
-import { config } from '../config';
-import { format } from '../i18n/format';
-import { languages, useI18n, type Language } from '../i18n/context';
+import { languages, type Language } from '../../contexts/language/LanguageActionTypes';
+import { useLanguageContext } from '../../contexts/language/useLanguageContext';
+import { config } from '../../config';
+import { format } from '../../i18n/format';
 
 // Language names are shown in their own language and are not translated.
 const languageButtonLabels: Record<Language, string> = { bg: 'БГ', en: 'EN' };
 
 export function Header() {
-  const { lang, setLang, m } = useI18n();
+  const { lang, setLanguage, m } = useLanguageContext();
 
   return (
     <header className="header">
@@ -43,7 +44,7 @@ export function Header() {
               type="button"
               className="lang-button"
               aria-pressed={lang === code}
-              onClick={() => setLang(code)}
+              onClick={() => setLanguage(code)}
             >
               {languageButtonLabels[code]}
             </button>

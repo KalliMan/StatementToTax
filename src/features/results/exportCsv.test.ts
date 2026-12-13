@@ -1,0 +1,68 @@
+import { beforeAll, describe, expect, it } from 'vitest';
+import { bg } from '../../i18n/bg';
+import { en } from '../../i18n/en';
+import { csvDownload, resultsToCsv } from './exportCsv';
+import { fixtureResult } from './fixtureResult';
+import { buildSections, type ResultSection } from './resultSections';
+
+let sections: ResultSection[];
+
+beforeAll(async () => {
+  sections = buildSections(await fixtureResult());
+});
+
+describe('resultsToCsv', () => {
+  it('starts with the header and uses CRLF', () => {
+    const csv = resultsToCsv(sections, bg);
+    expect(csv.startsWith('Раздел;Ред;Поле;Стойност\r\n')).toBe(true);
+    expect(csv.endsWith('\r\n')).toBe(true);
+  });
+
+  it('writes a known line with a dot as the decimal separator', () => {
+    const lines = resultsToCsv(sections, bg).split('\r\n');
+    expect(lines).toContain('Приложение 5 · Таблица 2;Код 508;Продажна цена;213.91');
+  });
+
+  it('writes the currency after an amount that is not in euro, dates as day.month.year and the text of a value', () => {
+    const lines = resultsToCsv(sections, bg).split('\r\n');
+    expect(lines).toContain(
+      'Приложение 8 · Част I;Ред 1 · AAPL · Apple Inc;Обща цена на придобиване в съответната валута;200.00 USD',
+    );
+    expect(lines).toContain('Приложение 8 · Част I;Ред 1 · AAPL · Apple Inc;Дата на придобиване;01.12.2025');
+    expect(lines).toContain('Приложение 8 · Част I;Ред 1 · AAPL · Apple Inc;Вид;Акции');
+  });
+
+  it('follows the interface language', () => {
+    const csv = resultsToCsv(sections, en);
+    expect(csv.split('\r\n')[0]).toBe('Section;Row;Field;Value');
+    expect(csv).toContain('Appendix 5 · Table 2;Code 508;Sale price;213.91');
+  });
+
+  it('quotes a cell that contains the separator and does not let text start like a formula', () => {
+    const odd: ResultSection[] = [
+      {
+        id: 'app8p3',
+        blocks: [
+          {
+            id: 'x',
+            titleParams: { n: '1', name: 'A; "B"' },
+            fields: [{ id: 'x.payer', labelKey: 'payer', value: '=SUM(A1)', kind: 'text' }],
+          },
+        ],
+      },
+    ];
+    const lines = resultsToCsv(odd, bg).split('\r\n');
+    expect(lines[1]).toBe(
+      'Приложение 8 · Част III;"Ред 1 · A; ""B""";Наименование на лицето, изплатило дохода;\'=SUM(A1)',
+    );
+  });
+});
+
+describe('csvDownload', () => {
+  it('names the file by tax year and starts it with a byte order mark', () => {
+    const file = csvDownload(sections, bg, 2026);
+    expect(file.filename).toBe('statementtotax-2026.csv');
+    expect(file.text.charCodeAt(0)).toBe(0xfeff);
+    expect(file.mime).toBe('text/csv;charset=utf-8');
+  });
+});

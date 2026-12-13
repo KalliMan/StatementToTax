@@ -1,0 +1,222 @@
+import type { Messages } from '../../i18n/bg';
+import { Dec } from '../../core/decimal';
+import type { Conversion } from '../../tax/bg/conversion';
+import { EUR_BGN } from '../../tax/bg/rules';
+import type { SourceRef } from '../../core/events';
+import type { DividendRow, HoldingRow, SaleDetail } from '../../tax/bg/results';
+import type { OkCalcResult } from './resultSections';
+
+/** Keys of `m.explain` that are lines (the two country source names are parts of a line). */
+export type ExplainKey = Exclude<keyof Messages['explain'], 'countryFromFile' | 'countryFromUser'>;
+
+export interface ExplainLine {
+  key: ExplainKey;
+  params: Record<string, string>; // engine strings; the component formats amounts and dates by language
+}
+
+export interface ExplainOptions {
+  /** Upper-case symbols whose country the user chose (they are not in the broker files). */
+  userCountrySymbols?: readonly string[];
+}
+
+const line = (key: ExplainKey, params: Record<string, string>): ExplainLine => ({ key, params });
+
+const sourceLine = (source: SourceRef): ExplainLine =>
+  line('source', { file: source.file, row: String(source.row) });
+
+/** The conversion of one amount to euro: the rate and its date, the leva step before 2026, and the euro result. */
+// OPEN QUESTION: no-rate-day
+// OPEN QUESTION: leva-cost-rounding
+function conversionLines(c: Conversion): ExplainLine[] {
+  const { amount, currency } = c.original;
+  const quote = c.quote;
+  if (quote) {
+    if (c.bgn === undefined) {
+      const lines = [
+        line('convertEur', { amount, currency, rate: quote.rate, rateDate: quote.rateDate, eur: c.eur }),
+      ];
+      if (quote.noRateDay) {
+        lines.push(line('noRateDay', { date: quote.requestedDate, rateDate: quote.rateDate }));
+      }
+      return lines;
+    }
+    const lines = [
+      line('convertBgn', {
+        amount,
+        currency,
+        rate: quote.rate,
+        unit: `${quote.unit} ${currency}`,
+        rateDate: quote.rateDate,
+        bgn: c.bgn,
+        eur: c.eur,
+      }),
+    ];
+    if (quote.noRateDay) {
+      lines.push(line('noRateDay', { date: quote.requestedDate, rateDate: quote.rateDate }));
+    }
+    return lines;
+  }
+  // No quote: the amount is in euro or in leva, which are tied by the fixed rate.
+  if (c.bgn !== undefined) {
+    const rate = currency === 'EUR' ? EUR_BGN : '1';
+    return [
+      line('convertBgn', {
+        amount,
+        currency,
+        rate,
+        unit: `1 ${currency}`,
+        rateDate: c.date,
+        bgn: c.bgn,
+        eur: c.eur,
+      }),
+    ];
+  }
+  if (currency === 'BGN') {
+    return [line('convertEur', { amount, currency, rate: EUR_BGN, rateDate: c.date, eur: c.eur })];
+  }
+  return []; // euro in 2026 or later: nothing to convert
+}
+
+const isPositive = (value: string): boolean => new Dec(value).gt(0);
+const isNegative = (value: string): boolean => new Dec(value).lt(0);
+
+function saleProceedsLines(sale: SaleDetail): ExplainLine[] {
+  return [
+    line('saleProceeds', {
+      date: sale.date,
+      symbol: sale.instrument.symbol,
+      quantity: sale.quantity,
+    }),
+    ...sale.salePrice.conversions.flatMap(conversionLines),
+    sourceLine(sale.source),
+  ];
+}
+
+function saleCostLines(sale: SaleDetail): ExplainLine[] {
+  return [
+    line('saleCost', {
+      symbol: sale.instrument.symbol,
+      quantity: sale.quantity,
+      average: sale.cost.averageEurPerShareBefore,
+      cost: sale.cost.eur,
+    }),
+    sourceLine(sale.source),
+  ];
+}
+
+function saleGainLines(sale: SaleDetail): ExplainLine[] {
+  return [
+    line('saleGain', { date: sale.date, symbol: sale.instrument.symbol, gain: sale.gain }),
+    sourceLine(sale.source),
+  ];
+}
+
+function appendix5Lines(result: OkCalcResult, field: string): ExplainLine[] {
+  switch (field) {
+    case 'salePrice':
+      return [
+        line('salesCount', { count: String(result.sales.length) }),
+        ...result.sales.flatMap(saleProceedsLines),
+      ];
+    case 'acquisitionCost':
+      return result.sales.flatMap(saleCostLines);
+    case 'profit': {
+      const gains = result.sales.filter((s) => isPositive(s.gain));
+      return [line('gainsCount', { count: String(gains.length) }), ...gains.flatMap(saleGainLines)];
+    }
+    case 'loss': {
+      const losses = result.sales.filter((s) => isNegative(s.gain));
+      return [line('lossesCount', { count: String(losses.length) }), ...losses.flatMap(saleGainLines)];
+    }
+    default:
+      return [];
+  }
+}
+
+function countryLine(symbol: string, options: ExplainOptions): ExplainLine {
+  const fromUser = options.userCountrySymbols?.includes(symbol.toUpperCase()) ?? false;
+  return line('countrySource', { source: fromUser ? 'user' : 'file' });
+}
+
+function holdingLines(holding: HoldingRow, field: string, options: ExplainOptions): ExplainLine[] {
+  switch (field) {
+    case 'country':
+      return [countryLine(holding.instrument.symbol, options)];
+    case 'quantity':
+    case 'acquisitionDate':
+    case 'costOriginal':
+    case 'costEur':
+      return [
+        ...holding.lots.flatMap((lot) => [
+          line('lot', {
+            date: lot.date,
+            quantity: lot.quantity,
+            amount: lot.costOriginal.amount,
+            currency: lot.costOriginal.currency,
+          }),
+          ...lot.conversions.flatMap(conversionLines),
+          sourceLine(lot.source),
+        ]),
+        line('averageNote', {}),
+      ];
+    default:
+      return [];
+  }
+}
+
+function dividendLines(row: DividendRow, field: string, options: ExplainOptions): ExplainLine[] {
+  switch (field) {
+    case 'country':
+      return [countryLine(row.instrument.symbol, options)];
+    case 'gross':
+    case 'foreignTax':
+    case 'allowedCredit':
+    case 'taxDue':
+      return [
+        ...row.items.flatMap((item) => [
+          line('dividend', {
+            date: item.date,
+            gross: item.gross.original.amount,
+            tax: item.tax.original.amount,
+            currency: item.gross.original.currency,
+          }),
+          ...conversionLines(item.gross),
+          ...conversionLines(item.tax),
+          sourceLine(item.source),
+        ]),
+        line('bgTax', { gross: row.gross, bgTax: row.bgTax }),
+        line('credit', { foreignTax: row.foreignTax, bgTax: row.bgTax, credit: row.allowedCredit }),
+        line('due', { bgTax: row.bgTax, credit: row.allowedCredit, due: row.taxDue }),
+      ];
+    default:
+      return [];
+  }
+}
+
+/** Splits 'app8p1.<instrument key>.<field>' at the first and the last dot (a symbol may contain dots). */
+function splitRowId(fieldId: string): { key: string; field: string } | null {
+  const first = fieldId.indexOf('.');
+  const last = fieldId.lastIndexOf('.');
+  if (first < 0 || last <= first) return null;
+  return { key: fieldId.slice(first + 1, last), field: fieldId.slice(last + 1) };
+}
+
+/** The lines that explain where the value of a field comes from. An unknown field gives no lines. */
+export function explainField(
+  result: OkCalcResult,
+  fieldId: string,
+  options: ExplainOptions = {},
+): ExplainLine[] {
+  if (fieldId.startsWith('app5.')) return appendix5Lines(result, fieldId.slice('app5.'.length));
+  const row = splitRowId(fieldId);
+  if (row === null) return [];
+  if (fieldId.startsWith('app8p1.')) {
+    const holding = result.appendix8Part1.find((h) => h.instrumentKey === row.key);
+    return holding ? holdingLines(holding, row.field, options) : [];
+  }
+  if (fieldId.startsWith('app8p3.')) {
+    const dividend = result.appendix8Part3.find((d) => d.instrumentKey === row.key);
+    return dividend ? dividendLines(dividend, row.field, options) : [];
+  }
+  return [];
+}
