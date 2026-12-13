@@ -42,6 +42,7 @@ describe('open questions registry', () => {
       'revolut-dividend-mismatch': ['date', 'pnlNet', 'statementNet', 'symbol'],
       'revolut-tax-correction': ['amount', 'symbol'],
       'instrument-conflict': ['isins', 'symbol'],
+      'country-conflict': ['countries', 'symbol'],
       'broker-limit': ['limit'],
     };
     const texts = bg.issues as Record<string, string>;

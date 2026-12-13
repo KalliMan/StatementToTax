@@ -197,6 +197,20 @@ describe('enrich', () => {
     ]);
   });
 
+  it('blocks when one symbol has two countries', () => {
+    const { issues } = enrich(
+      [],
+      [
+        { symbol: 'X', country: 'LU' },
+        { symbol: 'x', country: 'IE' },
+      ],
+      { countries: {} },
+    );
+    expect(issues).toMatchObject([
+      { severity: 'blocking', code: 'country-conflict', params: { symbol: 'X', countries: 'LU, IE' } },
+    ]);
+  });
+
   it('adds ISIN, name and country of a known symbol, case-insensitively', () => {
     const { events } = enrich(
       [buy('aapl')],

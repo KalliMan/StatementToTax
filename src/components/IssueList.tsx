@@ -14,7 +14,9 @@ export function IssueList({ issues }: { issues: Issue[] }) {
       {issues.map((issue, index) => (
         <li key={index} className={`issue issue-${issue.severity}`}>
           <p className="issue-message">{issueMessage(issue, m)}</p>
-          {issue.source && issue.source.file !== '' && issue.source.row > 0 ? (
+          {issue.source && issue.source.broker === 'manual' && issue.source.row > 0 ? (
+            <p className="issue-where">{format(m.check.whereManual, { row: issue.source.row })}</p>
+          ) : issue.source && issue.source.file !== '' && issue.source.row > 0 ? (
             <p className="issue-where">
               {format(m.check.where, { file: issue.source.file, row: issue.source.row })}
             </p>

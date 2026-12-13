@@ -55,6 +55,8 @@ export const en: Messages = {
       'Dividend of {symbol} on {date}: the net amount in the account statement ({statementNet}) differs from the one in "Profit and loss" ({pnlNet}). Check the files and download them again.',
     'revolut-tax-correction':
       'A dividend tax correction for {symbol} of {amount} has no opposite row that cancels it. The calculation was stopped so that you do not get a wrong amount. Check the row and handle the case by hand, ideally with an accountant.',
+    'country-conflict':
+      'Different countries are given for {symbol}: {countries}. Check your manual entries and files and keep one country.',
     'instrument-conflict':
       'The symbol {symbol} has different ISINs in the files ({isins}). Check the files: one symbol must be one security.',
     'broker-limit':
@@ -167,6 +169,7 @@ export const en: Messages = {
     failed: 'The calculation failed: {message}',
     blockedTitle: 'The calculation was stopped: {count} problem(s)',
     where: '{file}, row {row}',
+    whereManual: 'Entered by hand, entry {row}',
     countriesTitle: 'Which country is the issuer in?',
     countriesLead: 'The files do not contain the country for these securities. Appendix 8 needs it.',
     chooseCountry: 'Choose a country',
