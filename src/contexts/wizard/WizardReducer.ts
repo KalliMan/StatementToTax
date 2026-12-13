@@ -1,3 +1,5 @@
+import type { ManualEntry } from '../../brokers/manual';
+import { MANUAL_BROKER } from '../../brokers/manual';
 import { config } from '../../config';
 import {
   buildSections,
@@ -13,6 +15,7 @@ export interface WizardState {
   maxReachedStep: WizardStep;
   brokers: string[]; // selected broker ids
   files: UploadedFile[];
+  manualEntries: ManualEntry[]; // typed by the user; never stored anywhere
   prepared: PreparedInput | null;
   answers: UserAnswers;
   calculating: boolean;
@@ -27,6 +30,7 @@ export const initialWizardState: WizardState = {
   maxReachedStep: 1,
   brokers: [],
   files: [],
+  manualEntries: [],
   prepared: null,
   answers: { countries: {} },
   calculating: false,
@@ -48,6 +52,8 @@ function staleResults(
   };
 }
 
+const countFileBrokers = (brokers: string[]): number => brokers.filter((id) => id !== MANUAL_BROKER).length;
+
 export function wizardReducer(state: WizardState, action: WizardAction): WizardState {
   switch (action.type) {
     case 'GO_TO_STEP': {
@@ -63,8 +69,11 @@ export function wizardReducer(state: WizardState, action: WizardAction): WizardS
       if (state.brokers.includes(action.brokerId)) {
         return { ...state, brokers: state.brokers.filter((id) => id !== action.brokerId) };
       }
+      // Manual entry is not a broker file: it never counts toward the limit.
       const limit = config.freeTierBrokerLimit;
-      if (limit !== null && state.brokers.length >= limit) return state;
+      if (action.brokerId !== MANUAL_BROKER && limit !== null && countFileBrokers(state.brokers) >= limit) {
+        return state;
+      }
       return { ...state, brokers: [...state.brokers, action.brokerId] };
     }
 
@@ -73,6 +82,26 @@ export function wizardReducer(state: WizardState, action: WizardAction): WizardS
 
     case 'REMOVE_FILE':
       return { ...state, files: state.files.filter((f) => f.id !== action.id), ...staleResults(state) };
+
+    case 'ADD_MANUAL_ENTRY':
+      return { ...state, manualEntries: [...state.manualEntries, action.entry], ...staleResults(state) };
+
+    case 'UPDATE_MANUAL_ENTRY':
+      return {
+        ...state,
+        manualEntries: state.manualEntries.map((e) => (e.id === action.entry.id ? action.entry : e)),
+        ...staleResults(state),
+      };
+
+    case 'REMOVE_MANUAL_ENTRY':
+      return {
+        ...state,
+        manualEntries: state.manualEntries.filter((e) => e.id !== action.id),
+        ...staleResults(state),
+      };
+
+    case 'SET_MANUAL_ENTRIES':
+      return { ...state, manualEntries: action.entries, ...staleResults(state) };
 
     case 'SET_PREPARED':
       return { ...state, prepared: action.prepared };
@@ -121,9 +150,10 @@ export function canAdvance(state: WizardState): boolean {
     case 2: {
       const prepared = state.prepared;
       if (prepared === null) return false;
-      const recognized = prepared.files.some((f) => f.status === 'recognized');
+      const hasInput =
+        prepared.files.some((f) => f.status === 'recognized') || state.manualEntries.length > 0;
       const blocking = prepared.issues.some((i) => i.severity === 'blocking');
-      return recognized && !blocking;
+      return hasInput && !blocking;
     }
     case 3:
       return state.outcome?.status === 'ok';

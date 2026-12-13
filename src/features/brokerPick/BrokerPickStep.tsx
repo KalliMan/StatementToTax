@@ -8,18 +8,19 @@ import './brokerPick.css';
 
 const ISSUES_URL = 'https://github.com/KalliMan/StatementToTax/issues/new';
 
-// Revolut is the only reader so far; E*Trade arrives in step 4 and manual entry in step 5.
+// Revolut is the only file reader so far; E*Trade arrives in step 4. Manual entry needs no file.
 const brokerCards = [
   { id: 'revolut', available: true },
   { id: 'etrade', available: false },
-  { id: 'manual', available: false },
+  { id: 'manual', available: true },
 ] as const;
 
 export function BrokerPickStep() {
   const { m } = useLanguageContext();
   const { state, toggleBroker, goToStep } = useWizardContext();
   const limit = config.freeTierBrokerLimit;
-  const limitReached = limit !== null && state.brokers.length >= limit;
+  // Manual entry is not a broker file: it never counts toward the limit.
+  const limitReached = limit !== null && state.brokers.filter((id) => id !== 'manual').length >= limit;
   const showRevolutHowTo = state.brokers.includes('revolut');
 
   return (
@@ -32,7 +33,7 @@ export function BrokerPickStep() {
       <div className="broker-cards">
         {brokerCards.map((card) => {
           const selected = state.brokers.includes(card.id);
-          const blockedByLimit = card.available && !selected && limitReached;
+          const blockedByLimit = card.id !== 'manual' && card.available && !selected && limitReached;
           const disabled = !card.available || blockedByLimit;
           return (
             <button

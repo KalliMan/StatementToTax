@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import statementText from '../brokers/revolut/fixtures/account-statement.csv?raw';
 import pnlUsdText from '../brokers/revolut/fixtures/pnl-usd.csv?raw';
+import type { ManualEntry } from '../brokers/manual';
 import type { BrokerEvent } from '../core/events';
 import { checkBrokerLimit, compute, detectFiles, enrich, instrumentsNeedingCountry, prepare } from './index';
 import type { FileReport } from './index';
@@ -196,6 +197,20 @@ describe('enrich', () => {
     ]);
   });
 
+  it('blocks when one symbol has two countries', () => {
+    const { issues } = enrich(
+      [],
+      [
+        { symbol: 'X', country: 'LU' },
+        { symbol: 'x', country: 'IE' },
+      ],
+      { countries: {} },
+    );
+    expect(issues).toMatchObject([
+      { severity: 'blocking', code: 'country-conflict', params: { symbol: 'X', countries: 'LU, IE' } },
+    ]);
+  });
+
   it('adds ISIN, name and country of a known symbol, case-insensitively', () => {
     const { events } = enrich(
       [buy('aapl')],
@@ -276,5 +291,89 @@ describe('instrumentsNeedingCountry', () => {
       event('e3', 'SELL', '2026-01-07', { instrument: { symbol: 'S' }, quantity: '2', gross: eur }),
     ];
     expect(instrumentsNeedingCountry(events, 2026)).toEqual([]);
+  });
+});
+
+describe('manual entries', () => {
+  const lot = (over: Partial<ManualEntry> = {}): ManualEntry =>
+    ({
+      id: 'lot-1',
+      kind: 'lot',
+      label: 'ACME',
+      country: 'US',
+      instrumentKind: 'share',
+      date: '2026-01-05',
+      currency: 'USD',
+      quantity: '10',
+      totalCost: '1000',
+      ...over,
+    }) as ManualEntry;
+  const sale: ManualEntry = {
+    id: 'sale-1',
+    kind: 'sale',
+    label: 'ACME',
+    country: 'US',
+    instrumentKind: 'share',
+    date: '2026-01-12',
+    currency: 'USD',
+    quantity: '4',
+    proceeds: '480',
+  };
+
+  it('adds the events and instruments of the entries without any file', () => {
+    const prepared = prepare([], 2026, [lot(), sale]);
+    expect(prepared.files).toEqual([]);
+    expect(prepared.issues).toEqual([]);
+    expect(prepared.events.map((e) => [e.id, e.type, e.source.row])).toEqual([
+      ['manual:lot-1', 'BUY', 1],
+      ['manual:sale-1', 'SELL', 2],
+    ]);
+    expect(prepared.instruments).toHaveLength(2);
+  });
+
+  it('calculates from manual entries alone, with the country known and no question asked', async () => {
+    const outcome = await compute(prepare([], 2026, [lot(), sale]), { countries: {} });
+    if (outcome.status !== 'ok') throw new Error(`expected ok, got ${JSON.stringify(outcome)}`);
+    const { result } = outcome;
+    expect(result.appendix5.salePrice.value).toBe('410.54');
+    expect(result.appendix5.acquisitionCost.value).toBe('342.94');
+    expect(result.appendix5.profit.value).toBe('67.60');
+    expect(result.appendix8Part1).toHaveLength(1);
+    expect(result.appendix8Part1[0]).toMatchObject({
+      instrument: { symbol: 'ACME' },
+      country: 'US',
+      quantity: '6',
+      costOriginal: { amount: '600.00', currency: 'USD' },
+      costEur: '514.40',
+    });
+  });
+
+  it('leaves a held contractual fund out of Appendix 8 Part I', async () => {
+    const fund = lot({
+      label: 'DSK1',
+      country: 'LU',
+      instrumentKind: 'fund',
+      currency: 'EUR',
+      date: '2025-03-14',
+    });
+    const outcome = await compute(prepare([], 2026, [fund]), { countries: {} });
+    if (outcome.status !== 'ok') throw new Error(`expected ok, got ${JSON.stringify(outcome)}`);
+    expect(outcome.result.appendix8Part1).toEqual([]);
+  });
+
+  it('still blocks a manual sale with no holding behind it', async () => {
+    const outcome = await compute(prepare([], 2026, [sale]), { countries: {} });
+    expect(outcome.status).toBe('blocked');
+    if (outcome.status === 'blocked') expect(outcome.issues.map((i) => i.code)).toEqual(['holding-negative']);
+  });
+
+  it('works next to files and takes the ISIN from another entry of the same symbol', async () => {
+    const prepared = prepare([statement, pnl], 2026, [
+      lot({ label: 'XYZ', isin: 'US0000000002' }),
+      { ...sale, label: 'xyz' },
+    ]);
+    const outcome = await compute(prepared, { countries: {} });
+    if (outcome.status !== 'ok') throw new Error(`expected ok, got ${JSON.stringify(outcome)}`);
+    expect(outcome.result.appendix8Part1.map((h) => h.instrument.symbol)).toEqual(['AAPL', 'MSFT', 'XYZ']);
   });
 });

@@ -3,6 +3,8 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import statementText from '../brokers/revolut/fixtures/account-statement.csv?raw';
 import pnlUsdText from '../brokers/revolut/fixtures/pnl-usd.csv?raw';
+import { entriesToJson } from '../brokers/manual';
+import type { ManualEntry } from '../brokers/manual';
 import { bg } from '../i18n/bg';
 import { en } from '../i18n/en';
 import { format } from '../i18n/format';
@@ -175,5 +177,141 @@ describe('App', () => {
 
     await user.click(screen.getByRole('button', { name: new RegExp(bg.upload.remove) }));
     expect(screen.queryByText(bg.upload.status.pdf)).not.toBeInTheDocument();
+  });
+
+  describe('manual entry', () => {
+    type User = ReturnType<typeof userEvent.setup>;
+    const t = bg.manualEntry;
+
+    async function chooseManualAndGoToUpload(user: User) {
+      await user.click(screen.getByRole('button', { name: /Ръчно въвеждане/ }));
+      await user.click(nextButton());
+    }
+
+    async function fillCommon(user: User, date: string) {
+      await user.type(screen.getByLabelText(t.fields.label), 'ACME');
+      await user.selectOptions(screen.getByLabelText(t.fields.country), 'US');
+      await user.type(screen.getByLabelText(t.fields.date), date);
+      await user.selectOptions(screen.getByLabelText(t.fields.currency), 'USD');
+    }
+
+    it('is selectable at the first step and opens the panel at the second', async () => {
+      const user = userEvent.setup();
+      renderApp();
+      expect(screen.getByRole('button', { name: /Ръчно въвеждане/ })).toBeEnabled();
+      await chooseManualAndGoToUpload(user);
+      expect(screen.getByRole('heading', { level: 3, name: t.title })).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: t.open })).not.toBeInTheDocument();
+      expect(nextButton()).toBeDisabled();
+    });
+
+    it('opens the panel from the button when a file broker was chosen', async () => {
+      const user = userEvent.setup();
+      renderApp();
+      await chooseRevolutAndGoToUpload(user);
+      expect(screen.queryByRole('heading', { level: 3, name: t.title })).not.toBeInTheDocument();
+      await user.click(screen.getByRole('button', { name: t.open }));
+      expect(screen.getByRole('heading', { level: 3, name: t.title })).toBeInTheDocument();
+    });
+
+    it('shows the error under a field, links it with aria-describedby, and adds nothing', async () => {
+      const user = userEvent.setup();
+      renderApp();
+      await chooseManualAndGoToUpload(user);
+
+      await user.click(screen.getByRole('button', { name: t.add }));
+
+      const label = screen.getByLabelText(t.fields.label);
+      expect(label).toHaveAttribute('aria-invalid', 'true');
+      expect(label).toHaveAccessibleDescription(t.errors.required);
+      expect(label).toHaveFocus();
+      expect(screen.getByLabelText(t.fields.country)).toHaveAccessibleDescription(t.errors.unknownCountry);
+      expect(screen.getByText(t.empty)).toBeInTheDocument();
+      expect(nextButton()).toBeDisabled();
+    });
+
+    it('enters a purchase and a sale by hand and explains the result by entry number', async () => {
+      const user = userEvent.setup();
+      renderApp();
+      await chooseManualAndGoToUpload(user);
+
+      await fillCommon(user, '2026-01-05');
+      await user.type(screen.getByLabelText(t.fields.quantity), '10');
+      await user.type(screen.getByLabelText(t.fields.totalCost), '1000');
+      await user.click(screen.getByRole('button', { name: t.add }));
+      expect(screen.queryByText(t.empty)).not.toBeInTheDocument();
+
+      await user.click(screen.getByRole('button', { name: t.kinds.sale }));
+      await fillCommon(user, '2026-01-12');
+      await user.type(screen.getByLabelText(t.fields.quantity), '4');
+      await user.type(screen.getByLabelText(t.fields.proceeds), '480');
+      await user.click(screen.getByRole('button', { name: t.add }));
+
+      const table = screen.getByRole('table');
+      expect(within(table).getAllByRole('row')).toHaveLength(3); // header and two entries
+      expect(nextButton()).toBeEnabled();
+
+      await user.click(nextButton());
+      expect(await screen.findByText(bg.check.allGood)).toBeInTheDocument();
+      await user.click(nextButton());
+
+      expect(screen.getAllByText('410,54').length).toBeGreaterThan(0);
+      expect(screen.getByText(/Ръчно въведено, запис 2/)).toBeInTheDocument();
+    });
+
+    it('edits an entry and removes another', async () => {
+      const user = userEvent.setup();
+      renderApp();
+      await chooseManualAndGoToUpload(user);
+      await fillCommon(user, '2026-01-05');
+      await user.type(screen.getByLabelText(t.fields.quantity), '10');
+      await user.type(screen.getByLabelText(t.fields.totalCost), '1000');
+      await user.click(screen.getByRole('button', { name: t.add }));
+
+      await user.click(screen.getByRole('button', { name: new RegExp(t.edit) }));
+      expect(screen.getByLabelText(t.fields.label)).toHaveValue('ACME');
+      await user.clear(screen.getByLabelText(t.fields.totalCost));
+      await user.type(screen.getByLabelText(t.fields.totalCost), '1234,5');
+      await user.click(screen.getByRole('button', { name: t.save }));
+      expect(within(screen.getByRole('table')).getByText(/^1\s234,5$/)).toBeInTheDocument();
+
+      await user.click(screen.getByRole('button', { name: new RegExp(t.remove) }));
+      expect(screen.getByText(t.empty)).toBeInTheDocument();
+      expect(nextButton()).toBeDisabled();
+    });
+
+    it('loads entries from a saved file and refuses a broken one', async () => {
+      const user = userEvent.setup();
+      renderApp();
+      await chooseManualAndGoToUpload(user);
+
+      const saved: ManualEntry[] = [
+        {
+          id: 'x',
+          kind: 'lot',
+          label: 'DSK1',
+          country: 'LU',
+          instrumentKind: 'fund',
+          date: '2025-03-14',
+          currency: 'EUR',
+          quantity: '10',
+          totalCost: '1234.50',
+        },
+      ];
+      await user.upload(
+        screen.getByLabelText(t.loadFile),
+        new File([entriesToJson(saved)], 'manual.json', { type: 'application/json' }),
+      );
+      expect(await within(screen.getByRole('table')).findByText('DSK1')).toBeInTheDocument();
+      expect(nextButton()).toBeEnabled();
+
+      await user.upload(
+        screen.getByLabelText(t.loadFile),
+        new File(['{"format":"other"}'], 'broken.json', { type: 'application/json' }),
+      );
+      expect(await screen.findByRole('alert')).toHaveTextContent(t.loadErrors.invalidFile);
+      // the entries that were there stay
+      expect(within(screen.getByRole('table')).getByText('DSK1')).toBeInTheDocument();
+    });
   });
 });

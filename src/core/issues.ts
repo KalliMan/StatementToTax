@@ -27,6 +27,7 @@ export type IssueCode =
   | 'revolut-dividend-mismatch'
   | 'revolut-tax-correction'
   | 'instrument-conflict'
+  | 'country-conflict'
   | 'broker-limit';
 
 export interface Issue {

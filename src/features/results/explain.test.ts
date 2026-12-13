@@ -101,4 +101,10 @@ describe('renderExplainLine', () => {
       'Файл a.csv, ред 6',
     );
   });
+
+  it('writes the position of a manual entry instead of a file row', () => {
+    const line = { key: 'manualSource' as const, params: { row: '2' } };
+    expect(renderExplainLine(line, bg, 'bg')).toBe('Ръчно въведено, запис 2');
+    expect(renderExplainLine(line, en, 'en')).toBe('Entered by hand, entry 2');
+  });
 });

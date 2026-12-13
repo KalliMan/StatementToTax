@@ -1,3 +1,5 @@
+import { manualToEvents } from '../brokers/manual';
+import type { ManualEntry } from '../brokers/manual';
 import { brokerById } from '../brokers/registry';
 import type { DetectedFile } from '../brokers/types';
 import type { BrokerEvent, Instrument } from '../core/events';
@@ -23,8 +25,15 @@ export function mergeOpenQuestionUses(...lists: OpenQuestionUse[][]): OpenQuesti
   return [...merged.values()].sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));
 }
 
-/** Recognises the files and reads them with their broker modules. Pure; the rates are not needed yet. */
-export function prepare(files: InputFile[], taxYear: number): PreparedInput {
+/**
+ * Recognises the files and reads them with their broker modules, then adds the events of the manual entries. Pure;
+ * the rates are not needed yet.
+ */
+export function prepare(
+  files: InputFile[],
+  taxYear: number,
+  manualEntries: ManualEntry[] = [],
+): PreparedInput {
   const { detected, reports, issues: detectionIssues } = detectFiles(files);
   const issues: Issue[] = [...detectionIssues];
   const events: BrokerEvent[] = [];
@@ -49,6 +58,11 @@ export function prepare(files: InputFile[], taxYear: number): PreparedInput {
       const rows = output.rowCounts[report.name];
       if (rows !== undefined) report.rows = rows;
     }
+  }
+  if (manualEntries.length > 0) {
+    const manual = manualToEvents(manualEntries);
+    events.push(...manual.events);
+    instruments.push(...manual.instruments);
   }
   return {
     taxYear,

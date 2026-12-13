@@ -9,9 +9,12 @@ import type { OkCalcResult, ResultField } from './resultSections';
 export function ExplainPanel({ result, field }: { result: OkCalcResult; field: ResultField | undefined }) {
   const { lang, m } = useLanguageContext();
   const { state } = useWizardContext();
-  const lines = field
-    ? explainField(result, field.id, { userCountrySymbols: Object.keys(state.answers.countries) })
-    : [];
+  // The country of a manual entry is typed by the user too, not read from a file.
+  const userCountrySymbols = [
+    ...Object.keys(state.answers.countries),
+    ...state.manualEntries.map((entry) => entry.label.toUpperCase()),
+  ];
+  const lines = field ? explainField(result, field.id, { userCountrySymbols }) : [];
 
   return (
     <aside id="explain-panel" className="explain-panel" aria-labelledby="explain-title">

@@ -24,6 +24,8 @@ export function enrich(
 
   // Upper-case symbol -> what the files say about it.
   const known = new Map<string, { isins: string[]; info: Instrument }>();
+  // Upper-case symbol -> every country a file or a manual entry gives for it. Two different ones stop the run.
+  const countries = new Map<string, string[]>();
   for (const instrument of instruments) {
     const symbol = instrument.symbol.toUpperCase();
     const entry = known.get(symbol) ?? { isins: [], info: { symbol: instrument.symbol } };
@@ -34,6 +36,20 @@ export function enrich(
     }
     entry.info.name ??= instrument.name;
     entry.info.country ??= instrument.country;
+    if (instrument.country !== undefined) {
+      const list = countries.get(symbol) ?? [];
+      if (!list.includes(instrument.country)) list.push(instrument.country);
+      countries.set(symbol, list);
+    }
+  }
+  for (const [symbol, list] of countries) {
+    if (list.length > 1) {
+      issues.push({
+        severity: 'blocking',
+        code: 'country-conflict',
+        params: { symbol, countries: list.join(', ') },
+      });
+    }
   }
   for (const [symbol, entry] of known) {
     if (entry.isins.length > 1) {
