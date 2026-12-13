@@ -1,3 +1,4 @@
+import type { ManualEntry } from '../../brokers/manual';
 import type { ResultSectionId } from '../../features/results/resultSections';
 import type { ComputeOutcome, PreparedInput } from '../../pipeline';
 
@@ -14,6 +15,10 @@ export type WizardAction =
   | { type: 'TOGGLE_BROKER'; brokerId: string }
   | { type: 'ADD_FILES'; files: UploadedFile[] }
   | { type: 'REMOVE_FILE'; id: string }
+  | { type: 'ADD_MANUAL_ENTRY'; entry: ManualEntry }
+  | { type: 'UPDATE_MANUAL_ENTRY'; entry: ManualEntry }
+  | { type: 'REMOVE_MANUAL_ENTRY'; id: string }
+  | { type: 'SET_MANUAL_ENTRIES'; entries: ManualEntry[] } // after loading a JSON file
   | { type: 'SET_PREPARED'; prepared: PreparedInput | null }
   | { type: 'SET_COUNTRY'; symbol: string; country: string }
   | { type: 'CALCULATION_STARTED' }

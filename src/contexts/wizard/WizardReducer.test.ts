@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
+import type { ManualEntry } from '../../brokers/manual';
 import { config } from '../../config';
 import type { ComputeOutcome, PreparedInput } from '../../pipeline';
 import type { UploadedFile, WizardAction } from './WizardActionTypes';
@@ -18,6 +19,18 @@ const prepared = (overrides: Partial<PreparedInput> = {}): PreparedInput => ({
   issues: [],
   openQuestionUses: [],
   ...overrides,
+});
+
+const entry = (id: string): ManualEntry => ({
+  id,
+  kind: 'lot',
+  label: 'ACME',
+  country: 'US',
+  instrumentKind: 'share',
+  date: '2026-01-05',
+  currency: 'USD',
+  quantity: '10',
+  totalCost: '1000',
 });
 
 const blocked: ComputeOutcome = { status: 'blocked', issues: [] };
@@ -53,6 +66,17 @@ describe('wizardReducer: steps', () => {
     const on = wizardReducer(initialWizardState, { type: 'TOGGLE_BROKER', brokerId: 'revolut' });
     expect(on.brokers).toEqual(['revolut']);
     expect(wizardReducer(on, { type: 'TOGGLE_BROKER', brokerId: 'revolut' }).brokers).toEqual([]);
+  });
+
+  it('does not count manual entry toward the free-tier limit', () => {
+    config.freeTierBrokerLimit = 1;
+    const state = run(
+      initialWizardState,
+      { type: 'TOGGLE_BROKER', brokerId: 'manual' },
+      { type: 'TOGGLE_BROKER', brokerId: 'revolut' },
+    );
+    expect(state.brokers).toEqual(['manual', 'revolut']);
+    expect(wizardReducer(state, { type: 'TOGGLE_BROKER', brokerId: 'etrade' })).toBe(state);
   });
 
   it('ignores a broker beyond the free-tier limit but still lets one be removed', () => {
@@ -98,6 +122,46 @@ describe('wizardReducer: stale results', () => {
     expect(wizardReducer(answered, { type: 'SET_COUNTRY', symbol: 'AAPL', country: '' }).answers).toEqual({
       countries: {},
     });
+  });
+
+  it('clears the results when a manual entry is added, updated, removed or loaded', () => {
+    const added = wizardReducer(withResults, { type: 'ADD_MANUAL_ENTRY', entry: entry('m1') });
+    expect(added.manualEntries.map((e) => e.id)).toEqual(['m1']);
+    expect(added).toMatchObject({ outcome: null, entered: {}, selectedFieldId: null, maxReachedStep: 3 });
+
+    const again = { ...withResults, manualEntries: added.manualEntries };
+    const updated = wizardReducer(again, {
+      type: 'UPDATE_MANUAL_ENTRY',
+      entry: { ...entry('m1'), label: 'NEW' },
+    });
+    expect(updated.manualEntries).toEqual([{ ...entry('m1'), label: 'NEW' }]);
+    expect(updated).toMatchObject({ outcome: null, entered: {}, maxReachedStep: 3 });
+
+    const removed = wizardReducer(again, { type: 'REMOVE_MANUAL_ENTRY', id: 'm1' });
+    expect(removed.manualEntries).toEqual([]);
+    expect(removed).toMatchObject({ outcome: null, entered: {}, maxReachedStep: 3 });
+
+    const loaded = wizardReducer(withResults, {
+      type: 'SET_MANUAL_ENTRIES',
+      entries: [entry('a'), entry('b')],
+    });
+    expect(loaded.manualEntries.map((e) => e.id)).toEqual(['a', 'b']);
+    expect(loaded).toMatchObject({ outcome: null, entered: {}, maxReachedStep: 3 });
+  });
+
+  it('keeps the order of the entries when one is updated, and ignores an unknown id', () => {
+    const state: WizardState = { ...initialWizardState, manualEntries: [entry('a'), entry('b')] };
+    const updated = wizardReducer(state, {
+      type: 'UPDATE_MANUAL_ENTRY',
+      entry: { ...entry('a'), label: 'X' },
+    });
+    expect(updated.manualEntries.map((e) => [e.id, e.label])).toEqual([
+      ['a', 'X'],
+      ['b', 'ACME'],
+    ]);
+    expect(
+      wizardReducer(state, { type: 'REMOVE_MANUAL_ENTRY', id: 'zzz' }).manualEntries.map((e) => e.id),
+    ).toEqual(['a', 'b']);
   });
 
   it('does not clear the results when only the prepared input is set', () => {
@@ -157,6 +221,19 @@ describe('canAdvance', () => {
     expect(
       canAdvance({ ...at2, prepared: prepared({ issues: [{ ...blockingIssue, severity: 'warning' }] }) }),
     ).toBe(true);
+  });
+
+  it('step 2 is enough with only a manual entry, but not with a blocking issue', () => {
+    const at2 = { ...initialWizardState, step: 2 as const, manualEntries: [entry('m1')] };
+    expect(canAdvance({ ...at2, prepared: prepared({ files: [] }) })).toBe(true);
+    expect(canAdvance(at2)).toBe(false); // nothing prepared yet
+    expect(canAdvance({ ...at2, prepared: prepared({ files: [] }), manualEntries: [] })).toBe(false);
+    const blockingIssue = {
+      severity: 'blocking' as const,
+      code: 'file-is-pdf' as const,
+      params: { file: 'x.pdf' },
+    };
+    expect(canAdvance({ ...at2, prepared: prepared({ files: [], issues: [blockingIssue] }) })).toBe(false);
   });
 
   it('step 3 needs an ok outcome and step 4 has no Next', () => {

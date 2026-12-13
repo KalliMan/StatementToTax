@@ -1,6 +1,7 @@
 import { useState, type ChangeEvent, type DragEvent } from 'react';
 import { IssueList } from '../../components/IssueList';
 import { WizardFooter } from '../../components/WizardFooter';
+import { ManualEntryPanel } from '../manualEntry/ManualEntryPanel';
 import { useLanguageContext } from '../../contexts/language/useLanguageContext';
 import { useWizardContext } from '../../contexts/wizard/useWizardContext';
 import { canAdvance } from '../../contexts/wizard/WizardReducer';
@@ -12,6 +13,9 @@ export function UploadStep() {
   const { state, goToStep } = useWizardContext();
   const { rows, issues, readError, add, remove } = useUploadedFiles();
   const [dragging, setDragging] = useState(false);
+  const [manualOpened, setManualOpened] = useState(false);
+  // Open when the user asked for it, picked manual entry in step 1, or already has entries (coming back to this step).
+  const showManual = manualOpened || state.brokers.includes('manual') || state.manualEntries.length > 0;
 
   const onChoose = (event: ChangeEvent<HTMLInputElement>) => {
     const input = event.currentTarget;
@@ -87,6 +91,18 @@ export function UploadStep() {
       ) : null}
 
       <IssueList issues={issues} />
+
+      {showManual ? (
+        <ManualEntryPanel />
+      ) : (
+        <button
+          type="button"
+          className="button button-secondary manual-open"
+          onClick={() => setManualOpened(true)}
+        >
+          {m.manualEntry.open}
+        </button>
+      )}
 
       <WizardFooter onBack={() => goToStep(1)} onNext={() => goToStep(3)} nextDisabled={!canAdvance(state)} />
     </section>

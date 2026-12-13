@@ -1,3 +1,4 @@
+import { MANUAL_BROKER } from '../../brokers/manual';
 import type { Messages } from '../../i18n/bg';
 import { Dec } from '../../core/decimal';
 import type { Conversion } from '../../tax/bg/conversion';
@@ -21,8 +22,11 @@ export interface ExplainOptions {
 
 const line = (key: ExplainKey, params: Record<string, string>): ExplainLine => ({ key, params });
 
+/** A row of a file, or (for a manual entry, which has no file) the position of the entry in the user's list. */
 const sourceLine = (source: SourceRef): ExplainLine =>
-  line('source', { file: source.file, row: String(source.row) });
+  source.broker === MANUAL_BROKER
+    ? line('manualSource', { row: String(source.row) })
+    : line('source', { file: source.file, row: String(source.row) });
 
 /** The conversion of one amount to euro: the rate and its date, the leva step before 2026, and the euro result. */
 // OPEN QUESTION: no-rate-day

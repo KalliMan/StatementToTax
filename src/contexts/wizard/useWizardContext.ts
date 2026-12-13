@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useMemo, type Dispatch } from 'react';
+import type { ManualEntry } from '../../brokers/manual';
 import type { ComputeOutcome, PreparedInput } from '../../pipeline';
 import type { ResultSectionId } from '../../features/results/resultSections';
 import type { UploadedFile, WizardAction, WizardStep } from './WizardActionTypes';
@@ -25,6 +26,22 @@ export function useWizardContext() {
   );
   const addFiles = useCallback((files: UploadedFile[]) => dispatch({ type: 'ADD_FILES', files }), [dispatch]);
   const removeFile = useCallback((id: string) => dispatch({ type: 'REMOVE_FILE', id }), [dispatch]);
+  const addManualEntry = useCallback(
+    (entry: ManualEntry) => dispatch({ type: 'ADD_MANUAL_ENTRY', entry }),
+    [dispatch],
+  );
+  const updateManualEntry = useCallback(
+    (entry: ManualEntry) => dispatch({ type: 'UPDATE_MANUAL_ENTRY', entry }),
+    [dispatch],
+  );
+  const removeManualEntry = useCallback(
+    (id: string) => dispatch({ type: 'REMOVE_MANUAL_ENTRY', id }),
+    [dispatch],
+  );
+  const setManualEntries = useCallback(
+    (entries: ManualEntry[]) => dispatch({ type: 'SET_MANUAL_ENTRIES', entries }),
+    [dispatch],
+  );
   const setPrepared = useCallback(
     (prepared: PreparedInput | null) => dispatch({ type: 'SET_PREPARED', prepared }),
     [dispatch],
@@ -59,6 +76,10 @@ export function useWizardContext() {
       toggleBroker,
       addFiles,
       removeFile,
+      addManualEntry,
+      updateManualEntry,
+      removeManualEntry,
+      setManualEntries,
       setPrepared,
       setCountry,
       calculationStarted,
@@ -74,6 +95,10 @@ export function useWizardContext() {
       toggleBroker,
       addFiles,
       removeFile,
+      addManualEntry,
+      updateManualEntry,
+      removeManualEntry,
+      setManualEntries,
       setPrepared,
       setCountry,
       calculationStarted,

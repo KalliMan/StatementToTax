@@ -1,0 +1,167 @@
+import { dec } from '../../core/decimal';
+import { countryCodes } from '../../lib/countries';
+import { manualCurrencies } from '../../rates/currencies';
+import type {
+  ManualDividend,
+  ManualEntry,
+  ManualEntryBase,
+  ManualInstrumentKind,
+  ManualKind,
+  ManualLot,
+  ManualSale,
+} from './types';
+
+/** Draft values come straight from the form inputs (strings). */
+export type ManualDraft = Partial<
+  Record<keyof ManualLot | keyof ManualSale | keyof ManualDividend, string>
+> & { kind: ManualKind };
+
+export type ManualFieldError = {
+  field: string;
+  key:
+    | 'required'
+    | 'invalidNumber'
+    | 'mustBePositive'
+    | 'taxAboveGross'
+    | 'invalidIsin'
+    | 'invalidDate'
+    | 'afterTaxYear'
+    | 'unknownCurrency'
+    | 'unknownCountry';
+};
+
+const ISIN = /^[A-Z]{2}[A-Z0-9]{9}[0-9]$/;
+const NUMBER = /^-?\d+([.,]\d+)?$/;
+const DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
+const INSTRUMENT_KINDS: readonly string[] = ['share', 'etf', 'fund'] satisfies ManualInstrumentKind[];
+
+/** Field names in form order, so that errors come in the order the user sees the fields. */
+export const manualFieldOrder = [
+  'label',
+  'name',
+  'isin',
+  'country',
+  'instrumentKind',
+  'date',
+  'currency',
+  'quantity',
+  'totalCost',
+  'proceeds',
+  'gross',
+  'taxWithheld',
+] as const;
+
+function isRealDate(text: string): boolean {
+  const match = DATE.exec(text);
+  if (!match) return false;
+  const [year, month, day] = [Number(match[1]), Number(match[2]), Number(match[3])];
+  const parsed = new Date(Date.UTC(year, month - 1, day));
+  return (
+    parsed.getUTCFullYear() === year && parsed.getUTCMonth() === month - 1 && parsed.getUTCDate() === day
+  );
+}
+
+type Parsed = { value: string } | { error: ManualFieldError['key'] };
+
+/** '123', '123.45' or '123,45' -> a plain decimal string with a dot. Not positive-checked. */
+function parseNumber(text: string): Parsed {
+  const trimmed = text.trim();
+  if (trimmed === '') return { error: 'required' };
+  if (!NUMBER.test(trimmed)) return { error: 'invalidNumber' };
+  return { value: trimmed.replace(',', '.') };
+}
+
+/** Checks the draft and returns the entry, or every field error (as i18n keys). Pure. */
+export function validateManualEntry(
+  draft: ManualDraft,
+  taxYear: number,
+  id: string,
+): { entry: ManualEntry } | { errors: ManualFieldError[] } {
+  const errors: ManualFieldError[] = [];
+  const fail = (field: string, key: ManualFieldError['key']): void => {
+    errors.push({ field, key });
+  };
+
+  const label = (draft.label ?? '').trim();
+  if (label === '') fail('label', 'required');
+
+  const name = (draft.name ?? '').trim();
+
+  const isin = (draft.isin ?? '').trim().toUpperCase();
+  if (isin !== '' && !ISIN.test(isin)) fail('isin', 'invalidIsin');
+
+  const country = (draft.country ?? '').trim();
+  if (!countryCodes.includes(country)) fail('country', 'unknownCountry');
+
+  const instrumentKind = (draft.instrumentKind ?? '').trim();
+  if (!INSTRUMENT_KINDS.includes(instrumentKind)) fail('instrumentKind', 'required');
+
+  const date = (draft.date ?? '').trim();
+  if (date === '') fail('date', 'required');
+  else if (!isRealDate(date)) fail('date', 'invalidDate');
+  else if (date > `${taxYear}-12-31`) fail('date', 'afterTaxYear');
+
+  const currency = (draft.currency ?? '').trim();
+  if (!manualCurrencies.includes(currency)) fail('currency', 'unknownCurrency');
+
+  const positive = (field: string): string => {
+    const parsed = parseNumber(draft[field as keyof ManualDraft] ?? '');
+    if ('error' in parsed) {
+      fail(field, parsed.error);
+      return '';
+    }
+    if (!dec(parsed.value).gt(0)) {
+      fail(field, 'mustBePositive');
+      return '';
+    }
+    return parsed.value;
+  };
+
+  let amounts: Record<string, string> = {};
+  switch (draft.kind) {
+    case 'lot':
+      amounts = { quantity: positive('quantity'), totalCost: positive('totalCost') };
+      break;
+    case 'sale':
+      amounts = { quantity: positive('quantity'), proceeds: positive('proceeds') };
+      break;
+    case 'dividend': {
+      const gross = positive('gross');
+      let taxWithheld = '';
+      const parsed = parseNumber(draft.taxWithheld ?? '');
+      if ('error' in parsed) fail('taxWithheld', parsed.error);
+      else if (dec(parsed.value).lt(0)) fail('taxWithheld', 'invalidNumber');
+      else if (gross !== '' && dec(parsed.value).gt(dec(gross))) fail('taxWithheld', 'taxAboveGross');
+      else taxWithheld = parsed.value;
+      amounts = { gross, taxWithheld };
+      break;
+    }
+  }
+
+  if (errors.length > 0) {
+    const rank = (field: string): number =>
+      manualFieldOrder.indexOf(field as (typeof manualFieldOrder)[number]);
+    return { errors: errors.sort((a, b) => rank(a.field) - rank(b.field)) };
+  }
+
+  const base: Omit<ManualEntryBase, 'kind'> = {
+    id,
+    label,
+    country,
+    instrumentKind: instrumentKind as ManualInstrumentKind,
+    date,
+    currency,
+    ...(name !== '' ? { name } : {}),
+    ...(isin !== '' ? { isin } : {}),
+  };
+  switch (draft.kind) {
+    case 'lot':
+      return { entry: { ...base, kind: 'lot', quantity: amounts.quantity!, totalCost: amounts.totalCost! } };
+    case 'sale':
+      return { entry: { ...base, kind: 'sale', quantity: amounts.quantity!, proceeds: amounts.proceeds! } };
+    case 'dividend':
+      return {
+        entry: { ...base, kind: 'dividend', gross: amounts.gross!, taxWithheld: amounts.taxWithheld! },
+      };
+  }
+}
