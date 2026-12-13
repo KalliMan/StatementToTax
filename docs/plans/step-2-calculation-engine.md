@@ -677,3 +677,11 @@ Then:
 - `ls src/rates/data` shows the 15 currencies; `src/rates/data/USD/2026.json` has dates up to the latest BNB
   publication (report the last date — the 2026 files must be re-fetched in January 2027 for the full year).
 - The main JS chunk in `dist/assets` is under 300 kB (rate JSON is not inlined into it).
+
+## 9. Notes from implementation
+
+- bnb.bg rejects periods longer than 3 months, so the script fetches each currency-year in four quarterly
+  requests and joins them; it also rejects some user agents, so it sends `StatementToTax rates fetcher`.
+  Network errors and HTTP 5xx are retried up to 3 times.
+- The 2026 rate files end on 2026-12-11; re-run `npm run rates:fetch -- --from 2026 --to 2026` in January
+  2027 so the whole tax year is covered.
