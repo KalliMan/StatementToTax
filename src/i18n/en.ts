@@ -13,4 +13,69 @@ export const en: Messages = {
     comingSoon: 'Work in progress. The first version will support Revolut and E*Trade.',
     disclaimer: 'This tool is not tax advice. You are responsible for the return you file.',
   },
+  issues: {
+    'unsupported-tax-year': 'Tax year {year} is not supported. This version supports tax year 2026 only.',
+    'unsupported-event-type':
+      'An event of type {type} is not calculated yet. The calculation was stopped so that you do not get a wrong amount. Check the row in the file and handle this case by hand, ideally with an accountant.',
+    'event-needs-review':
+      'This row needs a review (reason: {reason}). The calculation was stopped until the reason is resolved.',
+    'interest-not-supported':
+      'The files contain interest in the tax year. Interest is taxable, but this version cannot calculate it. The calculation was stopped so that you do not miss income; declare the interest separately.',
+    'holding-negative':
+      'On {date} you sell {instrument}, but according to the files you hold only {quantity} before the sale. The files probably do not cover the whole history since the first purchase. Upload the full "All time" statement from every broker where you bought this security.',
+    'split-mismatch':
+      'Split of {instrument}: the event expects {expected} shares before the split, but the files give {actual}. Part of the history is probably missing; upload the full statement for the whole period.',
+    'missing-rate':
+      'There is no BNB rate for {currency} on {date} (nor in the 10 days before). Update the rate data or check the date and currency of the row.',
+    'missing-field':
+      'The field "{field}" is missing or invalid in the row. Check the file and upload it again.',
+    'missing-country':
+      'The issuer country is missing for {instrument}. It is required for Appendix 8. Add the country to continue.',
+    'mixed-currency-holding':
+      'Purchases of {instrument} are in different currencies ({currencies}). This version does not mix currencies in one holding. Check the files.',
+    'event-after-tax-year': 'An event dated {date} is after the end of the tax year and was skipped.',
+  },
+  openQuestions: {
+    'leva-cost-rounding': {
+      title: 'Rounding of costs paid before 2026',
+      explanation:
+        'Purchases before 2026 are converted to leva at the BNB rate of the purchase day and then to euro at 1.95583. No source settles whether rounding to stotinki is done for each purchase separately or only on the total.',
+      defaultChoice:
+        "Each purchase's leva amount is rounded to stotinki; the euro amount is kept exact until the final figure.",
+    },
+    'no-rate-day': {
+      title: 'Days without a BNB rate',
+      explanation: 'There is no rule for weekends and holidays, when BNB publishes no rate.',
+      defaultChoice: 'The last rate published before that day is used.',
+    },
+    'vmware-broadcom-exchange': {
+      title: 'VMware to Broadcom exchange (November 2023)',
+      explanation:
+        'How the exchange of VMware shares for Broadcom shares and cash sets the cost of the Broadcom shares is a question for an accountant.',
+      defaultChoice: 'You enter the acquisition cost yourself; the tool does not calculate it.',
+    },
+    'app8-part1-grouping': {
+      title: 'A holding bought in several purchases in Appendix 8, Part I',
+      explanation:
+        'A holding bought in several purchases can be declared as one row or as one row per purchase.',
+      defaultChoice: 'One row with the date of the first purchase and the total weighted-average cost.',
+    },
+    'etf-in-appendix8': {
+      title: 'ETFs in Appendix 8, Part I',
+      explanation:
+        'NAP has not ruled whether every ETF is declared in Part I. It depends on the legal form of the fund.',
+      defaultChoice: 'ETFs are listed.',
+    },
+    'sale-fees': {
+      title: 'Fees paid on a sale',
+      explanation: 'There is no explicit guidance on how fees paid on a sale are treated.',
+      defaultChoice: 'Fees reduce the sale price, i.e. the sale price is after fees.',
+    },
+    'employee-share-cost': {
+      title: 'Cost of RSU and ESPP shares',
+      explanation:
+        'According to secondary sources, the cost of RSU and ESPP shares is their market value on the day you received them. No NAP opinion confirms this.',
+      defaultChoice: 'The fair market value (FMV) on the acquisition day is used.',
+    },
+  },
 };

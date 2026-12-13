@@ -12,11 +12,13 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "rates:fetch": "node scripts/fetch-bnb-rates.ts"
   },
   "dependencies": {
     "@fontsource/ibm-plex-mono": "^5.3.2",
     "@fontsource/inter": "^5.3.2",
+    "decimal.js": "^10.6.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

@@ -1,0 +1,61 @@
+export interface Money {
+  amount: string; // decimal string
+  currency: string; // ISO 4217
+}
+
+export type InstrumentKind = 'share' | 'etf' | 'fund' | 'bond' | 'crypto' | 'other';
+
+export interface Instrument {
+  symbol: string;
+  isin?: string;
+  name?: string;
+  country?: string; // ISO 3166-1 alpha-2 of the issuer
+  kind?: InstrumentKind; // undefined is treated as 'share'
+}
+
+export type EventType =
+  | 'BUY'
+  | 'SELL'
+  | 'DIVIDEND'
+  | 'TAX_ADJUSTMENT'
+  | 'INTEREST'
+  | 'FEE'
+  | 'SPLIT'
+  | 'VEST'
+  | 'ESPP_PURCHASE'
+  | 'TRANSFER_IN'
+  | 'TRANSFER_OUT'
+  | 'INTERNAL_TRANSFER'
+  | 'CASH'
+  | 'CORPORATE_ACTION';
+
+export interface SourceRef {
+  broker: string;
+  file: string;
+  row: number; // 1-based line/row in the user's file
+}
+
+export interface BrokerEvent {
+  id: string;
+  source: SourceRef;
+  type: EventType;
+  time: string; // ISO 8601 with offset/Z, or 'YYYY-MM-DD'
+  instrument?: Instrument;
+  quantity?: string; // positive
+  price?: Money; // per share
+  gross?: Money; // BUY/SELL: quantity × price before fees; DIVIDEND: before tax
+  net?: Money;
+  taxWithheld?: Money; // positive; required ('0' allowed) on DIVIDEND
+  fees?: Money;
+  fmv?: Money; // VEST, ESPP_PURCHASE: market value per share that day
+  acquiredOn?: string;
+  venue?: string;
+  quantityBefore?: string; // SPLIT
+  quantityAfter?: string; // SPLIT
+  needsReview?: string; // reason code; any value blocks the calculation
+}
+
+/** isin ?? 'SYMBOL:' + symbol.toUpperCase() */
+export function instrumentKey(i: Instrument): string {
+  return i.isin ?? 'SYMBOL:' + i.symbol.toUpperCase();
+}
