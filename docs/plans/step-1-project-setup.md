@@ -25,7 +25,7 @@ delivery step 1 in `CLAUDE.md`.
   with `apply: 'build'`), because the dev server needs inline scripts for hot reload. Policy:
   `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'`
   (`frame-ancestors` is ignored in a meta tag by browsers; keep it anyway for documentation). `connect-src
-  'self'` guarantees the app cannot send file contents anywhere.
+'self'` guarantees the app cannot send file contents anywhere.
 - **i18n without a library:** Bulgarian dictionary is the source of truth; English is typed to the same shape,
   so a missing key is a compile error. A React context provides the current language. Default language `bg`;
   the choice is not persisted yet.
@@ -164,7 +164,11 @@ export function format(template: string, values: Record<string, string | number>
 ```ts
 export type Language = 'bg' | 'en';
 export const languages: readonly Language[] = ['bg', 'en'];
-export interface I18nValue { lang: Language; setLang(lang: Language): void; m: Messages }
+export interface I18nValue {
+  lang: Language;
+  setLang(lang: Language): void;
+  m: Messages;
+}
 export function I18nProvider(props: { children: React.ReactNode; initialLang?: Language }): JSX.Element;
 export function useI18n(): I18nValue; // throws Error('useI18n must be used inside I18nProvider') outside the provider
 ```
@@ -177,6 +181,7 @@ component in `I18nProvider.tsx`.
 ### UI
 
 `src/ui/Header.tsx` renders a `<header>` with:
+
 - a 32×32 rounded square, background `#0F5C5A`, white bold text `S→T` (`aria-hidden="true"`),
 - `m.app.name` in bold 18px,
 - `format(m.app.taxYearLabel, { year: config.taxYear })` in 13px `#5B5F66`,
@@ -215,14 +220,19 @@ favicon link to `/favicon.svg`.
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 
-const CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'";
+const CSP =
+  "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'";
 
 function contentSecurityPolicy(): Plugin {
   return {
     name: 'content-security-policy',
     apply: 'build',
     transformIndexHtml: () => [
-      { tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: CSP }, injectTo: 'head-prepend' },
+      {
+        tag: 'meta',
+        attrs: { 'http-equiv': 'Content-Security-Policy', content: CSP },
+        injectTo: 'head-prepend',
+      },
     ],
   };
 }
@@ -243,12 +253,14 @@ Testing Library if the installed version does not clean up automatically.
 ### Tests
 
 `src/i18n/i18n.test.ts`:
+
 - `en` and `bg` have exactly the same nested key paths (recursive key listing, compared sorted).
 - Every leaf in both is a non-empty string.
 - The set of `{placeholder}` names in each English string equals the set in the Bulgarian string.
 - `format('Година {year}', { year: 2026 })` returns `'Година 2026'`; `format('{a}', {})` throws.
 
 `src/App.test.tsx`:
+
 - Renders `<I18nProvider><App /></I18nProvider>`; finds the heading with the Bulgarian title, the privacy
   badge text, and `Данъчна година 2026 · България`.
 - Clicking the `EN` button shows the English title, sets `aria-pressed="true"` on `EN`, and sets
@@ -381,6 +393,7 @@ npm run build       # creates dist/
 ```
 
 Then check:
+
 - `dist/index.html` contains `<meta http-equiv="Content-Security-Policy"` with `connect-src 'self'`, and
   `lang="bg"`.
 - `grep -r "fonts.googleapis" dist` finds nothing; `dist/assets` contains `.woff2` font files.
@@ -388,6 +401,7 @@ Then check:
   English, the browser console shows no CSP errors.
 
 After merge, Kalin (not the implementer) sets up hosting once:
+
 - Repository Settings → Pages → Build and deployment → Source: **GitHub Actions**.
 - Settings → Pages → Custom domain: `statementtotax.com`, then **Enforce HTTPS** once the certificate is
   issued.

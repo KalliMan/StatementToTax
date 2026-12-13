@@ -72,7 +72,7 @@ Stack: TypeScript, React, Vite, Vitest. Hosted on GitHub Pages at `statementtota
   (never rounded), result rounded to 2 decimals half up (see open question `leva-cost-rounding`).
   Broker FX rates, broker P&L and broker cost basis are **never** used.
 - Dates are the **Sofia local date** of the event (a late-evening UTC trade can fall on the next Bulgarian day).
-- **E*Trade RSU** cost = Vest Date FMV on the vest date at that day's BNB rate; ESPP cost = price paid plus
+- **E\*Trade RSU** cost = Vest Date FMV on the vest date at that day's BNB rate; ESPP cost = price paid plus
   the discount taxed as employment income. E*Trade's US cost basis is not used. Vest income itself is out of
   scope; the user confirms it was taxed through payroll.
 
