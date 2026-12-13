@@ -37,6 +37,7 @@ describe('open questions registry', () => {
       'invalid-value': ['column', 'value'],
       'revolut-multiple-statements': [],
       'revolut-pnl-missing': [],
+      'revolut-statement-missing': ['file'],
       'revolut-dividend-unmatched': ['date', 'symbol'],
       'revolut-dividend-mismatch': ['date', 'pnlNet', 'statementNet', 'symbol'],
       'revolut-tax-correction': ['amount', 'symbol'],

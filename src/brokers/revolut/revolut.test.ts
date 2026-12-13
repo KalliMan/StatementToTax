@@ -16,8 +16,8 @@ function detected(name: string, text: string): DetectedFile {
   return { name, bytes, text, brokerId: 'revolut', kind };
 }
 
-function read(statement: string, pnl: string | null = pnlUsdText, taxYear = 2026): ReaderOutput {
-  const files = [detected(STATEMENT, statement)];
+function read(statement: string | null, pnl: string | null = pnlUsdText, taxYear = 2026): ReaderOutput {
+  const files = statement === null ? [] : [detected(STATEMENT, statement)];
   if (pnl !== null) files.push(detected('pnl.csv', pnl));
   return revolut.read(files, { taxYear });
 }
@@ -128,6 +128,11 @@ describe('Revolut reader, dividends', () => {
         eventIds: [`revolut:${STATEMENT}:8`],
       },
     ]);
+  });
+
+  it('blocks a P&L file without an account statement', () => {
+    const out = read(null, pnlUsdText);
+    expect(blocking(out).map((i) => i.code)).toEqual(['revolut-statement-missing']);
   });
 
   it('blocks tax-year dividends when there is no P&L file', () => {

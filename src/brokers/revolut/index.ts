@@ -78,6 +78,9 @@ function read(files: DetectedFile[], ctx: ReadContext): ReaderOutput {
     issues.push(...result.issues);
     openQuestionUses.push(...result.openQuestionUses);
     rowCounts[statement.name] = result.rowCount;
+  } else if (pnlFiles[0]) {
+    // A P&L alone cannot give sales or holdings: never return an empty result as if it were complete.
+    issues.push(fileIssue(BROKER, 'revolut-statement-missing', pnlFiles[0].name, { file: pnlFiles[0].name }));
   }
 
   return { events, issues, instruments, openQuestionUses, rowCounts };

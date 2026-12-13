@@ -36,6 +36,9 @@ Stack: TypeScript, React, Vite, Vitest. Hosted on GitHub Pages at `statementtota
      that day.
    - `vmware-broadcom-exchange`: how the November 2023 VMware → Broadcom exchange (shares plus cash) sets the
      cost of the Broadcom shares. The user enters that cost by hand; the tool never derives it.
+   - Also in the registry (`src/tax/bg/openQuestions.ts`): `app8-part1-grouping`, `etf-in-appendix8`,
+     `sale-fees`, `employee-share-cost`, and `revolut-dividend-gross` (when Revolut's P&L is in a different
+     currency, the dividend's gross is derived from the net amount and the P&L withholding ratio).
    - Also flagged in the research: Revolut Flexible Cash Funds, staking, whether some ETFs go in Appendix 8
      Part I, whether a Luxembourg SICAV fund held through a Bulgarian bank goes in Appendix 8 Part I.
 3. **Bulgarian interface first, English-ready.** Every user-visible string comes from the i18n dictionaries

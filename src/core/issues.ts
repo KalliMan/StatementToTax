@@ -22,6 +22,7 @@ export type IssueCode =
   | 'invalid-value'
   | 'revolut-multiple-statements'
   | 'revolut-pnl-missing'
+  | 'revolut-statement-missing'
   | 'revolut-dividend-unmatched'
   | 'revolut-dividend-mismatch'
   | 'revolut-tax-correction'

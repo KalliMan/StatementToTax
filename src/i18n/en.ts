@@ -49,6 +49,8 @@ export const en: Messages = {
       'Several Revolut account statements were uploaded. Statements have no unique transaction ids, so overlapping periods cannot be merged safely. Upload one statement for the whole period ("All time").',
     'revolut-pnl-missing':
       'There are dividends in the tax year, but the Revolut "Profit and loss" statement (CSV) is missing. It is needed for the gross amount and the tax withheld. Download it for the tax year and upload it.',
+    'revolut-statement-missing':
+      '{file} is a Profit and loss statement, but the Revolut account statement (CSV, "All time") is missing. Without it, sales and holdings cannot be calculated. Upload it too.',
     'revolut-dividend-unmatched':
       'The dividend of {symbol} on {date} was not found in the "Profit and loss" statement (or was found more than once). Upload the "Profit and loss" statement for the whole tax year.',
     'revolut-dividend-mismatch':
