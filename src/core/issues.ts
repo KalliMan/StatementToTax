@@ -13,7 +13,20 @@ export type IssueCode =
   | 'missing-field'
   | 'missing-country'
   | 'mixed-currency-holding'
-  | 'event-after-tax-year';
+  | 'event-after-tax-year'
+  | 'file-is-pdf'
+  | 'file-not-recognized'
+  | 'file-duplicate'
+  | 'header-mismatch'
+  | 'unknown-row-type'
+  | 'invalid-value'
+  | 'revolut-multiple-statements'
+  | 'revolut-pnl-missing'
+  | 'revolut-dividend-unmatched'
+  | 'revolut-dividend-mismatch'
+  | 'revolut-tax-correction'
+  | 'instrument-conflict'
+  | 'broker-limit';
 
 export interface Issue {
   severity: IssueSeverity;

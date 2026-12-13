@@ -29,6 +29,19 @@ describe('open questions registry', () => {
       'missing-country': ['instrument'],
       'mixed-currency-holding': ['currencies', 'instrument'],
       'event-after-tax-year': ['date'],
+      'file-is-pdf': ['file'],
+      'file-not-recognized': ['file'],
+      'file-duplicate': ['file'],
+      'header-mismatch': ['file', 'missing', 'unexpected'],
+      'unknown-row-type': ['type'],
+      'invalid-value': ['column', 'value'],
+      'revolut-multiple-statements': [],
+      'revolut-pnl-missing': [],
+      'revolut-dividend-unmatched': ['date', 'symbol'],
+      'revolut-dividend-mismatch': ['date', 'pnlNet', 'statementNet', 'symbol'],
+      'revolut-tax-correction': ['amount', 'symbol'],
+      'instrument-conflict': ['isins', 'symbol'],
+      'broker-limit': ['limit'],
     };
     const texts = bg.issues as Record<string, string>;
     expect(Object.keys(texts).sort()).toEqual(Object.keys(contract).sort());

@@ -34,6 +34,31 @@ export const en: Messages = {
     'mixed-currency-holding':
       'Purchases of {instrument} are in different currencies ({currencies}). This version does not mix currencies in one holding. Check the files.',
     'event-after-tax-year': 'An event dated {date} is after the end of the tax year and was skipped.',
+    'file-is-pdf':
+      'The file {file} is a PDF. Download the statement as CSV (Revolut: Invest → More → Documents → Stocks → Account statement → CSV, period "All time").',
+    'file-not-recognized':
+      "The file {file} was not recognised. Only CSV files in the format of the supported brokers' statements, as UTF-8 text, are supported. Download the statement again and do not edit it.",
+    'file-duplicate': 'The file {file} was uploaded more than once. The repeat was skipped.',
+    'header-mismatch':
+      'The header row of the file {file} does not match the expected format (missing: {missing}; unexpected: {unexpected}). Download the statement from the broker again and do not edit it.',
+    'unknown-row-type':
+      'Unknown row type "{type}". The calculation was stopped so that you do not get a wrong amount. Check the row in the file and handle this case by hand, ideally with an accountant.',
+    'invalid-value':
+      'Invalid value "{value}" in column "{column}". Check the row in the file and upload the file again without editing it.',
+    'revolut-multiple-statements':
+      'Several Revolut account statements were uploaded. Statements have no unique transaction ids, so overlapping periods cannot be merged safely. Upload one statement for the whole period ("All time").',
+    'revolut-pnl-missing':
+      'There are dividends in the tax year, but the Revolut "Profit and loss" statement (CSV) is missing. It is needed for the gross amount and the tax withheld. Download it for the tax year and upload it.',
+    'revolut-dividend-unmatched':
+      'The dividend of {symbol} on {date} was not found in the "Profit and loss" statement (or was found more than once). Upload the "Profit and loss" statement for the whole tax year.',
+    'revolut-dividend-mismatch':
+      'Dividend of {symbol} on {date}: the net amount in the account statement ({statementNet}) differs from the one in "Profit and loss" ({pnlNet}). Check the files and download them again.',
+    'revolut-tax-correction':
+      'A dividend tax correction for {symbol} of {amount} has no opposite row that cancels it. The calculation was stopped so that you do not get a wrong amount. Check the row and handle the case by hand, ideally with an accountant.',
+    'instrument-conflict':
+      'The symbol {symbol} has different ISINs in the files ({isins}). Check the files: one symbol must be one security.',
+    'broker-limit':
+      'The free version supports at most {limit} brokers at a time. Remove the files of one of the brokers.',
   },
   openQuestions: {
     'leva-cost-rounding': {
@@ -77,5 +102,19 @@ export const en: Messages = {
         'According to secondary sources, the cost of RSU and ESPP shares is their market value on the day you received them. No NAP opinion confirms this.',
       defaultChoice: 'The fair market value (FMV) on the acquisition day is used.',
     },
+    'revolut-dividend-gross': {
+      title: 'Gross Revolut dividend in another currency',
+      explanation:
+        'When the "Profit and loss" statement is in another currency (for example euro) and the dividend was paid in its original currency (for example dollars), the gross amount and the tax withheld are not given in the original currency. No source says how to derive them.',
+      defaultChoice:
+        'The withholding percentage from "Profit and loss" is applied to the net amount in the original currency; the conversion to euro uses the BNB rate, not Revolut\'s.',
+    },
+  },
+  brokers: {
+    revolut: { name: 'Revolut', files: 'Account statement (CSV) and Profit and loss (CSV)' },
+  },
+  fileKinds: {
+    'account-statement': 'Account statement',
+    'pnl-statement': 'Profit and loss',
   },
 };

@@ -5,7 +5,8 @@ export type OpenQuestionId =
   | 'app8-part1-grouping'
   | 'etf-in-appendix8'
   | 'sale-fees'
-  | 'employee-share-cost';
+  | 'employee-share-cost'
+  | 'revolut-dividend-gross';
 
 export interface OpenQuestion {
   id: OpenQuestionId;
@@ -21,6 +22,11 @@ export const openQuestions: readonly OpenQuestion[] = [
   { id: 'etf-in-appendix8', defaultOption: 'include', options: ['include'] },
   { id: 'sale-fees', defaultOption: 'reduce-sale-price', options: ['reduce-sale-price'] },
   { id: 'employee-share-cost', defaultOption: 'fmv-on-acquisition', options: ['fmv-on-acquisition'] },
+  {
+    id: 'revolut-dividend-gross',
+    defaultOption: 'derive-from-withholding-ratio',
+    options: ['derive-from-withholding-ratio'],
+  },
 ];
 
 export type LevaCostRounding = 'bgn-per-lot' | 'eur-per-lot' | 'none';

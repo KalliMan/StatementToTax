@@ -1,0 +1,61 @@
+import { brokerById } from '../brokers/registry';
+import type { DetectedFile } from '../brokers/types';
+import type { BrokerEvent, Instrument } from '../core/events';
+import type { Issue } from '../core/issues';
+import { openQuestions } from '../tax/bg/openQuestions';
+import type { OpenQuestionUse } from '../tax/bg/results';
+import { detectFiles } from './detectFiles';
+import type { InputFile } from './detectFiles';
+import type { PreparedInput } from './types';
+
+/** Same id and option: the event ids are joined (without repeats). The order follows the open-questions registry. */
+export function mergeOpenQuestionUses(...lists: OpenQuestionUse[][]): OpenQuestionUse[] {
+  const merged = new Map<string, OpenQuestionUse>();
+  for (const use of lists.flat()) {
+    const existing = merged.get(use.id);
+    if (!existing) {
+      merged.set(use.id, { ...use, eventIds: [...use.eventIds] });
+    } else {
+      for (const id of use.eventIds) if (!existing.eventIds.includes(id)) existing.eventIds.push(id);
+    }
+  }
+  const order = new Map(openQuestions.map((q, i) => [q.id as string, i]));
+  return [...merged.values()].sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));
+}
+
+/** Recognises the files and reads them with their broker modules. Pure; the rates are not needed yet. */
+export function prepare(files: InputFile[], taxYear: number): PreparedInput {
+  const { detected, reports, issues: detectionIssues } = detectFiles(files);
+  const issues: Issue[] = [...detectionIssues];
+  const events: BrokerEvent[] = [];
+  const instruments: Instrument[] = [];
+  const uses: OpenQuestionUse[][] = [];
+
+  const byBroker = new Map<string, DetectedFile[]>();
+  for (const file of detected) {
+    const group = byBroker.get(file.brokerId) ?? [];
+    group.push(file);
+    byBroker.set(file.brokerId, group);
+  }
+  for (const [brokerId, group] of byBroker) {
+    const module = brokerById(brokerId);
+    if (!module) continue;
+    const output = module.read(group, { taxYear });
+    events.push(...output.events);
+    instruments.push(...output.instruments);
+    issues.push(...output.issues);
+    uses.push(output.openQuestionUses);
+    for (const report of reports) {
+      const rows = output.rowCounts[report.name];
+      if (rows !== undefined) report.rows = rows;
+    }
+  }
+  return {
+    taxYear,
+    files: reports,
+    events,
+    instruments,
+    issues,
+    openQuestionUses: mergeOpenQuestionUses(...uses),
+  };
+}
