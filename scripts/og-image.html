@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
   Source of public/og-image.png (1200 x 630, the link preview) and public/apple-touch-icon.png (180 x 180).
-  To regenerate: open this file from the repo (it loads Inter from node_modules) in a browser at 1200 x 630 and
+  To regenerate: open this file from the repo (it loads Fira Sans from node_modules) in a browser at 1200 x 630 and
   screenshot #og; screenshot #icon for the touch icon. Numbers on the form card are made up.
 -->
 <html lang="bg">
@@ -9,37 +9,37 @@
     <meta charset="UTF-8" />
     <style>
       @font-face {
-        font-family: Inter;
+        font-family: Fira;
         font-weight: 400;
-        src: url(../node_modules/@fontsource/inter/files/inter-cyrillic-400-normal.woff2);
+        src: url(../node_modules/@fontsource/fira-sans/files/fira-sans-cyrillic-400-normal.woff2);
         unicode-range: U+0400-04FF;
       }
       @font-face {
-        font-family: Inter;
+        font-family: Fira;
         font-weight: 600;
-        src: url(../node_modules/@fontsource/inter/files/inter-cyrillic-600-normal.woff2);
+        src: url(../node_modules/@fontsource/fira-sans/files/fira-sans-cyrillic-600-normal.woff2);
         unicode-range: U+0400-04FF;
       }
       @font-face {
-        font-family: Inter;
+        font-family: Fira;
         font-weight: 700;
-        src: url(../node_modules/@fontsource/inter/files/inter-cyrillic-700-normal.woff2);
+        src: url(../node_modules/@fontsource/fira-sans/files/fira-sans-cyrillic-700-normal.woff2);
         unicode-range: U+0400-04FF;
       }
       @font-face {
-        font-family: Inter;
+        font-family: Fira;
         font-weight: 400;
-        src: url(../node_modules/@fontsource/inter/files/inter-latin-400-normal.woff2);
+        src: url(../node_modules/@fontsource/fira-sans/files/fira-sans-latin-400-normal.woff2);
       }
       @font-face {
-        font-family: Inter;
+        font-family: Fira;
         font-weight: 600;
-        src: url(../node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2);
+        src: url(../node_modules/@fontsource/fira-sans/files/fira-sans-latin-600-normal.woff2);
       }
       @font-face {
-        font-family: Inter;
+        font-family: Fira;
         font-weight: 700;
-        src: url(../node_modules/@fontsource/inter/files/inter-latin-700-normal.woff2);
+        src: url(../node_modules/@fontsource/fira-sans/files/fira-sans-latin-700-normal.woff2);
       }
       @font-face {
         font-family: Plex;
@@ -51,13 +51,13 @@
         margin: 0;
       }
       body {
-        font-family: Inter, sans-serif;
-        color: #16181d;
+        font-family: Fira, sans-serif;
+        color: #1a1f29;
       }
       #og {
         width: 1200px;
         height: 630px;
-        background: #f6f6f3;
+        background: #f3f5f8;
         display: flex;
         padding: 64px;
         gap: 48px;
@@ -71,7 +71,7 @@
         top: 0;
         bottom: 0;
         width: 14px;
-        background: #0f5c5a;
+        background: #0054a4;
       }
       .left {
         flex: 1.25;
@@ -88,13 +88,7 @@
       .logo {
         width: 60px;
         height: 60px;
-        border-radius: 15px;
-        background: #0f5c5a;
-        color: #fff;
-        display: grid;
-        place-items: center;
-        font-size: 21px;
-        font-weight: 700;
+        flex: none;
       }
       h1 {
         margin-top: 36px;
@@ -104,7 +98,7 @@
         letter-spacing: -0.5px;
       }
       h1 span {
-        color: #0f5c5a;
+        color: #0054a4;
       }
       .sub {
         margin-top: 20px;
@@ -123,8 +117,8 @@
         font-weight: 600;
         padding: 9px 16px;
         border-radius: 999px;
-        background: #e3efee;
-        color: #0f5c5a;
+        background: #e3eefa;
+        color: #0054a4;
       }
       .right {
         flex: 0.85;
@@ -166,19 +160,13 @@
         font-size: 20px;
       }
       .tick {
-        color: #0f5c5a;
+        color: #0054a4;
         font-weight: 700;
         margin-left: 10px;
       }
       #icon {
         width: 180px;
         height: 180px;
-        background: #0f5c5a;
-        color: #fff;
-        display: grid;
-        place-items: center;
-        font-size: 62px;
-        font-weight: 700;
         margin-top: 20px;
       }
     </style>
@@ -187,7 +175,23 @@
     <div id="og">
       <div class="left">
         <div class="brand">
-          <div class="logo">S→T</div>
+          <div class="logo">
+            <svg viewBox="0 0 34 34" width="100%" height="100%">
+              <rect width="34" height="34" rx="8" fill="#0054a4" />
+              <rect x="8" y="8" width="14" height="18" rx="2" fill="#fff" />
+              <rect x="11" y="12" width="8" height="2" rx="1" fill="#0054a4" />
+              <rect x="11" y="16" width="6" height="2" rx="1" fill="#0054a4" />
+              <circle cx="24" cy="23" r="6" fill="#fff" />
+              <path
+                d="M21.3 23.2l1.9 1.9 3.6-3.8"
+                fill="none"
+                stroke="#0054a4"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </div>
           StatementToTax
         </div>
         <h1>От брокерското извлечение до <span>данъчната декларация</span></h1>
@@ -217,6 +221,22 @@
         </div>
       </div>
     </div>
-    <div id="icon">S→T</div>
+    <div id="icon">
+      <svg viewBox="0 0 34 34" width="100%" height="100%">
+        <rect width="34" height="34" rx="0" fill="#0054a4" />
+        <rect x="8" y="8" width="14" height="18" rx="2" fill="#fff" />
+        <rect x="11" y="12" width="8" height="2" rx="1" fill="#0054a4" />
+        <rect x="11" y="16" width="6" height="2" rx="1" fill="#0054a4" />
+        <circle cx="24" cy="23" r="6" fill="#fff" />
+        <path
+          d="M21.3 23.2l1.9 1.9 3.6-3.8"
+          fill="none"
+          stroke="#0054a4"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+    </div>
   </body>
 </html>

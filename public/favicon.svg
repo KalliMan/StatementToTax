@@ -1,4 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="8" fill="#0F5C5A" />
-  <text x="16" y="21" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="700" fill="#ffffff">S→T</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 34 34">
+  <rect width="34" height="34" rx="8" fill="#0054A4" />
+  <rect x="8" y="8" width="14" height="18" rx="2" fill="#ffffff" />
+  <rect x="11" y="12" width="8" height="2" rx="1" fill="#0054A4" />
+  <rect x="11" y="16" width="6" height="2" rx="1" fill="#0054A4" />
+  <circle cx="24" cy="23" r="6" fill="#ffffff" />
+  <path d="M21.3 23.2l1.9 1.9 3.6-3.8" fill="none" stroke="#0054A4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
 </svg>

@@ -10,7 +10,7 @@
   width: 100%;
   min-width: 0;
   padding: 10px 36px 10px 12px;
-  border: 1px solid #9aa1a0;
+  border: 1px solid var(--color-control-border);
   border-radius: 8px;
   background: #ffffff;
   color: var(--color-ink);
@@ -59,7 +59,7 @@
   left: 0;
   max-height: min(280px, 50vh);
   overflow-y: auto;
-  border: 1px solid #9aa1a0;
+  border: 1px solid var(--color-control-border);
   border-radius: 8px;
   background: #ffffff;
   box-shadow: 0 6px 18px rgba(22, 24, 29, 0.14);
@@ -82,7 +82,7 @@
 }
 
 .country-picker-option.is-active {
-  background: #e6f2ef;
+  background: var(--color-primary-soft);
 }
 
 .country-picker-option.is-selected {

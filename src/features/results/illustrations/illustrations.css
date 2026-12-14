@@ -61,7 +61,7 @@
 .illus-table tr.is-marked td.illus-box {
   outline: 2px solid var(--color-primary);
   outline-offset: -2px;
-  background: #e6f2ef;
+  background: var(--color-primary-soft);
   color: var(--color-primary-dark);
 }
 
