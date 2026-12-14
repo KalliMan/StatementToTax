@@ -359,6 +359,11 @@ describe('Revolut reader, a statement that may not cover the whole period', () =
     expect(partial(out)).toEqual([]);
   });
 
+  it('gives no warning when the top-up comes seconds after the first buy on the same day', () => {
+    const buyFirst = '2026-01-05T09:59:58.000Z,ACME,BUY - MARKET,1,USD 100.00,USD 100.00,USD,1.16';
+    expect(partial(read(`${header}\n${buyFirst}\n${topUp}\n`, null))).toEqual([]);
+  });
+
   it('gives no warning when a history start date is set', () => {
     const file = detected(STATEMENT, `${header}\n${buy}\n`);
     const out = revolut.read([file], { taxYear: 2026, startDate: '2025-06-01' });

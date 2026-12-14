@@ -138,9 +138,12 @@ export function readAccountStatement(
   parsed.sort((a, b) => a.instant - b.instant || a.line - b.line);
 
   // A statement for the whole period starts with the first top-up: cash is needed before anything can be bought.
-  // Another first row means that earlier history may be missing. A start date means the user cut it on purpose.
+  // Revolut sometimes stamps the first buy a few seconds before the top-up that paid for it, so a top-up on the
+  // first day counts. Otherwise earlier history may be missing. A start date means the user cut it on purpose.
   const first = parsed[0];
-  if (first !== undefined && first.type !== 'CASH TOP-UP' && startDate === undefined) {
+  const topUpOnFirstDay =
+    first !== undefined && parsed.some((r) => r.date === first.date && r.type === 'CASH TOP-UP');
+  if (first !== undefined && !topUpOnFirstDay && startDate === undefined) {
     issues.push({
       severity: 'warning',
       code: 'revolut-statement-may-be-partial',

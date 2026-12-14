@@ -23,8 +23,14 @@ export async function compute(
     return { status: 'blocked', issues: [...prepared.issues, ...enriched.issues] };
   }
 
-  const missingCountries = instrumentsNeedingCountry(enriched.events, prepared.taxYear, issuerTable);
-  if (missingCountries.length > 0) return { status: 'needs-input', missingCountries };
+  // The questions do not depend on the answers: an answer never removes its question, so the user can see and
+  // change it. They come from the events as the files alone give them.
+  const unanswered = enrich(prepared.events, prepared.instruments, { countries: {} });
+  const countryQuestions = instrumentsNeedingCountry(unanswered.events, prepared.taxYear, issuerTable);
+  // Still open: a question the answers (valid ones only) do not settle.
+  if (instrumentsNeedingCountry(enriched.events, prepared.taxYear).length > 0) {
+    return { status: 'needs-input', countryQuestions };
+  }
 
   const rates = await loadRateTable(requiredRates(enriched.events, prepared.taxYear));
   const warnings = [...prepared.issues, ...enriched.issues].filter((i) => i.severity === 'warning');
@@ -39,5 +45,6 @@ export async function compute(
       openQuestionsUsed: mergeOpenQuestionUses(result.openQuestionsUsed, prepared.openQuestionUses),
     },
     issues: [...result.issues, ...warnings],
+    countryQuestions,
   };
 }

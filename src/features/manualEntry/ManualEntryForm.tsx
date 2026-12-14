@@ -1,6 +1,6 @@
 import { type FormEvent, type ReactNode } from 'react';
 import type { ManualKind } from '../../brokers/manual';
-import { CountryOptions } from '../../components/CountryOptions';
+import { CountryPicker } from '../../components/CountryPicker';
 import { useLanguageContext } from '../../contexts/language/useLanguageContext';
 import type { bg } from '../../i18n/bg';
 import { manualCurrencies } from '../../rates/currencies';
@@ -103,13 +103,13 @@ export function ManualEntryForm({ form }: { form: FormState }) {
             {text('name')}
             {text('isin')}
             {withField('country', (common) => (
-              <select
-                {...common}
-                className="manual-input"
-                onChange={(event) => form.setField('country', event.target.value)}
-              >
-                <CountryOptions />
-              </select>
+              <CountryPicker
+                id={common.id}
+                value={common.value}
+                invalid={common['aria-invalid'] === true}
+                describedBy={common['aria-describedby']}
+                onChange={(code) => form.setField('country', code)}
+              />
             ))}
             {withField('instrumentKind', (common) => (
               <select

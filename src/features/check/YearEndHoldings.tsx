@@ -8,7 +8,16 @@ import type { HoldingRow } from '../../tax/bg/results';
 import { holdingsAtYearEnd, yearsText } from './holdingsAtYearEnd';
 
 /** The shares held on 31 December, as Appendix 8 Part I will list them, so that a missing purchase is noticed. */
-export function YearEndHoldings({ rows, year }: { rows: readonly HoldingRow[]; year: number }) {
+export function YearEndHoldings({
+  rows,
+  year,
+  chosenSymbols,
+}: {
+  rows: readonly HoldingRow[];
+  year: number;
+  /** Symbols whose country the user chose in the form above; the others come from the files. */
+  chosenSymbols: ReadonlySet<string>;
+}) {
   const { lang, m } = useLanguageContext();
   const { goToStep } = useWizardContext();
   const holdings = useMemo(() => holdingsAtYearEnd(rows), [rows]);
@@ -42,7 +51,13 @@ export function YearEndHoldings({ rows, year }: { rows: readonly HoldingRow[]; y
                   </td>
                   <td className="holdings-number">{formatQuantity(holding.quantity, lang)}</td>
                   <td>{yearsText(holding)}</td>
-                  <td>{countryName(holding.country, lang)}</td>
+                  <td>
+                    {countryName(holding.country, lang)}
+                    <span className="holdings-country-source">
+                      {' '}
+                      {chosenSymbols.has(holding.symbol.toUpperCase()) ? t.countryChosen : t.countryFromFiles}
+                    </span>
+                  </td>
                 </tr>
               ))}
             </tbody>

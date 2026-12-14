@@ -223,6 +223,8 @@ export const bg = {
     holdingsTitle: 'Акции към 31.12.{year}',
     holdingsMissing: 'Липсва нещо? Добавете покупката от „Ръчно въвеждане“ на стъпка „Файлове“.',
     addMissing: 'Към файловете',
+    countryChosen: '(избрана от вас, променя се по-горе)',
+    countryFromFiles: '(от файловете)',
     noHoldings: 'Към 31.12.{year} не държите акции според файловете.',
     holdingsColumns: {
       instrument: 'Ценна книга',
@@ -232,8 +234,15 @@ export const bg = {
     },
     warningsTitle: 'Забележки',
   },
-  countries: { common: 'Най-често', all: 'Всички държави' },
+  countries: {
+    common: 'Най-често',
+    all: 'Всички държави',
+    clear: 'Изчисти',
+    noMatch: 'Няма съвпадение',
+  },
   results: {
+    countriesChosen: 'Държави, избрани от вас',
+    changeCountries: 'Промени',
     sectionsTitle: 'Попълнете в портала на НАП',
     sections: {
       app5: 'Приложение 5 · Таблица 2',

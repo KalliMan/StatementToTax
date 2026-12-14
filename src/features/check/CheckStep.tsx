@@ -12,7 +12,7 @@ import './check.css';
 export function CheckStep() {
   const { m } = useLanguageContext();
   const { state, goToStep } = useWizardContext();
-  const { calculating, error, outcome } = useCalculation();
+  const { calculating, error, outcome, countryQuestions } = useCalculation();
 
   return (
     <section className="check" aria-labelledby="check-title">
@@ -38,12 +38,16 @@ export function CheckStep() {
           </>
         ) : null}
 
-        {outcome?.status === 'needs-input' ? <CountryForm missing={outcome.missingCountries} /> : null}
+        {countryQuestions.length > 0 ? <CountryForm questions={countryQuestions} /> : null}
 
         {outcome?.status === 'ok' ? (
           <>
             <p className="check-ok">{m.check.allGood}</p>
-            <YearEndHoldings rows={outcome.result.appendix8Part1} year={outcome.result.taxYear} />
+            <YearEndHoldings
+              rows={outcome.result.appendix8Part1}
+              year={outcome.result.taxYear}
+              chosenSymbols={new Set(countryQuestions.map((q) => q.symbol.toUpperCase()))}
+            />
             {outcome.issues.length > 0 ? (
               <>
                 <h3 className="check-subtitle">{m.check.warningsTitle}</h3>

@@ -225,6 +225,8 @@ export const en: Messages = {
     holdingsTitle: 'Shares on 31.12.{year}',
     holdingsMissing: 'Is something missing? Add the purchase from "Manual entry" in the "Files" step.',
     addMissing: 'Go to the files',
+    countryChosen: '(chosen by you, change it above)',
+    countryFromFiles: '(from the files)',
     noHoldings: 'On 31.12.{year} you hold no shares according to the files.',
     holdingsColumns: {
       instrument: 'Security',
@@ -234,8 +236,15 @@ export const en: Messages = {
     },
     warningsTitle: 'Notes',
   },
-  countries: { common: 'Most common', all: 'All countries' },
+  countries: {
+    common: 'Most common',
+    all: 'All countries',
+    clear: 'Clear',
+    noMatch: 'No match',
+  },
   results: {
+    countriesChosen: 'Countries you chose',
+    changeCountries: 'Change',
     sectionsTitle: 'Fill in on the NAP portal',
     sections: {
       app5: 'Appendix 5 · Table 2',

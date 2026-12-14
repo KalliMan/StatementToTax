@@ -8,6 +8,8 @@ import type { ManualEntry } from '../brokers/manual';
 import { bg } from '../i18n/bg';
 import { en } from '../i18n/en';
 import { format } from '../i18n/format';
+import { countryName } from '../lib/countries';
+import { chooseCountry } from '../test/chooseCountry';
 import App from './App';
 import { AppProviders } from './AppProviders';
 
@@ -217,13 +219,39 @@ describe('App', () => {
     expect(nextButton()).toBeDisabled();
 
     const form = screen.getByText(bg.check.countriesTitle).closest('.country-form') as HTMLElement;
-    const selects = within(form).getAllByRole('combobox');
-    expect(selects).toHaveLength(2);
-    await user.selectOptions(selects[0]!, 'US');
-    await user.selectOptions(await within(form).findByLabelText(/MSFT/), 'US');
+    const pickers = within(form).getAllByRole('combobox');
+    expect(pickers).toHaveLength(2);
+    expect(pickers[0]).toHaveValue('');
 
+    // An answered row stays in the form and shows the chosen country.
+    await chooseCountry(user, pickers[0]!, 'US');
+    expect(within(form).getAllByRole('combobox')).toHaveLength(2);
+    expect(within(form).getByLabelText(/AAPL/)).toHaveValue(countryName('US', 'bg'));
+    expect(nextButton()).toBeDisabled();
+
+    await chooseCountry(user, await within(form).findByLabelText(/MSFT/), 'US');
+
+    // With every row answered the form is still there, above the "all good" line.
     expect(await screen.findByText(bg.check.allGood)).toBeInTheDocument();
+    expect(screen.getByText(bg.check.countriesTitle)).toBeInTheDocument();
     expect(nextButton()).toBeEnabled();
+
+    // A choice can be changed afterwards.
+    await chooseCountry(user, within(form).getByLabelText(/MSFT/), 'IE');
+    expect(await screen.findByText(bg.check.allGood)).toBeInTheDocument();
+    expect(within(form).getByLabelText(/MSFT/)).toHaveValue(countryName('IE', 'bg'));
+    expect(within(form).getByLabelText(/AAPL/)).toHaveValue(countryName('US', 'bg'));
+
+    // The results page lists the chosen countries and leads back to the form.
+    await user.click(nextButton());
+    const box = (await screen.findByText(bg.results.countriesChosen)).closest(
+      '.chosen-countries',
+    ) as HTMLElement;
+    expect(within(box).getByText(`AAPL · ${countryName('US', 'bg')}`)).toBeInTheDocument();
+    expect(within(box).getByText(`MSFT · ${countryName('IE', 'bg')}`)).toBeInTheDocument();
+    await user.click(within(box).getByRole('button', { name: bg.results.changeCountries }));
+    expect(await screen.findByText(bg.check.countriesTitle)).toBeInTheDocument();
+    expect(screen.getByLabelText(/MSFT/)).toHaveValue(countryName('IE', 'bg'));
   });
 
   it('runs the made-up example from step 1 to the results, with a banner, and leaves it', async () => {
@@ -335,7 +363,7 @@ describe('App', () => {
 
     async function fillCommon(user: User, date: string) {
       await user.type(screen.getByLabelText(t.fields.label), 'ACME');
-      await user.selectOptions(screen.getByLabelText(t.fields.country), 'US');
+      await chooseCountry(user, screen.getByLabelText(t.fields.country), 'US');
       await user.type(screen.getByLabelText(t.fields.date), date);
       await user.selectOptions(screen.getByLabelText(t.fields.currency), 'USD');
     }

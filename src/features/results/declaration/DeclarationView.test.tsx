@@ -20,7 +20,7 @@ beforeAll(async () => {
 function Harness({ outcome }: { outcome: OkCalcResult }) {
   const { calculationFinished } = useWizardContext();
   useEffect(() => {
-    calculationFinished({ status: 'ok', result: outcome, issues: [] });
+    calculationFinished({ status: 'ok', result: outcome, issues: [], countryQuestions: [] });
   }, [calculationFinished, outcome]);
   return <ResultsStep />;
 }

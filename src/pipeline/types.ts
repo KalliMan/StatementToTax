@@ -33,5 +33,11 @@ export interface UserAnswers {
 
 export type ComputeOutcome =
   | { status: 'blocked'; issues: Issue[] }
-  | { status: 'needs-input'; missingCountries: MissingCountry[] }
-  | { status: 'ok'; result: Extract<CalcResult, { status: 'ok' }>; issues: Issue[] };
+  | { status: 'needs-input'; countryQuestions: MissingCountry[] }
+  | {
+      status: 'ok';
+      result: Extract<CalcResult, { status: 'ok' }>;
+      issues: Issue[];
+      /** The securities the user was asked a country for (may be empty); they stay editable. */
+      countryQuestions: MissingCountry[];
+    };
