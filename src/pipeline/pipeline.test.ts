@@ -101,8 +101,8 @@ describe('compute', () => {
 
   it('reports the open question about the derived Revolut dividend next to the engine ones', async () => {
     const eur = pnlUsdText.replace(
-      '2026-01-12,MSFT,Microsoft Corp,US5949181045,US,0.45,0.07 USD,0.38 USD,USD',
-      '2026-01-12,MSFT,Microsoft Corp,US5949181045,US,0.39,0.06 EUR,0.33 EUR,EUR',
+      '2026-01-12,MSFT,Microsoft Corp dividend,US5949181045,US,0.45,0.07 USD,0.38 USD,USD',
+      '2026-01-12,MSFT,Microsoft Corp dividend,US5949181045,US,0.39,€0.06,€0.33,EUR',
     );
     const outcome = await compute(prepare([statement, { name: 'pnl-eur.csv', bytes: encode(eur) }], 2026), {
       countries: {},

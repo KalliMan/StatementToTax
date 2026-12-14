@@ -203,6 +203,26 @@ describe('Revolut reader, tax corrections', () => {
   });
 });
 
+describe('Revolut currency exchange rows', () => {
+  it('reads an automatic exchange as cash with no instrument and no issue', () => {
+    const out = read(
+      `${statementText}2026-02-01T10:00:00.000Z,EURUSD,EXCHANGED TO USD,,USD 1.10,USD 150.00,USD,1.1000\n`,
+    );
+    expect(out.issues).toEqual([]);
+    const event = eventOf(out, `revolut:${STATEMENT}:12`);
+    expect(event.type).toBe('CASH');
+    expect(event.instrument).toBeUndefined();
+    expect(event.net).toEqual({ amount: '150.00', currency: 'USD' });
+  });
+
+  it('accepts an exchange to any currency code', () => {
+    const out = read(
+      `${statementText}2026-02-01T10:00:00.000Z,USDEUR,EXCHANGED TO EUR,,EUR 0.90,EUR 90.00,EUR,1\n`,
+    );
+    expect(out.issues).toEqual([]);
+  });
+});
+
 describe('Revolut reader, things it must not guess', () => {
   it('stops on an unknown row type', () => {
     const out = read(`${statementText}2026-02-01T10:00:00.000Z,AAPL,SPINOFF,1,,USD 0,USD,1.16\n`);
