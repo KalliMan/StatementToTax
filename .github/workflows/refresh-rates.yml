@@ -1,0 +1,61 @@
+name: Refresh BNB rates
+# Every weekday evening, after BNB publishes its rates (around 17:00 Sofia time): fetch last year and this year,
+# run the checks, and if a rate file changed, commit it to main and deploy. Fetching last year too closes the old
+# year's files (through 31 December) in the first days of January.
+on:
+  schedule:
+    - cron: '30 16 * * 1-5' # 18:30 Sofia in winter, 19:30 in summer
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: refresh-rates
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      changed: ${{ steps.commit.outputs.changed }}
+      sha: ${{ steps.commit.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Fetch rates
+        run: |
+          year=$(TZ=Europe/Sofia date +%Y)
+          npm run rates:fetch -- --from $((year - 1)) --to "$year"
+      - run: npm run format:check
+      - run: npm test
+      - id: commit
+        name: Commit changed rate files
+        run: |
+          if git diff --quiet -- src/rates/data; then
+            echo "No rate changes."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add src/rates/data
+          git commit -m "Refresh BNB rates ($(TZ=Europe/Sofia date +%F))"
+          git push origin HEAD:main
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+  deploy:
+    needs: refresh
+    if: needs.refresh.outputs.changed == 'true'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/deploy.yml
+    with:
+      ref: ${{ needs.refresh.outputs.sha }}

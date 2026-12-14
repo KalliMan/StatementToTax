@@ -124,7 +124,7 @@ async function download(currency: string, year: number): Promise<string> {
 
 /**
  * Last day a fetch made now covers for `year`: the whole of a past year, otherwise yesterday (Sofia), because
- * today's rate may not be published yet (BNB publishes around 17:00). The app never fills a later day from an
+ * today's rate may not be published yet (BNB publishes around 17:00); main() moves it to today when it is. The app never fills a later day from an
  * earlier rate, so a stale file stops the calculation instead of using an old rate.
  */
 function coveredThrough(year: number): string {
@@ -151,7 +151,10 @@ async function main(): Promise<void> {
         throw error;
       }
       const { rates, ...head } = series;
-      const withCoverage = { ...head, through: coveredThrough(year), rates };
+      // Today's rate, once published, moves the coverage to today.
+      const lastDate = Object.keys(rates).sort().at(-1) ?? '';
+      const through = [coveredThrough(year), lastDate].sort().at(-1) as string;
+      const withCoverage = { ...head, through, rates };
       const dir = join(root, currency);
       await mkdir(dir, { recursive: true });
       await writeFile(join(dir, `${year}.json`), JSON.stringify(withCoverage, null, 2) + '\n', 'utf8');
