@@ -65,6 +65,23 @@ describe('RateTable', () => {
     expect(q?.rate).toBe('1.7000');
   });
 
+  it('never fills a day after the data from an earlier rate', () => {
+    const partial = new RateTable([{ ...usd2026, through: '2026-01-12' }]);
+    expect(partial.coveredThrough('USD', '2026-01-20')).toBe('2026-01-12');
+    expect(partial.quote('USD', '2026-01-12')?.rate).toBe('1.1692');
+    expect(partial.quote('USD', '2026-01-13')).toBeUndefined();
+  });
+
+  it('still looks back over a weekend inside the data', () => {
+    const partial = new RateTable([{ ...usd2026, through: '2026-01-11' }]);
+    expect(partial.quote('USD', '2026-01-11')?.rateDate).toBe('2026-01-09');
+  });
+
+  it('treats a series without `through` as covering its whole year', () => {
+    expect(table.coveredThrough('USD', '2026-06-30')).toBe('2026-12-31');
+    expect(table.coveredThrough('USD', '2027-01-04')).toBeUndefined();
+  });
+
   it('returns undefined for an unknown currency', () => {
     expect(table.quote('XXX', '2026-01-09')).toBeUndefined();
   });

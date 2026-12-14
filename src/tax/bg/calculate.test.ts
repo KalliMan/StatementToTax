@@ -3,7 +3,8 @@ import { Dec } from '../../core/decimal';
 import type { BrokerEvent, EventType, Instrument } from '../../core/events';
 import { calculate, requiredRates } from './calculate';
 import type { CalcResult } from './results';
-import { testRateTable } from './testRates';
+import { RateTable } from '../../rates/RateTable';
+import { testRateTable, usd2025, usd2026 } from './testRates';
 
 const X: Instrument = { symbol: 'XXX', isin: 'US0000000001', country: 'US', name: 'X Corp' };
 const Y: Instrument = { symbol: 'YYY', isin: 'US0000000002', country: 'US', kind: 'etf' };
@@ -218,6 +219,25 @@ describe('calculate: dates and rates', () => {
         severity: 'blocking',
         code: 'missing-rate',
         params: { currency: 'USD', date: '2026-02-02' },
+      }),
+    );
+  });
+
+  it('blocks with rates-not-yet-loaded for a day after the shipped data, instead of reusing an older rate', () => {
+    const rates = new RateTable([usd2025, { ...usd2026, through: '2026-01-15' }]);
+    const buy = ev('E3', 'BUY', '2026-01-16', {
+      instrument: X,
+      quantity: '1',
+      price: usd('100'),
+      gross: usd('100'),
+    });
+    const r = calculate({ events: [buy], taxYear: 2026, rates });
+    expect(r.status).toBe('blocked');
+    expect(r.issues).toContainEqual(
+      expect.objectContaining({
+        severity: 'blocking',
+        code: 'rates-not-yet-loaded',
+        params: { currency: 'USD', date: '2026-01-16', through: '2026-01-15' },
       }),
     );
   });

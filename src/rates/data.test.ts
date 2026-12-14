@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { loadRateTable } from './loadRates';
+import type { RateSeries } from './types';
 
 const CURRENCIES = [
   'USD',
@@ -44,6 +45,17 @@ describe('shipped BNB rate data', () => {
     for (const currency of CURRENCIES) {
       expect(table.quote(currency, '2025-12-31'), `${currency} 2025`).toBeDefined();
       expect(table.quote(currency, '2026-01-05'), `${currency} 2026`).toBeDefined();
+    }
+  });
+
+  it('says how far every shipped file reaches, and a past year reaches 31 December', async () => {
+    const files = import.meta.glob<RateSeries>('./data/*/*.json', { import: 'default', eager: true });
+    for (const [path, series] of Object.entries(files)) {
+      expect(series.through, path).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(series.through?.slice(0, 4), path).toBe(String(series.year));
+      if (series.year <= 2025) expect(series.through, path).toBe(`${series.year}-12-31`);
+      const dates = Object.keys(series.rates);
+      expect(dates[dates.length - 1]! <= series.through!, path).toBe(true);
     }
   });
 });
