@@ -1,3 +1,4 @@
+import { useScrollOnStepChange } from './useScrollOnStepChange';
 import { StepNav } from '../components/StepNav';
 import { useLanguageContext } from '../contexts/language/useLanguageContext';
 import { useWizardContext } from '../contexts/wizard/useWizardContext';
@@ -13,6 +14,7 @@ import './layout/layout.css';
 export default function App() {
   const { m } = useLanguageContext();
   const { state } = useWizardContext();
+  useScrollOnStepChange(state.step);
 
   return (
     <>
@@ -21,7 +23,7 @@ export default function App() {
         <div className="wizard">
           <div className="hero">
             <h1 className="hero-title">{m.home.title}</h1>
-            {state.step === 1 ? <p className="hero-lead">{m.home.lead}</p> : null}
+            <p className="hero-lead">{m.home.lead}</p>
           </div>
           <StepNav />
           <div className="card">

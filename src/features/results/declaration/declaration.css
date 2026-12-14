@@ -8,6 +8,14 @@
   max-width: 1440px;
 }
 
+/* The title and the step tabs stay where they are on the other steps, so nothing jumps when switching */
+.wizard:has(.results-layout.is-declaration) > .hero,
+.wizard:has(.results-layout.is-declaration) > .step-nav {
+  width: 100%;
+  max-width: 1200px;
+  justify-self: center;
+}
+
 .decl-view {
   display: grid;
   gap: 20px;
