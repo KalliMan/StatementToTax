@@ -80,3 +80,40 @@
 .broker-more a {
   color: var(--color-primary-dark);
 }
+
+.site-intro {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 20px;
+  margin: 0 0 24px;
+  padding: 16px 20px;
+  list-style: none;
+  border-radius: 12px;
+  background: #eef5f3;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.site-intro-term {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--color-primary-dark);
+}
+
+.site-intro a {
+  color: var(--color-primary-dark);
+}
+
+@media (max-width: 720px) {
+  .site-intro {
+    font-size: 13px;
+    grid-template-columns: 1fr;
+    gap: 6px;
+    padding: 12px 14px;
+    margin-bottom: 20px;
+  }
+
+  .site-intro-term {
+    display: inline;
+  }
+}
