@@ -8,6 +8,16 @@ import { findField, type ResultField, type ResultSection } from '../resultSectio
 import { useFieldActions } from '../useFieldActions';
 import { declText, type DeclCell, type DeclTable } from './declarationLayout';
 
+/** The docked explanation covers the lower part of the screen (see .decl-dock); keep the clicked cell above it. */
+const DOCK_TOP = 0.55;
+
+function keepAboveDock(element: HTMLElement): void {
+  const rect = element.getBoundingClientRect();
+  if (rect.bottom > window.innerHeight * DOCK_TOP) {
+    window.scrollBy?.({ top: rect.bottom - window.innerHeight * DOCK_TOP + 16, behavior: 'smooth' });
+  }
+}
+
 interface DeclarationTableProps {
   table: DeclTable;
   sections: ResultSection[];
@@ -72,7 +82,10 @@ export function DeclarationTable({ table, sections }: DeclarationTableProps) {
             className="decl-value"
             aria-pressed={selected}
             aria-describedby={columnId(columnIndex)}
-            onClick={() => selectField(field.id)}
+            onClick={(event) => {
+              selectField(field.id);
+              keepAboveDock(event.currentTarget);
+            }}
           >
             {displayValue(field, m, lang)}
           </button>
