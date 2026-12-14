@@ -10,7 +10,7 @@
 .check-ok {
   padding: 12px 14px;
   border-radius: 8px;
-  background: #e6f2ef;
+  background: var(--color-primary-soft);
   color: var(--color-primary-dark);
   font-weight: 600;
 }

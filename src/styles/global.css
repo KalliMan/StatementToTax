@@ -6,6 +6,12 @@
   --color-page: #f6f6f3;
   --color-border: #e2e2dc;
   --color-form-header: #1f3b63;
+  --color-primary-soft: #e6f2ef;
+  --color-primary-softer: #f1f7f6;
+  --color-surface-muted: #f4f4f1;
+  --color-surface-subtle: #fbfbf9;
+  --color-chip: #eef0ee;
+  --color-control-border: #9aa1a0;
   --font-sans: 'Inter', system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
 }
@@ -86,7 +92,7 @@ button:focus-visible {
   gap: 6px;
   padding: 6px 12px;
   border-radius: 999px;
-  background: #e6f2ef;
+  background: var(--color-primary-soft);
   color: var(--color-primary-dark);
   font-size: 13px;
   font-weight: 500;

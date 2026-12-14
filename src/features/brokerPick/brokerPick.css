@@ -37,12 +37,12 @@
 .broker-card.is-selected {
   border: 2px solid var(--color-primary);
   padding: 15px;
-  background: #e6f2ef;
+  background: var(--color-primary-soft);
 }
 
 .broker-card:disabled {
   cursor: not-allowed;
-  background: #f4f4f1;
+  background: var(--color-surface-muted);
   color: var(--color-muted);
 }
 
@@ -100,7 +100,7 @@
   padding: 16px 20px;
   list-style: none;
   border-radius: 12px;
-  background: #eef5f3;
+  background: var(--color-primary-softer);
   font-size: 14px;
   line-height: 1.45;
 }

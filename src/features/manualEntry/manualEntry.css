@@ -3,7 +3,7 @@
   padding: 20px;
   border: 1px solid var(--color-border);
   border-radius: 12px;
-  background: #fbfbf9;
+  background: var(--color-surface-subtle);
 }
 
 .manual-title {
@@ -68,7 +68,7 @@
   width: 100%;
   min-width: 0;
   padding: 10px 12px;
-  border: 1px solid #9aa1a0;
+  border: 1px solid var(--color-control-border);
   border-radius: 8px;
   background: #ffffff;
   color: var(--color-ink);
@@ -150,7 +150,7 @@
 }
 
 .manual-table tr.is-editing {
-  background: #e6f2ef;
+  background: var(--color-primary-soft);
 }
 
 .manual-cell-label,
