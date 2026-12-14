@@ -5,6 +5,7 @@ import { useWizardContext } from '../../contexts/wizard/useWizardContext';
 import { canAdvance } from '../../contexts/wizard/WizardReducer';
 import { format } from '../../i18n/format';
 import { CountryForm } from './CountryForm';
+import { YearEndHoldings } from './YearEndHoldings';
 import { useCalculation } from './useCalculation';
 import './check.css';
 
@@ -42,6 +43,7 @@ export function CheckStep() {
         {outcome?.status === 'ok' ? (
           <>
             <p className="check-ok">{m.check.allGood}</p>
+            <YearEndHoldings rows={outcome.result.appendix8Part1} year={outcome.result.taxYear} />
             {outcome.issues.length > 0 ? (
               <>
                 <h3 className="check-subtitle">{m.check.warningsTitle}</h3>

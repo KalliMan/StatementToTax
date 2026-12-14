@@ -2,6 +2,7 @@ import { yearOf } from '../../core/dates';
 import { Dec } from '../../core/decimal';
 import type { BrokerEvent, Instrument } from '../../core/events';
 import type { Issue } from '../../core/issues';
+import { parseUsDate } from '../shared/dates';
 import { fileIssue } from '../shared/issues';
 import { readXlsx } from '../shared/xlsx';
 import type { XlsxSheet } from '../shared/xlsx';
@@ -140,6 +141,29 @@ function read(files: DetectedFile[], ctx: ReadContext): ReaderOutput {
       source: { broker: BROKER, file: '', row: 0 },
       params: { broker: 'E*Trade', date: ctx.startDate, count: String(data.skipped) },
     });
+  }
+  // A sale of plan shares acquired before the first event of the Benefit History: the file does not go back far
+  // enough. Not checked when the user chose a start date, because then the older rows were cut on purpose.
+  if (ctx.startDate === undefined) {
+    const firstEvent = [...data.purchases, ...data.vests, ...data.sales]
+      .map((e) => e.date)
+      .sort()
+      .at(0);
+    const earlier = gains
+      .filter((g) => g.planType === 'RS' || g.planType === 'ESPP')
+      .flatMap((g) => {
+        const acquired = parseUsDate(g.dateAcquired);
+        return acquired !== null && firstEvent !== undefined && acquired < firstEvent
+          ? [{ g, acquired }]
+          : [];
+      })
+      .sort((a, b) => (a.acquired < b.acquired ? -1 : a.acquired > b.acquired ? 1 : 0));
+    const [oldest] = earlier;
+    if (oldest) {
+      issues.push(
+        warning('etrade-history-may-be-partial', oldest.g.source, oldest.g.row, { date: oldest.acquired }),
+      );
+    }
   }
   // A file that could not be read would only add a misleading mismatch to its own issues.
   const readable = !issues.some((i) => i.severity === 'blocking');

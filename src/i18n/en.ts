@@ -20,7 +20,7 @@ export const en: Messages = {
     'interest-not-supported':
       'The files contain interest in the tax year. Interest is taxable, but this version cannot calculate it. The calculation was stopped so that you do not miss income; declare the interest separately.',
     'holding-negative':
-      'On {date} you sell {instrument}, but according to the files you hold only {quantity} before the sale. The files probably do not cover the whole history since the first purchase. Upload the full "All time" statement from every broker where you bought this security.',
+      'On {date} you sell {instrument}, but according to the files you hold only {quantity} before the sale. The files probably do not cover the whole history since the first purchase. Upload the full "All time" statement from every broker where you bought this security. Or add the missing purchase from "Manual entry".',
     'split-mismatch':
       'Split of {instrument}: the event expects {expected} shares before the split, but the files give {actual}. Part of the history is probably missing; upload the full statement for the whole period.',
     'missing-rate':
@@ -70,7 +70,11 @@ export const en: Messages = {
       '{quantity} shares of {symbol} from {date} are not from a plan (ESPP or RSU) and are not read from the file. Enter them by hand with their acquisition cost.',
     'etrade-sheet-ignored': 'The sheet "{sheet}" in the file was not recognised and was not read.',
     'history-start-applied':
-      'The {broker} rows before {date} were not read ({count} rows) because you chose a start of the history. Check that you entered by hand the shares you held then.',
+      'The {broker} rows before {date} were not read ({count} rows) because you chose a start of the history. Shares acquired before this date and still held: add them from "Manual entry → Purchase", otherwise they will not be in Appendix 8, Part I.',
+    'revolut-statement-may-be-partial':
+      'The Revolut statement starts on {date} with an operation other than a cash top-up. It may not cover the whole period. If your account is older, download it for "All time", otherwise Appendix 8, Part I may miss shares bought earlier.',
+    'etrade-history-may-be-partial':
+      'Gains & Losses has a sale of shares acquired on {date}, but Benefit History starts later. The Benefit History file is probably incomplete. Download it again ("Download Expanded"), otherwise Appendix 8, Part I may be incomplete.',
     'country-conflict':
       'Different countries are given for {symbol}: {countries}. Check your manual entries and files and keep one country.',
     'instrument-conflict':
@@ -134,7 +138,7 @@ export const en: Messages = {
       files: 'Account statement (CSV) and Profit and loss (CSV)',
       howTo: [
         'In the Revolut app open Invest → More → Documents → Stocks.',
-        'Choose your account and "Account statement", format CSV, period "All time".',
+        'Choose your account and "Account statement", format CSV, period "All time" (from the opening of the account).',
         'Again in Documents → Stocks choose "Profit and loss", format CSV, for the tax year.',
         'Do not open or edit the files before uploading them.',
       ],
@@ -143,8 +147,8 @@ export const en: Messages = {
       name: 'E*Trade',
       files: 'Benefit History and Gains & Losses, expanded (Excel)',
       howTo: [
-        'Sign in to E*Trade (Morgan Stanley at Work) → Stock Plan → My Account → Benefit History → Download → Download Expanded.',
-        'Then My Account → Gains & Losses → choose the tax year → Download → Download Expanded. If you sold shares in earlier years, download those files too: they give the price on the day the shares were acquired (vest).',
+        'Sign in to E*Trade (Morgan Stanley at Work) → Stock Plan → My Account → Benefit History → Download → Download Expanded. Benefit History contains the whole history of your plans (RSU and ESPP) from the start.',
+        'Then My Account → Gains & Losses → choose the tax year → Download → Download Expanded. If you sold shares in earlier years, download those files too: they give the price on the day the shares were acquired (vest). Gains & Losses contains only the shares you sold, so Benefit History is required.',
         'Dividends from E*Trade are not in these files. Enter them by hand (Manual entry → dividend) from the monthly statements or the 1042-S form.',
         'Shares received outside the plans (for example in a merger or share exchange): enter them by hand with their acquisition cost.',
         'Do not open or edit the files before uploading.',
@@ -180,6 +184,9 @@ export const en: Messages = {
   },
   upload: {
     howToTitle: 'How to download the files from {broker}',
+    historyTitle: 'The whole history is needed',
+    historyText:
+      'Appendix 8, Part I declares every share you hold on 31 December, including those bought in earlier years. So upload the statements for the whole period, from the first purchase. Shares from closed accounts or from brokers without a file: add them with "Manual entry → Purchase".',
     title: 'Upload your files',
     lead: 'The files are read only in this browser. Nothing is sent anywhere; you can turn the internet off and check.',
     dropHere: 'Drop the files here',
@@ -211,6 +218,16 @@ export const en: Messages = {
     suggestionSources: { sec: 'SEC register (country of incorporation)', isin: 'ISIN' },
     chooseCountry: 'Choose a country',
     allGood: 'Every row was understood. You can continue to the result.',
+    holdingsTitle: 'Shares on 31.12.{year}',
+    holdingsMissing: 'Is something missing? Add the purchase from "Manual entry" in the "Files" step.',
+    addMissing: 'Go to the files',
+    noHoldings: 'On 31.12.{year} you hold no shares according to the files.',
+    holdingsColumns: {
+      instrument: 'Security',
+      quantity: 'Quantity',
+      years: 'Bought in',
+      country: 'Country',
+    },
     warningsTitle: 'Notes',
   },
   countries: { common: 'Most common', all: 'All countries' },

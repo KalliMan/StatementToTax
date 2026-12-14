@@ -1,5 +1,7 @@
 # StatementToTax
 
+[![CI](https://github.com/KalliMan/StatementToTax/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/KalliMan/StatementToTax/actions/workflows/ci.yml) [![Live demo](https://img.shields.io/badge/live%20demo-try%20it-2ea44f)](https://statementtotax.com)
+
 **From broker statement to the Bulgarian annual tax return, in the browser, with no upload.**
 
 Live: **[statementtotax.com](https://statementtotax.com)** · try **"Разгледайте пример"** for a run on made-up data.
