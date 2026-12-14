@@ -531,6 +531,7 @@ export const en: Messages = {
     'derive-from-withholding-ratio': 'the gross is derived from the withholding ratio',
   },
   footer: {
+    safety: 'Safety and privacy (in Bulgarian)',
     guides: 'Tax return guides (in Bulgarian)',
     source: 'Open source on GitHub',
     license: 'Apache-2.0 licence',

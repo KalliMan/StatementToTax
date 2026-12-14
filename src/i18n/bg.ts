@@ -532,6 +532,7 @@ export const bg = {
     'derive-from-withholding-ratio': 'бруто сумата се извежда от процента на удържания данък',
   },
   footer: {
+    safety: 'Сигурност и поверителност',
     guides: 'Ръководства за декларацията',
     source: 'Отворен код в GitHub',
     license: 'Лиценз Apache-2.0',

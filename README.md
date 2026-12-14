@@ -45,6 +45,12 @@ with a copy button on every value and an explanation of how each number was work
 - **No outgoing connections for your data.** The Content-Security-Policy allows requests only to the site itself
   and to Cloudflare Web Analytics, which serves static files and counts page views. Exchange rates ship with the
   app as static files. Files are never put into a request.
+- **Works offline.** After the first visit a service worker (`scripts/service-worker.js`, about 60 lines) keeps a
+  copy of every page, the BNB rates and the fonts, so the tool keeps working with the network switched off, which
+  is also the easiest way for a user to check that nothing is sent. The site can be installed as an app.
+- **Explained to users.** [`/nasoki/sigurnost/`](https://statementtotax.com/nasoki/sigurnost/) explains in Bulgarian
+  what happens to the files, what the analytics beacon sends, and how to check it (Network tab, offline test,
+  source code).
 - **No accounts, no cookies.** Visits are counted with Cloudflare Web Analytics, which uses no cookies and does not
   see the files you open.
 - **No real data in the repository.** Tests, fixtures and the in-app example use invented portfolios only.
