@@ -86,16 +86,21 @@ describe('DeclarationView', () => {
     renderResults();
     await screen.findByRole('button', { name: bg.declaration.viewForm });
 
-    const panel = screen.getByRole('complementary');
-    expect(within(panel).getByText(bg.results.fields.salePrice)).toBeInTheDocument();
+    expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
 
     const part3 = screen.getByText(bg.declaration.app8.part3Cols.c10).closest('table')!;
     // columns 10 and 11 both read 0,02 here; the first one is the credit limit
     const [cell] = within(part3).getAllByRole('button', { name: '0,02' });
     await user.click(cell!);
 
+    const panel = screen.getByRole('complementary');
     expect(within(panel).getByText(bg.results.fields.bgTax)).toBeInTheDocument();
     expect(cell!).toHaveAttribute('aria-pressed', 'true');
+
+    // the dock has a close button that clears the selection
+    await user.click(screen.getByRole('button', { name: bg.declaration.closeExplain }));
+    expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
+    expect(cell!).toHaveAttribute('aria-pressed', 'false');
   });
 
   it('marks a field as entered with its copy button and the field view shows it entered', async () => {
@@ -129,7 +134,7 @@ describe('DeclarationView', () => {
     expect(await screen.findByText(bg.results.copyFailed)).toBeInTheDocument();
   });
 
-  it('leaves out Appendix 5 and selects the first shown field when the year has no sale', async () => {
+  it('leaves out Appendix 5, and the field view then starts at the first shown field', async () => {
     renderResults({ ...result, sales: [] });
 
     expect(
@@ -137,6 +142,9 @@ describe('DeclarationView', () => {
     ).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: bg.declaration.app5.title })).not.toBeInTheDocument();
     expect(screen.getByText(format(bg.declaration.mainFormNote, { list: '№ 8' }))).toBeInTheDocument();
+    expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
+
+    await userEvent.setup().click(screen.getByRole('button', { name: bg.declaration.viewFields }));
     const panel = screen.getByRole('complementary');
     expect(within(panel).getByText(bg.results.fields.kind)).toBeInTheDocument();
   });

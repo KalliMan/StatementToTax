@@ -1,6 +1,11 @@
-/* Layout: the pages and the explanation panel (no section list) */
+/* Layout: the pages use the full width; the explanation is docked at the bottom of the screen */
 .results-layout.is-declaration {
-  grid-template-columns: minmax(0, 1fr) 320px;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* The wider page container is only for the declaration view; the other steps keep 1200px */
+.wizard:has(.results-layout.is-declaration) {
+  max-width: 1440px;
 }
 
 .decl-view {
@@ -104,15 +109,15 @@
 }
 
 .decl-table-app5t2 {
-  min-width: 720px;
+  min-width: 640px;
 }
 
 .decl-table-app8p1 {
-  min-width: 760px;
+  min-width: 640px;
 }
 
 .decl-table-app8p3 {
-  min-width: 1320px;
+  min-width: 1000px;
 }
 
 .decl-caption {
@@ -136,7 +141,7 @@
 
 .decl-table th,
 .decl-table td {
-  padding: 6px 8px;
+  padding: 4px 6px;
   border: 1px solid var(--color-form-header);
   vertical-align: middle;
 }
@@ -154,7 +159,7 @@
 }
 
 .decl-table .decl-numbers td {
-  padding: 2px 8px;
+  padding: 2px 6px;
   background: #e9eef6;
   font-size: 12px;
   font-weight: 600;
@@ -223,6 +228,20 @@
   cursor: pointer;
 }
 
+.decl-field.is-text .decl-value {
+  white-space: normal;
+  overflow-wrap: normal;
+  text-align: left;
+}
+
+.decl-table td.decl-field.is-payer {
+  min-width: 9rem;
+}
+
+.decl-field.is-payer .decl-value {
+  overflow-wrap: anywhere;
+}
+
 .decl-value:hover {
   border-color: #c9ceca;
   background: #ffffff;
@@ -266,13 +285,6 @@
   margin-top: 8px;
 }
 
-/* Narrow screens: the panel goes below the pages */
-@media (max-width: 899px) {
-  .results-layout.is-declaration {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
 @media (max-width: 480px) {
   .decl-table-block {
     padding: 10px;
@@ -281,4 +293,55 @@
   .decl-title {
     font-size: 18px;
   }
+}
+
+/* The explanation of the selected cell, docked to the bottom of the screen */
+.results.has-dock {
+  padding-bottom: 46vh;
+}
+
+.explain-dock {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  z-index: 20;
+  width: min(720px, 100%);
+  max-height: 45vh;
+  overflow-y: auto;
+  transform: translateX(-50%);
+  border: 1px solid var(--color-border);
+  border-bottom: 0;
+  border-radius: 12px 12px 0 0;
+  background: #fbfbf9;
+  box-shadow: 0 -6px 24px rgba(22, 24, 29, 0.18);
+}
+
+.explain-dock .explain-panel {
+  position: static;
+  padding-top: 8px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.explain-dock-close {
+  position: sticky;
+  top: 8px;
+  z-index: 1;
+  float: right;
+  margin: 8px 8px 0 0;
+  padding: 4px 12px;
+  border: 1px solid var(--color-primary);
+  border-radius: 8px;
+  background: #ffffff;
+  color: var(--color-primary-dark);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.explain-dock-close:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }

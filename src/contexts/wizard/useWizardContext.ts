@@ -60,7 +60,7 @@ export function useWizardContext() {
     [dispatch],
   );
   const selectField = useCallback(
-    (fieldId: string) => dispatch({ type: 'SELECT_FIELD', fieldId }),
+    (fieldId: string | null) => dispatch({ type: 'SELECT_FIELD', fieldId }),
     [dispatch],
   );
   const selectSection = useCallback(

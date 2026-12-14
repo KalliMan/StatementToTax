@@ -240,6 +240,7 @@ export const en: Messages = {
     portalComputes: 'The NAP portal works this row out by itself. We show it so that you can check it.',
     euroNote: '* In the 2025 form the column is "In leva". For {year} the amounts are in euro.',
     copyCell: 'Copy: {label}',
+    closeExplain: 'Close',
     formNumber: 'Form {n}',
     attachedNote:
       '(The appendix is an integral part of the annual tax return under Art. 50 of the Personal Income Tax Act and is filed together with form 2001)',

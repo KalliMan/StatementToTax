@@ -193,6 +193,15 @@ describe('wizardReducer: results', () => {
     expect(state).toMatchObject({ selectedFieldId: 'app5.loss', sectionId: 'app8p1' });
   });
 
+  it('clears the selected field with null', () => {
+    const state = run(
+      initialWizardState,
+      { type: 'SELECT_FIELD', fieldId: 'app5.loss' },
+      { type: 'SELECT_FIELD', fieldId: null },
+    );
+    expect(state.selectedFieldId).toBeNull();
+  });
+
   it('goes back to the start on reset', () => {
     const state = run(initialWizardState, { type: 'TOGGLE_BROKER', brokerId: 'revolut' }, { type: 'RESET' });
     expect(state).toEqual(initialWizardState);

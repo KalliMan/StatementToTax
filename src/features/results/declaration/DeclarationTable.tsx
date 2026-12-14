@@ -40,7 +40,7 @@ function CopyIcon() {
 export function DeclarationTable({ table, sections }: DeclarationTableProps) {
   const { lang, m } = useLanguageContext();
   const { state } = useWizardContext();
-  const { toggleCopy, copyFailed, showExplanation } = useFieldActions();
+  const { toggleCopy, copyFailed, selectField } = useFieldActions();
   const text = (key: string) => declText(m, key);
   const captionId = `decl-caption-${table.id}`;
   const columnId = (index: number) => `decl-${table.id}-col-${index}`;
@@ -54,18 +54,25 @@ export function DeclarationTable({ table, sections }: DeclarationTableProps) {
     const entered = state.entered[field.id] === true;
     const selected = state.selectedFieldId === field.id;
     const label = m.results.fields[field.labelKey];
+    // Text and country cells may wrap; numbers, dates and amounts never do. Only the payer's name breaks anywhere.
+    const classes = [
+      'decl-field',
+      field.kind === 'text' || field.kind === 'country' ? 'is-text' : '',
+      field.labelKey === 'payer' ? 'is-payer' : '',
+      entered ? 'is-entered' : '',
+      selected ? 'is-selected' : '',
+    ]
+      .filter(Boolean)
+      .join(' ');
     return (
-      <td
-        key={field.id}
-        className={`decl-field${entered ? ' is-entered' : ''}${selected ? ' is-selected' : ''}`}
-      >
+      <td key={field.id} className={classes}>
         <div className="decl-cell">
           <button
             type="button"
             className="decl-value"
             aria-pressed={selected}
             aria-describedby={columnId(columnIndex)}
-            onClick={() => showExplanation(field.id)}
+            onClick={() => selectField(field.id)}
           >
             {displayValue(field, m, lang)}
           </button>

@@ -23,15 +23,25 @@ export function ResultsStep() {
   const result = state.outcome?.status === 'ok' ? state.outcome.result : null;
   const sections = useMemo(() => (result ? visibleSections(result, buildSections(result)) : []), [result]);
 
-  // The selected field may belong to a page that is not shown (for example Appendix 5 without sales).
-  const selected = findField(sections, state.selectedFieldId);
-  const fallbackFieldId = selected ? null : firstFieldId(sections);
+  // The declaration view starts with nothing selected, so the explanation dock stays closed until a cell is clicked.
+  const hasResult = result !== null;
   useEffect(() => {
-    if (fallbackFieldId !== null) selectField(fallbackFieldId);
-  }, [fallbackFieldId, selectField]);
+    if (hasResult) selectField(null);
+  }, [hasResult, selectField]);
+
+  const chooseView = (next: ResultsView) => {
+    setView(next);
+    // The field view always has a field selected; the selection may have been cleared or may be on a hidden page.
+    if (next === 'fields' && findField(sections, state.selectedFieldId) === undefined) {
+      selectField(firstFieldId(sections));
+    }
+  };
 
   if (result === null) return null;
   const section = sections.find((s) => s.id === state.sectionId) ?? sections[0];
+
+  const selected = findField(sections, state.selectedFieldId);
+  const dockOpen = view === 'form' && selected !== undefined;
 
   const download = () => {
     const file = csvDownload(sections, m, config.taxYear);
@@ -44,7 +54,7 @@ export function ResultsStep() {
   ];
 
   return (
-    <section className="results" aria-label={m.steps.results}>
+    <section className={`results${dockOpen ? ' has-dock' : ''}`} aria-label={m.steps.results}>
       {sections.length > 0 ? (
         <div className="view-switch" role="group" aria-label={m.declaration.viewLabel}>
           {views.map(({ id, label }) => (
@@ -53,7 +63,7 @@ export function ResultsStep() {
               type="button"
               className="view-switch-button"
               aria-pressed={view === id}
-              onClick={() => setView(id)}
+              onClick={() => chooseView(id)}
             >
               {label}
             </button>
@@ -72,8 +82,16 @@ export function ResultsStep() {
           ) : null}
           <OpenQuestionsPanel result={result} />
         </div>
-        <ExplainPanel result={result} field={selected ?? findField(sections, fallbackFieldId)} />
+        {view === 'fields' ? <ExplainPanel result={result} field={selected} /> : null}
       </div>
+      {dockOpen ? (
+        <div className="explain-dock">
+          <button type="button" className="explain-dock-close" onClick={() => selectField(null)}>
+            {m.declaration.closeExplain}
+          </button>
+          <ExplainPanel result={result} field={selected} />
+        </div>
+      ) : null}
       <p className="disclaimer">{m.results.disclaimer}</p>
       <WizardFooter
         onBack={() => goToStep(3)}

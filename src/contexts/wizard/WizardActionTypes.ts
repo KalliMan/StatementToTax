@@ -24,6 +24,6 @@ export type WizardAction =
   | { type: 'CALCULATION_STARTED' }
   | { type: 'CALCULATION_FINISHED'; outcome: ComputeOutcome }
   | { type: 'TOGGLE_ENTERED'; fieldId: string }
-  | { type: 'SELECT_FIELD'; fieldId: string }
+  | { type: 'SELECT_FIELD'; fieldId: string | null } // null clears the selection
   | { type: 'SELECT_SECTION'; sectionId: ResultSectionId }
   | { type: 'RESET' };

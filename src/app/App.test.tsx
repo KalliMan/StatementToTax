@@ -91,12 +91,16 @@ describe('App', () => {
     expect(await screen.findByText(bg.check.allGood)).toBeInTheDocument();
 
     await user.click(nextButton());
+    // nothing is explained until a cell is clicked
+    expect(screen.getAllByText('213,91')).toHaveLength(1);
+    expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '213,91' }));
     // the value is in the form and again in the explanation panel
     expect(screen.getAllByText('213,91')).toHaveLength(2);
     expect(screen.getAllByText(bg.results.fields.salePrice)).toHaveLength(2);
     // the open question that affected the numbers is listed
     expect(screen.getByText(bg.openQuestions['leva-cost-rounding'].title)).toBeInTheDocument();
-    // the explanation of the first field is open and names the file row
+    // the explanation of the clicked field is open and names the file row
     expect(screen.getAllByText(/^Файл .+, ред 6$/).length).toBeGreaterThan(0);
 
     const copySalePrice = format(bg.declaration.copyCell, { label: bg.results.fields.salePrice });
@@ -259,6 +263,7 @@ describe('App', () => {
       await user.click(nextButton());
 
       expect(screen.getAllByText('410,54').length).toBeGreaterThan(0);
+      await user.click(screen.getAllByRole('button', { name: '410,54' })[0]!);
       expect(screen.getByText(/Ръчно въведено, запис 2/)).toBeInTheDocument();
     });
 
