@@ -208,7 +208,11 @@ export const en: Messages = {
       'The files do not contain the country for these securities. Appendix 8 needs it. Where there is a suggestion, it comes from public data: check it.',
     acceptSuggestions: 'Accept the suggestions',
     suggestion: 'Suggestion: {country} ({source})',
-    suggestionSources: { sec: 'SEC register (country of incorporation)', isin: 'ISIN' },
+    suggestionSources: {
+      sec: 'SEC register (country of incorporation)',
+      list: 'list of well-known companies',
+      isin: 'ISIN',
+    },
     chooseCountry: 'Choose a country',
     allGood: 'Every row was understood. You can continue to the result.',
     warningsTitle: 'Notes',

@@ -24,7 +24,7 @@ export interface MissingCountry {
   isin?: string;
   name?: string;
   /** Offered to the user, who must accept it: it is never applied by itself. */
-  suggestion?: { country: string; source: 'sec' | 'isin' };
+  suggestion?: { country: string; source: 'sec' | 'list' | 'isin' };
 }
 
 export interface UserAnswers {

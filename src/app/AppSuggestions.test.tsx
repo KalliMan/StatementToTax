@@ -14,7 +14,12 @@ vi.mock('../reference/issuerCountries', async (importOriginal) => {
   return {
     ...original,
     loadIssuerCountries: () =>
-      Promise.resolve({ source: 'SEC EDGAR', fetched: '2026-01-01', countries: { AAPL: 'IE', MSFT: 'NL' } }),
+      Promise.resolve({
+        source: 'SEC EDGAR',
+        fetched: '2026-01-01',
+        countries: { AAPL: 'IE', MSFT: 'NL' },
+        known: {},
+      }),
   };
 });
 
