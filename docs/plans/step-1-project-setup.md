@@ -32,7 +32,7 @@ delivery step 1 in `CLAUDE.md`.
 - **`src/config.ts`** holds `freeTierBrokerLimit: null` and `taxYear: 2026` now, so later steps read them.
 - **GitHub Pages via Actions** (`actions/upload-pages-artifact` + `actions/deploy-pages`). Vite `base` is
   `'/'` because the site is served from the domain root. No `CNAME` file: with an Actions workflow the custom
-  domain is set in the repository's Pages settings (Kalin does this; see Verification).
+  domain is set in the repository's Pages settings (the maintainer does this; see Verification).
 - **`.gitattributes`** with `* text=auto eol=lf` so Windows checkouts do not produce CRLF diffs.
 - The design's plan chip, upsell box and paid badges are **not** built.
 
@@ -400,7 +400,7 @@ Then check:
 - `npm run preview`, open the printed URL: the Bulgarian page renders with Inter, the EN button switches to
   English, the browser console shows no CSP errors.
 
-After merge, Kalin (not the implementer) sets up hosting once:
+After merge, the maintainer (not the implementer) sets up hosting once:
 
 - Repository Settings → Pages → Build and deployment → Source: **GitHub Actions**.
 - Settings → Pages → Custom domain: `statementtotax.com`, then **Enforce HTTPS** once the certificate is

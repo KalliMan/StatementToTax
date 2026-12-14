@@ -6,7 +6,7 @@ On the results page, show the pages of the annual return that the user actually 
 like the official NAP form (same titles, tables, column numbers and headings). The user copies each value
 straight across. The current field-by-field list stays as a second view.
 
-Kalin's request (14 Dec 2026): "it will be more helpful if users actually see the annual tax return filled and
+the maintainer's request (14 Dec 2026): "it will be more helpful if users actually see the annual tax return filled and
 just copy/paste … I mean just the pages he needs".
 
 Source of the layout: the official 2025 form archive from nra.bg ("Годишна данъчна декларация по чл. 50 от

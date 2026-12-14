@@ -1,39 +1,95 @@
 # StatementToTax
 
-Безплатен инструмент с отворен код, който работи изцяло в браузъра: качвате извлеченията от брокера си и
-виждате какво точно да попълните в годишната данъчна декларация (Приложение 5 и Приложение 8).
+**From broker statement to the Bulgarian annual tax return, in the browser, with no upload.**
 
-Free, open-source, browser-only tool: upload your broker statements and see exactly what to fill in the
-Bulgarian annual tax return (Appendix 5 and Appendix 8).
+Live: **[statementtotax.com](https://statementtotax.com)** · try **"Разгледайте пример"** for a run on made-up data.
 
-## Поверителност / Privacy
+A Bulgarian tax resident who invests through a foreign broker has to turn a year of trades and dividends into
+Appendix 5 (sales) and Appendix 8 (foreign holdings and dividends) of the annual return. That means converting
+every amount at the Bulgarian National Bank rate of its own day and computing weighted-average costs across
+brokers. StatementToTax reads the broker's own export files and shows the filled-in pages of the official form,
+with a copy button on every value and an explanation of how each number was worked out.
 
-**BG:** Файловете се четат само в браузъра ви и никога не се изпращат никъде. Content-Security-Policy на
-сайта блокира всякакви изходящи връзки.
+> Безплатен инструмент с отворен код, който работи изцяло в браузъра: качвате извлеченията от брокера си и
+> виждате попълнени Приложение 5 и Приложение 8 на годишната данъчна декларация, поле по поле.
 
-**EN:** Files are read only in your browser and are never uploaded. The site's Content-Security-Policy blocks
-any outgoing connection.
+![The results shown as the official Appendix 5 form](docs/images/appendix-5.png)
 
-## Статус / Status
+<details>
+<summary>More screenshots (all from the built-in example with made-up data)</summary>
 
-**BG:** В процес на разработка. Версия 1 ще поддържа Revolut и E*Trade за данъчна 2026 г.
+**Start: pick the broker, or open the example**
 
-**EN:** Work in progress. Version 1 will support Revolut and E*Trade for tax year 2026.
+![Step 1](docs/images/start.png)
 
-## Development
+**Appendix 8: holdings on 31 December and foreign dividends with the tax credit**
+
+![Appendix 8](docs/images/appendix-8-part-3.png)
+
+**A checklist built from the user's own results, with drawings of the form showing where to tick**
+
+![Before-you-start checklist](docs/images/checklist.png)
+
+**Works on a phone (375 px and up)**
+
+<img src="docs/images/phone.png" alt="Phone layout" width="300">
+
+</details>
+
+## Privacy by design
+
+- **No backend.** The app is a static site on GitHub Pages. Files are read with the File API and processed in
+  memory, so nothing leaves the device.
+- **No outgoing connections.** The Content-Security-Policy allows requests only to the site itself, which
+  serves static files and nothing else, so even a bug could not send data to a third party. Exchange rates
+  ship with the app as static files.
+- **No accounts, no analytics, no cookies.**
+- **No real data in the repository.** Tests, fixtures and the in-app example use invented portfolios only.
+
+## What it does
+
+| Area      | Details                                                                                                                                                                                         |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Brokers   | Revolut (account statement and P&L, CSV), E*Trade / Morgan Stanley at Work (Benefit History and Gains & Losses, Excel), manual entry for anything else (lots, sales, dividends, splits)         |
+| Tax rules | Bulgaria, tax year 2026: weighted-average cost across brokers, BNB rate of each event's Sofia date, pre-2026 amounts through leva at the fixed 1.95583, 5% dividend tax with foreign tax credit |
+| Output    | The official Appendix 5 Table 2 and Appendix 8 Parts I and III, laid out like the 2025 NAP forms, plus a field-by-field view with explanations                                                  |
+| Safety    | Any row the tool does not fully understand stops the calculation with the file, row and reason. Unsettled legal points are listed openly, with the default the tool uses                        |
+| Languages | Bulgarian (default) and English                                                                                                                                                                 |
+
+## Engineering
+
+- **Stack:** TypeScript (strict), React 19, Vite, Vitest, ESLint, Prettier.
+- **Exact money:** all amounts, quantities and rates use `decimal.js`. No floating point anywhere in the
+  calculation.
+- **Architecture:**
+  - A framework-free engine: `core`, `brokers`, `rates`, `tax/bg` and `pipeline`. It is pure TypeScript and
+    runs in Node for tests.
+  - A React front end organised by feature: `features/brokerPick`, `upload`, `check`, `results`,
+    `manualEntry` and `example`.
+  - Each broker is a plug-in that turns its files into broker-neutral events. The tax module never knows which
+    broker an event came from.
+- **Own .xlsx reader:** a small parser built on `fflate`, so Excel exports are read in the browser without a
+  large spreadsheet library.
+- **Tests:** 350+ unit and component tests: the tax engine against hand-worked examples, each broker reader,
+  the pipeline end to end, and the UI flows.
+- **CI/CD:** GitHub Actions run lint, format check, typecheck, tests and build on every pull request, and
+  deploy to GitHub Pages from `main`.
+- **Process:** every step has a written plan in [`docs/plans/`](docs/plans) (goal, decisions, contracts, edge
+  cases, verification) and lands as one reviewed pull request. The project rules are in
+  [CLAUDE.md](CLAUDE.md).
+
+## Run it locally
 
 Requires Node 24 (see `.nvmrc`).
 
 ```
 npm ci
 npm run dev          # start the dev server
-npm test             # unit tests
+npm test             # unit and component tests
 npm run lint         # ESLint
 npm run typecheck    # TypeScript
 npm run build        # production build into dist/
 ```
-
-Project rules for contributors and for Claude sessions are in [CLAUDE.md](CLAUDE.md).
 
 ## Disclaimer
 

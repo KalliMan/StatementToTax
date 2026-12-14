@@ -2,7 +2,7 @@
 
 ## 1. Goal
 
-Kalin (14 Dec 2026): "Can we explain it better? E.g. with more images from the declaration? And probably we can
+The maintainer (14 Dec 2026): "Can we explain it better? E.g. with more images from the declaration? And probably we can
 show an example (with fake data of course)". Two additions to the step 6 pull request:
 
 1. The "Преди да започнете" items that point at a place in the form get a small **picture of that part of the
@@ -10,8 +10,8 @@ show an example (with fake data of course)". Two additions to the step 6 pull re
 2. A **"Разгледайте пример"** button that runs the whole tool on a bundled, made-up portfolio and shows the
    results, clearly labelled as an example.
 
-**Privacy rule (from Kalin): no real user data anywhere in the repo, the site or PRs.** The example uses only the
-made-up files described here. Do not copy anything from `C:\Projects\Pro\StatementToTax-samples`.
+**Privacy rule (from the maintainer): no real user data anywhere in the repo, the site or PRs.** The example uses only the
+made-up files described here. Do not copy anything from the maintainer's local samples folder.
 
 ## 2. Decisions
 
