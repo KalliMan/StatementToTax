@@ -90,6 +90,11 @@ button:focus-visible {
   color: var(--color-primary-dark);
   font-size: 13px;
   font-weight: 500;
+  text-decoration: none;
+}
+
+.privacy-badge:hover {
+  text-decoration: underline;
 }
 
 .lang-switch {

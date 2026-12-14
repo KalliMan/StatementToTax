@@ -2,6 +2,7 @@ import { languages, type Language } from '../../contexts/language/LanguageAction
 import { useLanguageContext } from '../../contexts/language/useLanguageContext';
 import { config } from '../../config';
 import { format } from '../../i18n/format';
+import { SAFETY_PAGE_URL } from './links';
 
 // Language names are shown in their own language and are not translated.
 const languageButtonLabels: Record<Language, string> = { bg: 'БГ', en: 'EN' };
@@ -19,7 +20,7 @@ export function Header() {
         <span className="header-year">{format(m.app.taxYearLabel, { year: config.taxYear })}</span>
       </div>
       <div className="header-actions">
-        <span className="privacy-badge">
+        <a className="privacy-badge" href={SAFETY_PAGE_URL}>
           <svg
             className="privacy-badge-icon"
             viewBox="0 0 24 24"
@@ -36,7 +37,7 @@ export function Header() {
             <path d="M8 11V7a4 4 0 0 1 8 0v4" />
           </svg>
           {m.app.privacyBadge}
-        </span>
+        </a>
         <div className="lang-switch" role="group" aria-label={m.app.languageSwitchLabel}>
           {languages.map((code) => (
             <button

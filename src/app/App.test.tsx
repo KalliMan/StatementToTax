@@ -40,6 +40,19 @@ describe('App', () => {
     expect(nextButton()).toBeDisabled();
   });
 
+  it('links the privacy badge and the footer to the safety page', () => {
+    renderApp();
+
+    expect(screen.getByRole('link', { name: bg.app.privacyBadge })).toHaveAttribute(
+      'href',
+      '/nasoki/sigurnost/',
+    );
+    expect(screen.getByRole('link', { name: bg.footer.safety })).toHaveAttribute(
+      'href',
+      '/nasoki/sigurnost/',
+    );
+  });
+
   it('switches to English when EN is clicked', async () => {
     const user = userEvent.setup();
     renderApp();
