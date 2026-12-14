@@ -52,3 +52,54 @@
   color: var(--color-muted);
   overflow-wrap: anywhere;
 }
+.holdings-table-wrap {
+  /* width 0 + min-width 100%: the table scrolls inside the box and does not widen the page (a grid ancestor) */
+  width: 0;
+  min-width: 100%;
+  margin-top: 8px;
+  overflow-x: auto;
+}
+
+.holdings-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.holdings-table th,
+.holdings-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.holdings-table th {
+  font-size: 13px;
+  color: var(--color-muted);
+}
+
+.holdings-table th:nth-child(2),
+.holdings-table td.holdings-number {
+  text-align: right;
+}
+
+.holdings-symbol,
+.holdings-number {
+  font-family: var(--font-mono);
+}
+
+.holdings-name {
+  color: var(--color-muted);
+}
+
+.holdings-missing,
+.holdings-empty {
+  margin: 12px 0 8px;
+  color: var(--color-muted);
+}
+
+.holdings-country-source {
+  color: var(--color-muted);
+  font-size: 13px;
+}

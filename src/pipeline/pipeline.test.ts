@@ -244,7 +244,8 @@ describe('compute', () => {
 
   it('asks for the countries that no file gives, then calculates with the answers', async () => {
     const prepared = prepare([{ name: 'account-statement.csv', bytes: encode(withoutDividend) }], 2026);
-    expect(prepared.issues).toEqual([]);
+    // Only the note that this fixture starts with a transfer, not a top-up.
+    expect(prepared.issues.map((i) => i.code)).toEqual(['revolut-statement-may-be-partial']);
 
     const first = await compute(prepared, { countries: {} });
     expect(first).toEqual({
@@ -296,7 +297,10 @@ describe('compute', () => {
     const outcome = await compute(prepare([statement], 2026), { countries: {} });
     expect(outcome.status).toBe('blocked');
     if (outcome.status === 'blocked')
-      expect(outcome.issues.map((i) => i.code)).toEqual(['revolut-pnl-missing']);
+      expect(outcome.issues.map((i) => i.code)).toEqual([
+        'revolut-pnl-missing',
+        'revolut-statement-may-be-partial',
+      ]);
   });
 
   it('reports the open question about the derived Revolut dividend next to the engine ones', async () => {

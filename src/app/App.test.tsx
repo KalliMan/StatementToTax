@@ -94,6 +94,19 @@ describe('App', () => {
     expect(screen.getByText(bg.brokers.etrade.howTo[0]!)).toBeInTheDocument();
   });
 
+  it('explains on the Files page why the whole history is needed, for every broker choice', async () => {
+    for (const broker of [/Revolut/, /E\*Trade/, /Ръчно въвеждане/]) {
+      const user = userEvent.setup();
+      const { unmount } = renderApp();
+      expect(screen.queryByText(bg.upload.historyTitle)).not.toBeInTheDocument();
+      await user.click(screen.getByRole('button', { name: broker }));
+      await user.click(nextButton());
+      expect(screen.getByText(bg.upload.historyTitle)).toBeInTheDocument();
+      expect(screen.getByText(bg.upload.historyText)).toBeInTheDocument();
+      unmount();
+    }
+  });
+
   it('offers the history start date for E*Trade only, and refuses a date from the tax year on', async () => {
     const user = userEvent.setup();
     renderApp();
@@ -258,6 +271,67 @@ describe('App', () => {
     expect(screen.getByRole('heading', { level: 2, name: bg.brokerPick.title })).toBeInTheDocument();
     expect(screen.queryByText(bg.example.banner)).not.toBeInTheDocument();
     expect(nextButton()).toBeDisabled();
+  });
+
+  it('lists the shares held on 31 December with their purchase years, and leads back to the files', async () => {
+    const user = userEvent.setup();
+    renderApp();
+
+    await user.click(screen.getByRole('button', { name: bg.example.start }));
+    expect(await screen.findByText(bg.check.allGood)).toBeInTheDocument();
+
+    const heading = screen.getByRole('heading', { name: format(bg.check.holdingsTitle, { year: 2026 }) });
+    const section = heading.closest('section') as HTMLElement;
+    const table = within(section).getByRole('table');
+    const rows = within(table).getAllByRole('row').slice(1);
+    expect(rows.length).toBeGreaterThan(0);
+    const aapl = rows.find((row) => within(row).queryByText('AAPL') !== null) as HTMLElement;
+    expect(within(aapl).getByText('2025')).toBeInTheDocument();
+    expect(within(section).getByText(bg.check.holdingsMissing)).toBeInTheDocument();
+
+    await user.click(within(section).getByRole('button', { name: bg.check.addMissing }));
+    expect(screen.getByRole('heading', { level: 2, name: bg.upload.title })).toBeInTheDocument();
+  });
+
+  it('says so when no shares are held on 31 December', async () => {
+    const user = userEvent.setup();
+    const statement = [
+      'Date,Ticker,Type,Quantity,Price per share,Total Amount,Currency,FX Rate',
+      '2026-01-05T10:00:00.000Z,,CASH TOP-UP,,,USD 1000,USD,1.16',
+      '2026-01-06T10:00:00.000Z,ACME,BUY - MARKET,2,USD 100.00,USD 200.00,USD,1.16',
+      '2026-02-06T10:00:00.000Z,ACME,SELL - MARKET,2,USD 110.00,USD 220.00,USD,1.16',
+      '',
+    ].join('\n');
+    renderApp();
+
+    await chooseRevolutAndGoToUpload(user);
+    await user.upload(screen.getByLabelText(bg.upload.choose), csv('account-statement.csv', statement));
+    await screen.findByText(bg.upload.status.recognized);
+    await user.click(nextButton());
+
+    expect(await screen.findByText(format(bg.check.noHoldings, { year: 2026 }))).toBeInTheDocument();
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+  });
+
+  it('warns on the check page when the Revolut statement starts with a trade, not a top-up', async () => {
+    const user = userEvent.setup();
+    const statement = [
+      'Date,Ticker,Type,Quantity,Price per share,Total Amount,Currency,FX Rate',
+      '2026-01-06T10:00:00.000Z,ACME,BUY - MARKET,2,USD 100.00,USD 200.00,USD,1.16',
+      '2026-02-06T10:00:00.000Z,ACME,SELL - MARKET,2,USD 110.00,USD 220.00,USD,1.16',
+      '',
+    ].join('\n');
+    renderApp();
+
+    await chooseRevolutAndGoToUpload(user);
+    await user.upload(screen.getByLabelText(bg.upload.choose), csv('account-statement.csv', statement));
+    await screen.findByText(bg.upload.status.recognized);
+    await user.click(nextButton());
+
+    expect(
+      await screen.findByText(format(bg.issues['revolut-statement-may-be-partial'], { date: '2026-01-06' })),
+    ).toBeInTheDocument();
+    expect(nextButton()).toBeEnabled();
   });
 
   it('refuses a PDF with the clear message and keeps Next disabled', async () => {
