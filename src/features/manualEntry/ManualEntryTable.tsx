@@ -18,6 +18,8 @@ function cellsOf(entry: ManualEntry): Cells {
       return { quantity: entry.quantity, amount: entry.proceeds, tax: '' };
     case 'dividend':
       return { quantity: '', amount: entry.gross, tax: entry.taxWithheld };
+    case 'split':
+      return { quantity: '', amount: '', tax: '' }; // the ratio is shown instead of a quantity
   }
 }
 
@@ -25,6 +27,8 @@ function cellsOf(entry: ManualEntry): Cells {
 export function ManualEntryTable({ form }: { form: ManualEntryForm }) {
   const { lang, m } = useLanguageContext();
   const t = m.manualEntry;
+  const ratioOf = (entry: ManualEntry): string =>
+    entry.kind === 'split' ? `${formatQuantity(entry.from, lang)} → ${formatQuantity(entry.to, lang)}` : '';
   const show = (value: string): string => (value === '' ? '' : formatQuantity(value, lang));
 
   if (form.entries.length === 0) return <p className="manual-empty">{t.empty}</p>;
@@ -60,7 +64,7 @@ export function ManualEntryTable({ form }: { form: ManualEntryForm }) {
                 </td>
                 <td data-label={t.fields.date}>{formatDate(entry.date)}</td>
                 <td data-label={t.fields.quantity} className="manual-cell-number">
-                  {show(cells.quantity)}
+                  {entry.kind === 'split' ? ratioOf(entry) : show(cells.quantity)}
                 </td>
                 <td data-label={t.table.amount} className="manual-cell-number">
                   {show(cells.amount)}
@@ -68,7 +72,7 @@ export function ManualEntryTable({ form }: { form: ManualEntryForm }) {
                 <td data-label={t.fields.taxWithheld} className="manual-cell-number">
                   {show(cells.tax)}
                 </td>
-                <td data-label={t.fields.currency}>{entry.currency}</td>
+                <td data-label={t.fields.currency}>{entry.kind === 'split' ? '' : entry.currency}</td>
                 <td className="manual-cell-actions-cell">
                   <div className="manual-cell-actions">
                     <button type="button" className="manual-row-button" onClick={() => form.startEdit(entry)}>

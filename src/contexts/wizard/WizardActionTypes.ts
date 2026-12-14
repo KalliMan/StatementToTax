@@ -22,6 +22,7 @@ export type WizardAction =
   | { type: 'SET_MANUAL_ENTRIES'; entries: ManualEntry[] } // after loading a JSON file
   | { type: 'SET_PREPARED'; prepared: PreparedInput | null }
   | { type: 'SET_COUNTRY'; symbol: string; country: string }
+  | { type: 'SET_HISTORY_START'; brokerId: string; date: string | null } // null removes the start date
   | { type: 'CALCULATION_STARTED' }
   | { type: 'CALCULATION_FINISHED'; outcome: ComputeOutcome }
   | { type: 'TOGGLE_ENTERED'; fieldId: string }

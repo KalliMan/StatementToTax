@@ -16,6 +16,7 @@ export interface WizardState {
   brokers: string[]; // selected broker ids
   files: UploadedFile[];
   manualEntries: ManualEntry[]; // typed by the user; never stored anywhere
+  historyStart: Record<string, string>; // broker id -> YYYY-MM-DD: the broker's rows before it are not read
   prepared: PreparedInput | null;
   answers: UserAnswers;
   calculating: boolean;
@@ -32,6 +33,7 @@ export const initialWizardState: WizardState = {
   brokers: [],
   files: [],
   manualEntries: [],
+  historyStart: {},
   prepared: null,
   answers: { countries: {} },
   calculating: false,
@@ -130,6 +132,13 @@ export function wizardReducer(state: WizardState, action: WizardAction): WizardS
       if (action.country === '') delete countries[symbol];
       else countries[symbol] = action.country;
       return { ...state, answers: { countries }, ...staleResults(state) };
+    }
+
+    case 'SET_HISTORY_START': {
+      const historyStart = { ...state.historyStart };
+      if (action.date === null) delete historyStart[action.brokerId];
+      else historyStart[action.brokerId] = action.date;
+      return { ...state, historyStart, ...staleResults(state) };
     }
 
     case 'CALCULATION_STARTED':

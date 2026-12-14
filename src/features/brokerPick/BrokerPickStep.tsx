@@ -9,12 +9,14 @@ import './brokerPick.css';
 
 const ISSUES_URL = 'https://github.com/KalliMan/StatementToTax/issues/new';
 
-// Revolut is the only file reader so far; E*Trade arrives in step 4. Manual entry needs no file.
+// Manual entry needs no file, so it has no download steps.
 const brokerCards = [
   { id: 'revolut', available: true },
-  { id: 'etrade', available: false },
+  { id: 'etrade', available: true },
   { id: 'manual', available: true },
 ] as const;
+
+const fileBrokerIds = ['revolut', 'etrade'] as const;
 
 export function BrokerPickStep() {
   const { m } = useLanguageContext();
@@ -23,7 +25,7 @@ export function BrokerPickStep() {
   // Manual entry is not a broker file: it never counts toward the limit.
   const limitReached = limit !== null && state.brokers.filter((id) => id !== 'manual').length >= limit;
   const { start: startExample } = useExample();
-  const showRevolutHowTo = state.brokers.includes('revolut');
+  const howToBrokers = fileBrokerIds.filter((id) => state.brokers.includes(id));
 
   return (
     <section className="broker-pick" aria-labelledby="broker-pick-title">
@@ -78,18 +80,16 @@ export function BrokerPickStep() {
         </a>
       </p>
 
-      {showRevolutHowTo ? (
-        <div className="how-to">
-          <h3 className="how-to-title">
-            {format(m.brokerPick.howToTitle, { broker: m.brokers.revolut.name })}
-          </h3>
+      {howToBrokers.map((id) => (
+        <div key={id} className="how-to">
+          <h3 className="how-to-title">{format(m.brokerPick.howToTitle, { broker: m.brokers[id].name })}</h3>
           <ol className="how-to-list">
-            {m.brokers.revolut.howTo.map((text) => (
+            {m.brokers[id].howTo.map((text) => (
               <li key={text}>{text}</li>
             ))}
           </ol>
         </div>
-      ) : null}
+      ))}
 
       <WizardFooter onNext={() => goToStep(2)} nextDisabled={!canAdvance(state)} />
     </section>

@@ -110,7 +110,7 @@ describe('validateManualEntry', () => {
       { field: 'currency', key: 'unknownCurrency' },
     ]);
     expect(errorsOf({ ...lotDraft, currency: '' })).toEqual([{ field: 'currency', key: 'unknownCurrency' }]);
-    expect(valid({ ...lotDraft, currency: 'BGN' }).currency).toBe('BGN');
+    expect(valid({ ...lotDraft, currency: 'BGN' })).toMatchObject({ currency: 'BGN' });
   });
 
   it('accepts a sale and a dividend', () => {
@@ -151,6 +151,65 @@ describe('validateManualEntry', () => {
       'quantity',
       'totalCost',
     ]);
+  });
+});
+
+const splitDraft: ManualDraft = { kind: 'split', label: ' acme ', date: '2026-02-03', from: '1', to: '4' };
+
+describe('manual split', () => {
+  it('accepts a split with only a ticker, a date and the ratio, and ignores the other fields', () => {
+    expect(valid({ ...splitDraft, country: 'XX', currency: 'XYZ', isin: 'bad' })).toEqual({
+      id: 'id-1',
+      kind: 'split',
+      label: 'acme',
+      date: '2026-02-03',
+      from: '1',
+      to: '4',
+    });
+  });
+
+  it('accepts a decimal comma and a fractional ratio', () => {
+    expect(valid({ ...splitDraft, from: '3', to: '2,5' })).toMatchObject({ from: '3', to: '2.5' });
+  });
+
+  it('checks the label, the date and the two numbers', () => {
+    expect(errorsOf({ ...splitDraft, label: ' ' })).toEqual([{ field: 'label', key: 'required' }]);
+    expect(errorsOf({ ...splitDraft, date: '2027-01-01' })).toEqual([{ field: 'date', key: 'afterTaxYear' }]);
+    expect(errorsOf({ ...splitDraft, date: '2026-02-30' })).toEqual([{ field: 'date', key: 'invalidDate' }]);
+    expect(errorsOf({ ...splitDraft, from: '0', to: 'x' })).toEqual([
+      { field: 'from', key: 'mustBePositive' },
+      { field: 'to', key: 'invalidNumber' },
+    ]);
+    expect(errorsOf({ ...splitDraft, from: '', to: '' })).toEqual([
+      { field: 'from', key: 'required' },
+      { field: 'to', key: 'required' },
+    ]);
+  });
+
+  it('refuses a ratio of 1 to 1, however it is written', () => {
+    expect(errorsOf({ ...splitDraft, from: '2', to: '2.0' })).toEqual([{ field: 'to', key: 'splitSame' }]);
+  });
+
+  it('becomes a SPLIT with the ratio, for the instrument without ISIN, and gives no instrument information', () => {
+    const entry = valid(splitDraft);
+    const { events, instruments } = manualToEvents([valid(lotDraft, 'x'), entry]);
+    expect(events[1]).toEqual({
+      id: 'manual:id-1',
+      source: { broker: 'manual', file: '', row: 2 },
+      type: 'SPLIT',
+      time: '2026-02-03',
+      instrument: { symbol: 'ACME' },
+      splitRatio: { from: '1', to: '4' },
+    });
+    expect(instruments.map((i) => i.symbol)).toEqual(['DSK1']);
+  });
+
+  it('is saved and loaded again, in the same version of the file', () => {
+    const text = entriesToJson([valid(splitDraft, 'a')]);
+    expect(JSON.parse(text)).toMatchObject({ version: 1 });
+    const loaded = entriesFromJson(text, 2026);
+    if ('error' in loaded) throw new Error(loaded.error);
+    expect(loaded.entries).toMatchObject([{ kind: 'split', label: 'acme', from: '1', to: '4' }]);
   });
 });
 

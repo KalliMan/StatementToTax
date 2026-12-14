@@ -52,6 +52,7 @@ export interface BrokerEvent {
   venue?: string;
   quantityBefore?: string; // SPLIT
   quantityAfter?: string; // SPLIT
+  splitRatio?: { from: string; to: string }; // SPLIT: `from` old shares become `to` new shares
   needsReview?: string; // reason code; any value blocks the calculation
 }
 

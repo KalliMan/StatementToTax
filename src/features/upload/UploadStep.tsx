@@ -1,10 +1,12 @@
 import { useState, type ChangeEvent, type DragEvent } from 'react';
+import { brokerById } from '../../brokers/registry';
 import { IssueList } from '../../components/IssueList';
 import { WizardFooter } from '../../components/WizardFooter';
 import { ManualEntryPanel } from '../manualEntry/ManualEntryPanel';
 import { useLanguageContext } from '../../contexts/language/useLanguageContext';
 import { useWizardContext } from '../../contexts/wizard/useWizardContext';
 import { canAdvance } from '../../contexts/wizard/WizardReducer';
+import { HistoryStartField } from './HistoryStartField';
 import { useUploadedFiles } from './useUploadedFiles';
 import './upload.css';
 
@@ -12,6 +14,8 @@ export function UploadStep() {
   const { m } = useLanguageContext();
   const { state, goToStep } = useWizardContext();
   const { rows, issues, readError, add, remove } = useUploadedFiles();
+  // Brokers that let the user set a date before which their rows are ignored (see HistoryStartField).
+  const startDateBrokers = state.brokers.filter((id) => brokerById(id)?.supportsStartDate === true);
   const [dragging, setDragging] = useState(false);
   const [manualOpened, setManualOpened] = useState(false);
   // Open when the user asked for it, picked manual entry in step 1, or already has entries (coming back to this step).
@@ -54,7 +58,7 @@ export function UploadStep() {
               type="file"
               className="visually-hidden"
               multiple
-              accept=".csv,text/csv"
+              accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
               onChange={onChoose}
             />
           </label>
@@ -89,6 +93,10 @@ export function UploadStep() {
           ))}
         </ul>
       ) : null}
+
+      {startDateBrokers.map((id) => (
+        <HistoryStartField key={id} brokerId={id} brokerName={m.brokers[id as keyof typeof m.brokers].name} />
+      ))}
 
       <IssueList issues={issues} />
 

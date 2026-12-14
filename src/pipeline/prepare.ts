@@ -33,6 +33,7 @@ export function prepare(
   files: InputFile[],
   taxYear: number,
   manualEntries: ManualEntry[] = [],
+  historyStart: Record<string, string> = {},
 ): PreparedInput {
   const { detected, reports, issues: detectionIssues } = detectFiles(files);
   const issues: Issue[] = [...detectionIssues];
@@ -49,7 +50,9 @@ export function prepare(
   for (const [brokerId, group] of byBroker) {
     const module = brokerById(brokerId);
     if (!module) continue;
-    const output = module.read(group, { taxYear });
+    // Only modules that support it ever see the start date.
+    const startDate = module.supportsStartDate ? historyStart[brokerId] : undefined;
+    const output = module.read(group, startDate === undefined ? { taxYear } : { taxYear, startDate });
     events.push(...output.events);
     instruments.push(...output.instruments);
     issues.push(...output.issues);

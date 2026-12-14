@@ -33,9 +33,9 @@ export const en: Messages = {
       'Purchases of {instrument} are in different currencies ({currencies}). This version does not mix currencies in one holding. Check the files.',
     'event-after-tax-year': 'An event dated {date} is after the end of the tax year and was skipped.',
     'file-is-pdf':
-      'The file {file} is a PDF. Download the statement as CSV (Revolut: Invest → More → Documents → Stocks → Account statement → CSV, period "All time").',
+      'The file {file} is a PDF. PDF files cannot be read. Download the CSV or Excel file described in step 1 for your broker.',
     'file-not-recognized':
-      "The file {file} was not recognised. Only CSV files in the format of the supported brokers' statements, as UTF-8 text, are supported. Download the statement again and do not edit it.",
+      "The file {file} was not recognised. Only CSV files (UTF-8 text) and Excel files (.xlsx) in the format of the supported brokers' statements are supported. Download the statement again and do not edit it.",
     'file-duplicate': 'The file {file} was uploaded more than once. The repeat was skipped.',
     'header-mismatch':
       'The header row of the file {file} does not match the expected format (missing: {missing}; unexpected: {unexpected}). Download the statement from the broker again and do not edit it.',
@@ -55,6 +55,22 @@ export const en: Messages = {
       'Dividend of {symbol} on {date}: the net amount in the account statement ({statementNet}) differs from the one in "Profit and loss" ({pnlNet}). Check the files and download them again.',
     'revolut-tax-correction':
       'A dividend tax correction for {symbol} of {amount} has no opposite row that cancels it. The calculation was stopped so that you do not get a wrong amount. Check the row and handle the case by hand, ideally with an accountant.',
+    'etrade-gl-collapsed':
+      'The file {file} is the collapsed Gains & Losses. Download it with Download Expanded.',
+    'etrade-gl-missing':
+      'The Benefit History shows sales in the tax year, but the Gains & Losses (expanded) for that year is missing. The sale amounts are taken from it.',
+    'etrade-benefit-history-missing':
+      'A Gains & Losses file was uploaded without a Benefit History. The Benefit History is needed too: every acquisition of shares comes from it.',
+    'etrade-multiple-benefit-histories': 'Two Benefit History files were uploaded. Keep only the newest one.',
+    'etrade-sales-mismatch':
+      'For {symbol}, the Benefit History shows {history} shares sold in the year, but Gains & Losses shows {gains}. Check that the files are for the same account and year.',
+    'etrade-vest-price-missing':
+      'The price on the vest day is missing for grant {grant} of {date}. Also upload the Gains & Losses (expanded) of a year in which shares from this vest were sold.',
+    'etrade-other-shares':
+      '{quantity} shares of {symbol} from {date} are not from a plan (ESPP or RSU) and are not read from the file. Enter them by hand with their acquisition cost.',
+    'etrade-sheet-ignored': 'The sheet "{sheet}" in the file was not recognised and was not read.',
+    'history-start-applied':
+      'The {broker} rows before {date} were not read ({count} rows) because you chose a start of the history. Check that you entered by hand the shares you held then.',
     'country-conflict':
       'Different countries are given for {symbol}: {countries}. Check your manual entries and files and keep one country.',
     'instrument-conflict':
@@ -123,7 +139,17 @@ export const en: Messages = {
         'Do not open or edit the files before uploading them.',
       ],
     },
-    etrade: { name: 'E*Trade', files: 'Gains & Losses, expanded (Excel)' },
+    etrade: {
+      name: 'E*Trade',
+      files: 'Benefit History and Gains & Losses, expanded (Excel)',
+      howTo: [
+        'Sign in to E*Trade (Morgan Stanley at Work) → Stock Plan → My Account → Benefit History → Download → Download Expanded.',
+        'Then My Account → Gains & Losses → choose the tax year → Download → Download Expanded. If you sold shares in earlier years, download those files too: they give the price on the day the shares were acquired (vest).',
+        'Dividends from E*Trade are not in these files. Enter them by hand (Manual entry → dividend) from the monthly statements or the 1042-S form.',
+        'Shares received outside the plans (for example in a merger or share exchange): enter them by hand with their acquisition cost.',
+        'Do not open or edit the files before uploading.',
+      ],
+    },
     manual: { name: 'Manual entry', files: 'DSK funds and other assets without a file' },
   },
   steps: {
@@ -146,13 +172,20 @@ export const en: Messages = {
     limitReached: 'You have reached the limit of {limit} broker(s).',
     howToTitle: 'How to download the files from {broker}',
   },
+  historyStart: {
+    title: 'Start of the history (optional)',
+    hint: "If your shares changed their name or company (a merger, a share exchange), the old rows in the file carry today's ticker but the old quantities and prices. Choose the date of the change: older rows will not be read, and the shares you held then should be entered by hand as a purchase at the agreed price.",
+    label: 'Read the rows from the date',
+    remove: 'Remove',
+    errorTooLate: 'The date must be before 1 January {year}.',
+  },
   upload: {
     title: 'Upload your files',
     lead: 'The files are read only in this browser. Nothing is sent anywhere; you can turn the internet off and check.',
     dropHere: 'Drop the files here',
     or: 'or',
     choose: 'choose from your computer',
-    formats: 'CSV',
+    formats: 'CSV, XLSX',
     remove: 'Remove',
     rows: '{count} rows',
     status: {
@@ -389,7 +422,7 @@ export const en: Messages = {
     open: '+ Enter an asset without a file by hand',
     title: 'Manual entry',
     lead: 'For assets you have no broker file for: for example funds held through DSK, or shares whose acquisition cost you worked out with a tax adviser.',
-    kinds: { lot: 'Purchase', sale: 'Sale', dividend: 'Dividend' },
+    kinds: { lot: 'Purchase', sale: 'Sale', dividend: 'Dividend', split: 'Split' },
     kindSwitchLabel: 'Type of entry',
     fields: {
       label: 'Ticker or short name',
@@ -404,6 +437,8 @@ export const en: Messages = {
       proceeds: 'Sale proceeds, after fees',
       gross: 'Gross dividend',
       taxWithheld: 'Foreign tax withheld',
+      splitFrom: 'Old shares',
+      splitTo: 'New shares',
     },
     chooseCurrency: 'Choose a currency',
     instrumentKinds: {
@@ -434,6 +469,7 @@ export const en: Messages = {
       afterTaxYear: 'The date is after the end of the tax year.',
       unknownCurrency: 'Choose a currency from the list.',
       unknownCountry: 'Choose a country from the list.',
+      splitSame: 'The number of old and new shares cannot be the same.',
     },
     table: {
       caption: 'Entries',
@@ -442,6 +478,8 @@ export const en: Messages = {
       amount: 'Amount',
       actions: 'Actions',
     },
+    splitHint:
+      'Example: for a 1-for-10 split enter 1 and 10. The ticker must be the same as in the broker file, and purchases of these shares entered by hand must have no ISIN.',
     vmwareHint:
       'Broadcom shares from the VMware exchange: enter them as a purchase with the date and cost you settled with a tax adviser.',
   },
@@ -461,5 +499,8 @@ export const en: Messages = {
   fileKinds: {
     'account-statement': 'Account statement',
     'pnl-statement': 'Profit and loss',
+    'benefit-history': 'Benefit History',
+    'gains-losses': 'Gains & Losses (expanded)',
+    'gains-losses-collapsed': 'Gains & Losses (collapsed)',
   },
 };

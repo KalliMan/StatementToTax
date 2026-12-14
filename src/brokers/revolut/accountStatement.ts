@@ -84,7 +84,7 @@ export function readAccountStatement(
   pnl: PnlInput,
 ): AccountStatementResult {
   const issues: Issue[] = [];
-  const rows = parseCsv(file.text);
+  const rows = parseCsv(file.text ?? '');
   const headerRow = rows[0];
   if (!headerRow) return { events: [], issues, openQuestionUses: [], rowCount: 0 };
   const mismatch = headerMismatch(BROKER, file.name, headerRow.line, headerRow.cells, ACCOUNT_COLUMNS);

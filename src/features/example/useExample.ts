@@ -17,6 +17,7 @@ export function useExample() {
         files.map((f) => ({ name: f.name, bytes: f.bytes })),
         config.taxYear,
         [],
+        {},
       ),
     );
   }, [loadExample, setPrepared]);

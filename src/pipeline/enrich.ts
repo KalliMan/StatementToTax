@@ -89,8 +89,11 @@ function compareEvents(
   a: { date: string; event: BrokerEvent },
   b: { date: string; event: BrokerEvent },
 ): number {
+  // A split takes effect at the start of its day: before every other event of the same Sofia date (as in the engine).
+  const splitFirst = (x: BrokerEvent): string => (x.type === 'SPLIT' ? '0' : '1');
   const keys: [string, string][] = [
     [a.date, b.date],
+    [splitFirst(a.event), splitFirst(b.event)],
     [a.event.time, b.event.time],
     [a.event.source.broker, b.event.source.broker],
     [a.event.source.file, b.event.source.file],
@@ -135,7 +138,12 @@ export function instrumentsNeedingCountry(events: BrokerEvent[], taxYear: number
     } else if (event.type === 'SELL') {
       if (isDecimal(event.quantity)) quantities.set(key, quantity.minus(dec(event.quantity)));
     } else if (event.type === 'SPLIT') {
-      if (isDecimal(event.quantityAfter)) quantities.set(key, dec(event.quantityAfter));
+      const ratio = event.splitRatio;
+      if (ratio !== undefined) {
+        if (isDecimal(ratio.from) && isDecimal(ratio.to) && dec(ratio.from).greaterThan(0)) {
+          quantities.set(key, quantity.times(dec(ratio.to)).div(dec(ratio.from)));
+        }
+      } else if (isDecimal(event.quantityAfter)) quantities.set(key, dec(event.quantityAfter));
     } else if (event.type === 'DIVIDEND' && yearOf(date) === taxYear) {
       needed.add(key);
     }

@@ -11,11 +11,11 @@ export interface DecodedFile {
 export interface DetectedFile extends DecodedFile {
   brokerId: string;
   kind: string;
-  text: string;
 }
 
 export interface ReadContext {
   taxYear: number;
+  startDate?: string; // YYYY-MM-DD; only given to modules with `supportsStartDate`
 }
 
 export interface ReaderOutput {
@@ -29,6 +29,7 @@ export interface ReaderOutput {
 export interface BrokerModule {
   id: string; // 'revolut'
   fileKinds: readonly string[]; // ['account-statement', 'pnl-statement']
+  supportsStartDate?: boolean; // the user may set a date before which the broker's rows are ignored
   detect(file: DecodedFile): string | null; // kind or null
   read(files: DetectedFile[], ctx: ReadContext): ReaderOutput;
 }

@@ -5,6 +5,8 @@ import type { ManualEntry } from './types';
 export const MANUAL_BROKER = 'manual';
 
 function instrumentOf(entry: ManualEntry): Instrument {
+  // A split has no ISIN, country or kind: it joins the holding with the key SYMBOL:<LABEL>.
+  if (entry.kind === 'split') return { symbol: entry.label.toUpperCase() };
   return {
     symbol: entry.label.toUpperCase(),
     ...(entry.name !== undefined ? { name: entry.name } : {}),
@@ -22,6 +24,8 @@ function eventOf(entry: ManualEntry, index: number): BrokerEvent {
     instrument: instrumentOf(entry),
   };
   switch (entry.kind) {
+    case 'split':
+      return { ...base, type: 'SPLIT', splitRatio: { from: entry.from, to: entry.to } };
     case 'lot':
       return {
         ...base,
@@ -51,6 +55,7 @@ function eventOf(entry: ManualEntry, index: number): BrokerEvent {
 export function manualToEvents(entries: ManualEntry[]): { events: BrokerEvent[]; instruments: Instrument[] } {
   return {
     events: entries.map(eventOf),
-    instruments: entries.map(instrumentOf),
+    // A split gives the readers' information (country, name, ISIN) about nothing.
+    instruments: entries.filter((entry) => entry.kind !== 'split').map(instrumentOf),
   };
 }

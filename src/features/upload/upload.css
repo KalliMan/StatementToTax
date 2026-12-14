@@ -130,3 +130,49 @@
 .manual-open {
   margin-top: 20px;
 }
+
+.history-start {
+  margin-top: 20px;
+  padding: 16px 20px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.history-start-title {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+
+.history-start-hint {
+  margin: 0 0 12px;
+  font-size: 14px;
+  color: var(--color-muted);
+}
+
+.history-start-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.history-start-input {
+  padding: 8px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: #ffffff;
+  color: var(--color-ink);
+  font: inherit;
+  max-width: 100%;
+}
+
+.history-start-input[aria-invalid='true'] {
+  border-color: #8c1d18;
+}
+
+.history-start-error {
+  margin: 8px 0 0;
+  font-size: 14px;
+  color: #8c1d18;
+}
