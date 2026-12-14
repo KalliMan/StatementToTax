@@ -4,4 +4,4 @@ Date acquired,Date sold,Symbol,Security name,ISIN,Country,Quantity,Cost basis,Gr
 
 Other income & fees
 Date,Symbol,Security name,ISIN,Country,Gross amount,Withholding tax,Net Amount,Currency
-2026-01-12,MSFT,Microsoft Corp,US5949181045,US,0.45,0.07 USD,0.38 USD,USD
+2026-01-12,MSFT,Microsoft Corp dividend,US5949181045,US,0.45,0.07 USD,0.38 USD,USD

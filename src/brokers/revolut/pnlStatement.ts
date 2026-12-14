@@ -81,7 +81,10 @@ function instrumentOf(
   if (symbol === '') return null;
   const isin = cell('ISIN');
   const country = cell('Country');
-  const name = cell('Security name');
+  // In the income section Revolut writes the payment, not the company (e.g. 'Microsoft Corp dividend').
+  const name = cell('Security name')
+    .replace(/\s+dividend$/i, '')
+    .trim();
   let valid = true;
   if (isin !== '' && !ISIN.test(isin)) {
     issues.push(rowIssue(BROKER, 'invalid-value', file, row.line, { column: 'ISIN', value: isin }));

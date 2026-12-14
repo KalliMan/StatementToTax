@@ -33,6 +33,9 @@ const TRANSFER_TYPES = new Set([
 
 const SPLIT_SAME_DAY = 'split-same-day';
 
+/** Revolut's automatic currency exchange inside the account, e.g. EUR → USD to pay for a US share. */
+const EXCHANGE_TYPE = /^EXCHANGED TO [A-Z]{3}$/;
+
 export function looksLikeAccountStatement(rows: CsvRow[]): boolean {
   const header = rows[0];
   if (!header) return false;
@@ -268,7 +271,13 @@ export function readAccountStatement(
         break;
       }
       default: {
-        if (TRANSFER_TYPES.has(r.type)) {
+        if (EXCHANGE_TYPE.test(r.type)) {
+          // A cash movement between currencies: it has no tax effect (broker FX rates are never used), so it is
+          // kept as CASH with no instrument. The Ticker column holds the currency pair (e.g. EURUSD), not a share.
+          const amount = amountOf(r, true);
+          if (amount === null) break;
+          events.push({ ...base(r, 'CASH'), net: moneyOf(amount, r.currency) });
+        } else if (TRANSFER_TYPES.has(r.type)) {
           const event = base(r, 'INTERNAL_TRANSFER');
           if (r.ticker !== '') event.instrument = { symbol: r.ticker };
           if (r.quantityText !== '') {
