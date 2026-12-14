@@ -217,6 +217,13 @@ describe('wizardReducer: results', () => {
     expect(wizardReducer(example, { type: 'RESET' })).toEqual(initialWizardState);
   });
 
+  it('drops the example files when the user adds their own', () => {
+    const exampleFile = { id: 'x', name: 'example.csv', bytes: new Uint8Array([1]) };
+    const mine = { id: 'b', name: 'mine.csv', bytes: new Uint8Array([2]) };
+    const example = wizardReducer(initialWizardState, { type: 'LOAD_EXAMPLE', files: [exampleFile] });
+    expect(wizardReducer(example, { type: 'ADD_FILES', files: [mine] }).files).toEqual([mine]);
+  });
+
   it('clears the selected field with null', () => {
     const state = run(
       initialWizardState,

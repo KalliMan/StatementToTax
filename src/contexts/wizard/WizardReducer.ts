@@ -80,8 +80,13 @@ export function wizardReducer(state: WizardState, action: WizardAction): WizardS
     }
 
     case 'ADD_FILES':
-      // The user is now using their own files.
-      return { ...state, files: [...state.files, ...action.files], example: false, ...staleResults(state) };
+      // The user is now using their own files: the made-up example files must never be mixed with them.
+      return {
+        ...state,
+        files: state.example ? action.files : [...state.files, ...action.files],
+        example: false,
+        ...staleResults(state),
+      };
 
     case 'LOAD_EXAMPLE':
       return {
