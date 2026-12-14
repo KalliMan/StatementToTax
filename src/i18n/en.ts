@@ -684,6 +684,10 @@ export const en: Messages = {
   footer: {
     safety: 'Safety and privacy (in Bulgarian)',
     guides: 'Tax return guides (in Bulgarian)',
+    contact: 'Contact us',
+    contactSubject: 'StatementToTax',
+    contactBody:
+      'Please do not attach broker statements or any other file with your data. Describe the problem in words; if needed, we will ask for a made-up example.\n\n',
     source: 'Open source on GitHub',
     license: 'Apache-2.0 licence',
   },
