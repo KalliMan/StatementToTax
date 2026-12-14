@@ -1,0 +1,331 @@
+import type { Messages } from './bg';
+
+export const en: Messages = {
+  app: {
+    name: 'StatementToTax',
+    taxYearLabel: 'Tax year {year} · Bulgaria',
+    privacyBadge: 'Your files never leave your device',
+    languageSwitchLabel: 'Language',
+  },
+  home: {
+    title: 'From broker statement to the annual tax return',
+    lead: 'Upload your broker files and see exactly what to fill in Appendix 5 and Appendix 8 on the NAP portal, field by field.',
+  },
+  issues: {
+    'unsupported-tax-year': 'Tax year {year} is not supported. This version supports tax year 2026 only.',
+    'unsupported-event-type':
+      'An event of type {type} is not calculated yet. The calculation was stopped so that you do not get a wrong amount. Check the row in the file and handle this case by hand, ideally with an accountant.',
+    'event-needs-review':
+      'This row needs a review (reason: {reason}). The calculation was stopped until the reason is resolved.',
+    'interest-not-supported':
+      'The files contain interest in the tax year. Interest is taxable, but this version cannot calculate it. The calculation was stopped so that you do not miss income; declare the interest separately.',
+    'holding-negative':
+      'On {date} you sell {instrument}, but according to the files you hold only {quantity} before the sale. The files probably do not cover the whole history since the first purchase. Upload the full "All time" statement from every broker where you bought this security.',
+    'split-mismatch':
+      'Split of {instrument}: the event expects {expected} shares before the split, but the files give {actual}. Part of the history is probably missing; upload the full statement for the whole period.',
+    'missing-rate':
+      'There is no BNB rate for {currency} on {date} (nor in the 10 days before). Update the rate data or check the date and currency of the row.',
+    'missing-field':
+      'The field "{field}" is missing or invalid in the row. Check the file and upload it again.',
+    'missing-country':
+      'The issuer country is missing for {instrument}. It is required for Appendix 8. Add the country to continue.',
+    'mixed-currency-holding':
+      'Purchases of {instrument} are in different currencies ({currencies}). This version does not mix currencies in one holding. Check the files.',
+    'event-after-tax-year': 'An event dated {date} is after the end of the tax year and was skipped.',
+    'file-is-pdf':
+      'The file {file} is a PDF. Download the statement as CSV (Revolut: Invest → More → Documents → Stocks → Account statement → CSV, period "All time").',
+    'file-not-recognized':
+      "The file {file} was not recognised. Only CSV files in the format of the supported brokers' statements, as UTF-8 text, are supported. Download the statement again and do not edit it.",
+    'file-duplicate': 'The file {file} was uploaded more than once. The repeat was skipped.',
+    'header-mismatch':
+      'The header row of the file {file} does not match the expected format (missing: {missing}; unexpected: {unexpected}). Download the statement from the broker again and do not edit it.',
+    'unknown-row-type':
+      'Unknown row type "{type}". The calculation was stopped so that you do not get a wrong amount. Check the row in the file and handle this case by hand, ideally with an accountant.',
+    'invalid-value':
+      'Invalid value "{value}" in column "{column}". Check the row in the file and upload the file again without editing it.',
+    'revolut-multiple-statements':
+      'Several Revolut account statements were uploaded. Statements have no unique transaction ids, so overlapping periods cannot be merged safely. Upload one statement for the whole period ("All time").',
+    'revolut-pnl-missing':
+      'There are dividends in the tax year, but the Revolut "Profit and loss" statement (CSV) is missing. It is needed for the gross amount and the tax withheld. Download it for the tax year and upload it.',
+    'revolut-statement-missing':
+      '{file} is a Profit and loss statement, but the Revolut account statement (CSV, "All time") is missing. Without it, sales and holdings cannot be calculated. Upload it too.',
+    'revolut-dividend-unmatched':
+      'The dividend of {symbol} on {date} was not found in the "Profit and loss" statement (or was found more than once). Upload the "Profit and loss" statement for the whole tax year.',
+    'revolut-dividend-mismatch':
+      'Dividend of {symbol} on {date}: the net amount in the account statement ({statementNet}) differs from the one in "Profit and loss" ({pnlNet}). Check the files and download them again.',
+    'revolut-tax-correction':
+      'A dividend tax correction for {symbol} of {amount} has no opposite row that cancels it. The calculation was stopped so that you do not get a wrong amount. Check the row and handle the case by hand, ideally with an accountant.',
+    'country-conflict':
+      'Different countries are given for {symbol}: {countries}. Check your manual entries and files and keep one country.',
+    'instrument-conflict':
+      'The symbol {symbol} has different ISINs in the files ({isins}). Check the files: one symbol must be one security.',
+    'broker-limit':
+      'The free version supports at most {limit} brokers at a time. Remove the files of one of the brokers.',
+  },
+  openQuestions: {
+    'leva-cost-rounding': {
+      title: 'Rounding of costs paid before 2026',
+      explanation:
+        'Purchases before 2026 are converted to leva at the BNB rate of the purchase day and then to euro at 1.95583. No source settles whether rounding to stotinki is done for each purchase separately or only on the total.',
+      defaultChoice:
+        "Each purchase's leva amount is rounded to stotinki; the euro amount is kept exact until the final figure.",
+    },
+    'no-rate-day': {
+      title: 'Days without a BNB rate',
+      explanation: 'There is no rule for weekends and holidays, when BNB publishes no rate.',
+      defaultChoice: 'The last rate published before that day is used.',
+    },
+    'vmware-broadcom-exchange': {
+      title: 'VMware to Broadcom exchange (November 2023)',
+      explanation:
+        'How the exchange of VMware shares for Broadcom shares and cash sets the cost of the Broadcom shares is a question for an accountant.',
+      defaultChoice: 'You enter the acquisition cost yourself; the tool does not calculate it.',
+    },
+    'app8-part1-grouping': {
+      title: 'A holding bought in several purchases in Appendix 8, Part I',
+      explanation:
+        'A holding bought in several purchases can be declared as one row or as one row per purchase.',
+      defaultChoice: 'One row with the date of the first purchase and the total weighted-average cost.',
+    },
+    'etf-in-appendix8': {
+      title: 'ETFs in Appendix 8, Part I',
+      explanation:
+        'NAP has not ruled whether every ETF is declared in Part I. It depends on the legal form of the fund.',
+      defaultChoice: 'ETFs are listed.',
+    },
+    'sale-fees': {
+      title: 'Fees paid on a sale',
+      explanation: 'There is no explicit guidance on how fees paid on a sale are treated.',
+      defaultChoice: 'Fees reduce the sale price, i.e. the sale price is after fees.',
+    },
+    'employee-share-cost': {
+      title: 'Cost of RSU and ESPP shares',
+      explanation:
+        'According to secondary sources, the cost of RSU and ESPP shares is their market value on the day you received them. No NAP opinion confirms this.',
+      defaultChoice: 'The fair market value (FMV) on the acquisition day is used.',
+    },
+    'revolut-dividend-gross': {
+      title: 'Gross Revolut dividend in another currency',
+      explanation:
+        'When the "Profit and loss" statement is in another currency (for example euro) and the dividend was paid in its original currency (for example dollars), the gross amount and the tax withheld are not given in the original currency. No source says how to derive them.',
+      defaultChoice:
+        'The withholding percentage from "Profit and loss" is applied to the net amount in the original currency; the conversion to euro uses the BNB rate, not Revolut\'s.',
+    },
+  },
+  brokers: {
+    revolut: {
+      name: 'Revolut',
+      files: 'Account statement (CSV) and Profit and loss (CSV)',
+      howTo: [
+        'In the Revolut app open Invest → More → Documents → Stocks.',
+        'Choose your account and "Account statement", format CSV, period "All time".',
+        'Again in Documents → Stocks choose "Profit and loss", format CSV, for the tax year.',
+        'Do not open or edit the files before uploading them.',
+      ],
+    },
+    etrade: { name: 'E*Trade', files: 'Gains & Losses, expanded (Excel)' },
+    manual: { name: 'Manual entry', files: 'DSK funds and other assets without a file' },
+  },
+  steps: {
+    broker: 'Broker',
+    files: 'Files',
+    check: 'Check',
+    results: 'Result',
+    navLabel: 'Steps',
+  },
+  nav: { back: 'Back', next: 'Next', downloadCsv: 'Download CSV', startOver: 'Start over' },
+  brokerPick: {
+    title: 'Which broker are your statements from?',
+    lead: 'Choose the broker. We will show you exactly which files to download.',
+    selected: '✓ Selected',
+    select: 'Select',
+    soon: 'Soon',
+    comingBrokers: 'Coming soon: Trading 212, Interactive Brokers',
+    otherBroker: 'Another broker?',
+    tellUs: 'Tell us',
+    limitReached: 'You have reached the limit of {limit} broker(s).',
+    howToTitle: 'How to download the files from {broker}',
+  },
+  upload: {
+    title: 'Upload your files',
+    lead: 'The files are read only in this browser. Nothing is sent anywhere; you can turn the internet off and check.',
+    dropHere: 'Drop the files here',
+    or: 'or',
+    choose: 'choose from your computer',
+    formats: 'CSV',
+    remove: 'Remove',
+    rows: '{count} rows',
+    status: {
+      recognized: 'Recognised',
+      duplicate: 'Duplicate file · skipped',
+      pdf: 'PDF · cannot be read',
+      unrecognized: 'Not recognised',
+    },
+  },
+  check: {
+    title: 'Check before calculating',
+    lead: 'We calculate nothing until every row is understood.',
+    calculating: 'Calculating…',
+    failed: 'The calculation failed: {message}',
+    blockedTitle: 'The calculation was stopped: {count} problem(s)',
+    where: '{file}, row {row}',
+    whereManual: 'Entered by hand, entry {row}',
+    countriesTitle: 'Which country is the issuer in?',
+    countriesLead: 'The files do not contain the country for these securities. Appendix 8 needs it.',
+    chooseCountry: 'Choose a country',
+    allGood: 'Every row was understood. You can continue to the result.',
+    warningsTitle: 'Notes',
+  },
+  results: {
+    sectionsTitle: 'Fill in on the NAP portal',
+    sections: {
+      app5: 'Appendix 5 · Table 2',
+      app8p1: 'Appendix 8 · Part I',
+      app8p3: 'Appendix 8 · Part III',
+    },
+    headings: {
+      app5: 'APPENDIX No. 5 · TABLE 2',
+      app5Sub: 'Income from the sale of financial assets · code {code}',
+      app8p1: 'APPENDIX No. 8 · PART I',
+      app8p1Sub: 'Shares and equity interests abroad as of 31.12.{year}',
+      app8p3: 'APPENDIX No. 8 · PART III',
+      app8p3Sub: 'Income from foreign sources (dividends)',
+    },
+    blockTitle: { app5: 'Code {code}', row: 'Row {n} · {name}' },
+    fields: {
+      salePrice: 'Sale price',
+      acquisitionCost: 'Acquisition cost',
+      profit: 'Realised profit',
+      loss: 'Realised loss',
+      kind: 'Type',
+      country: 'Country',
+      quantity: 'Quantity',
+      acquisitionDate: 'Date of acquisition',
+      costOriginal: 'Total acquisition cost in the original currency',
+      costEur: 'Total acquisition cost in euro',
+      payer: 'Name of the person who paid the income',
+      incomeCode: 'Income type code',
+      methodCode: 'Code of the method for avoiding double taxation',
+      gross: 'Gross income',
+      foreignTax: 'Tax paid abroad',
+      allowedCredit: 'Allowed tax credit',
+      taxDue: 'Tax due',
+    },
+    values: { shares: 'Shares' },
+    copy: 'Copy',
+    entered: '✓ Entered',
+    copyFailed: 'Copying failed. Type the number in by hand.',
+    showHow: 'Show the calculation',
+    progress: '{done} of {total} entered',
+    allEntered: '✓ All entered',
+    explainTitle: 'Where it comes from',
+    emptySection: 'Nothing to fill in in this section.',
+    formNotice:
+      'The field labels follow the 2025 form. We will check them against the {year} form when NAP publishes it.',
+    openQuestionsTitle: 'Open questions that affect your numbers',
+    choiceMade: 'Used: {choice}',
+    impactLine: 'Another reading ({policy}) would change "{field}" by {amount} €',
+    csvHeader: 'Section;Row;Field;Value',
+    disclaimer: 'This tool is not tax advice. You are responsible for the return you file.',
+  },
+  explain: {
+    salesCount: 'Number of sales during the year: {count}',
+    saleProceeds: '{date} · {symbol} · {quantity} sold',
+    saleCost: '{symbol}: average price {average} € × {quantity} = {cost} €',
+    gainsCount: 'Sum of the gains (number of sales: {count})',
+    lossesCount: 'Sum of the losses (number of sales: {count})',
+    saleGain: '{date} · {symbol}: {gain} €',
+    lot: 'Purchase {date}: {quantity} for {amount} {currency}',
+    averageNote: 'The cost is the weighted average of all purchases left after the sales.',
+    countrySource: 'Country: {source}',
+    countryFromFile: 'from the broker file',
+    countryFromUser: 'entered by you',
+    dividend: 'Dividend {date}: gross {gross} {currency}, tax withheld {tax} {currency}',
+    bgTax: '5% of {gross} € = {bgTax} €',
+    credit: 'Credit = the smaller of {foreignTax} € and {bgTax} € = {credit} €',
+    due: '{bgTax} € − {credit} € = {due} €',
+    convertEur: '{amount} {currency} ÷ {rate} (BNB rate of {rateDate}) = {eur} €',
+    convertBgn:
+      '{amount} {currency} × {rate} leva per {unit} (BNB rate of {rateDate}) = {bgn} leva ÷ 1.95583 = {eur} €',
+    noRateDay: 'There is no rate for {date}; the last one before it was used ({rateDate}).',
+    source: 'File {file}, row {row}',
+    manualSource: 'Entered by hand, entry {row}',
+  },
+  manualEntry: {
+    open: '+ Enter an asset without a file by hand',
+    title: 'Manual entry',
+    lead: 'For assets you have no broker file for: for example funds held through DSK, or shares whose acquisition cost you worked out with a tax adviser.',
+    kinds: { lot: 'Purchase', sale: 'Sale', dividend: 'Dividend' },
+    kindSwitchLabel: 'Type of entry',
+    fields: {
+      label: 'Ticker or short name',
+      name: 'Full name (optional)',
+      isin: 'ISIN (optional)',
+      country: 'Issuer country',
+      instrumentKind: 'Type',
+      date: 'Date',
+      currency: 'Currency',
+      quantity: 'Quantity',
+      totalCost: 'Total acquisition cost, including fees',
+      proceeds: 'Sale proceeds, after fees',
+      gross: 'Gross dividend',
+      taxWithheld: 'Foreign tax withheld',
+    },
+    chooseCurrency: 'Choose a currency',
+    instrumentKinds: {
+      share: 'Shares (including SICAV funds)',
+      etf: 'Exchange-traded fund (ETF)',
+      fund: 'Contractual fund (not declared in Appendix 8, Part I)',
+    },
+    add: 'Add',
+    save: 'Save changes',
+    cancel: 'Cancel',
+    edit: 'Edit',
+    remove: 'Remove',
+    empty: 'No entries yet.',
+    saveFile: 'Save the entered data to a file',
+    loadFile: 'Load from a file',
+    loadErrors: {
+      invalidFile: 'The file is not a StatementToTax save file.',
+      unsupportedVersion: 'The file is from a newer version of the tool.',
+      invalidEntry: 'Entry {index} in the file is invalid.',
+    },
+    errors: {
+      required: 'Required field.',
+      invalidNumber: 'Enter a number, for example 123.45.',
+      mustBePositive: 'Must be greater than zero.',
+      taxAboveGross: 'The tax cannot be higher than the gross dividend.',
+      invalidIsin: 'Invalid ISIN (12 characters, for example US0378331005).',
+      invalidDate: 'Invalid date.',
+      afterTaxYear: 'The date is after the end of the tax year.',
+      unknownCurrency: 'Choose a currency from the list.',
+      unknownCountry: 'Choose a country from the list.',
+    },
+    table: {
+      caption: 'Entries',
+      number: 'No.',
+      type: 'Type',
+      amount: 'Amount',
+      actions: 'Actions',
+    },
+    vmwareHint:
+      'Broadcom shares from the VMware exchange: enter them as a purchase with the date and cost you settled with a tax adviser.',
+  },
+  openQuestionOptions: {
+    'bgn-per-lot': 'rounding in leva for each purchase',
+    'eur-per-lot': 'rounding in euro for each purchase',
+    none: 'no intermediate rounding',
+    'previous-published': 'the last rate published before that day',
+    'manual-cost': 'the cost is entered by hand',
+    'one-row-per-instrument': 'one row for each security',
+    include: 'included in the list',
+    'reduce-sale-price': 'fees reduce the sale price',
+    'fmv-on-acquisition': 'market value on the day of acquisition',
+    'derive-from-withholding-ratio': 'the gross is derived from the withholding ratio',
+  },
+  footer: { source: 'Open source on GitHub', license: 'Apache-2.0 licence' },
+  fileKinds: {
+    'account-statement': 'Account statement',
+    'pnl-statement': 'Profit and loss',
+  },
+};

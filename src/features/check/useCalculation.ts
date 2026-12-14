@@ -1,0 +1,39 @@
+import { useEffect, useState } from 'react';
+import { useWizardContext } from '../../contexts/wizard/useWizardContext';
+import { compute, type ComputeOutcome } from '../../pipeline';
+
+/**
+ * Runs the calculation when the Check step is open and there is no up-to-date outcome: when the user comes to the
+ * step, or after a file or a country answer changed (those clear the outcome).
+ */
+export function useCalculation() {
+  const { state, calculationStarted, calculationFinished } = useWizardContext();
+  const { prepared, answers, outcome } = state;
+  const [error, setError] = useState<string | null>(null);
+  const [lastOutcome, setLastOutcome] = useState<ComputeOutcome | null>(outcome);
+  if (outcome !== null && outcome !== lastOutcome) setLastOutcome(outcome);
+
+  useEffect(() => {
+    if (prepared === null || outcome !== null) return;
+    let cancelled = false;
+    calculationStarted();
+    compute(prepared, answers)
+      .then((result) => {
+        if (cancelled) return;
+        setError(null);
+        calculationFinished(result);
+      })
+      .catch((cause: unknown) => {
+        if (!cancelled) setError(cause instanceof Error ? cause.message : String(cause));
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [prepared, answers, outcome, calculationStarted, calculationFinished]);
+
+  // Without an outcome the calculation is running or about to start (the effect below starts it).
+  const calculating = prepared !== null && outcome === null && error === null;
+  // While a country answer is being applied, the form stays on screen (so the next select keeps its place).
+  const shown = outcome ?? (calculating && lastOutcome?.status === 'needs-input' ? lastOutcome : null);
+  return { calculating, error, outcome: shown };
+}

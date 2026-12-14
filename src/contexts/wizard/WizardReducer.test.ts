@@ -1,0 +1,245 @@
+import { afterEach, describe, expect, it } from 'vitest';
+import type { ManualEntry } from '../../brokers/manual';
+import { config } from '../../config';
+import type { ComputeOutcome, PreparedInput } from '../../pipeline';
+import type { UploadedFile, WizardAction } from './WizardActionTypes';
+import { canAdvance, initialWizardState, wizardReducer, type WizardState } from './WizardReducer';
+
+const file = (id: string): UploadedFile => ({ id, name: `${id}.csv`, bytes: new Uint8Array([1]) });
+
+function run(state: WizardState, ...actions: WizardAction[]): WizardState {
+  return actions.reduce(wizardReducer, state);
+}
+
+const prepared = (overrides: Partial<PreparedInput> = {}): PreparedInput => ({
+  taxYear: 2026,
+  files: [{ name: 'a.csv', status: 'recognized', brokerId: 'revolut', kind: 'account-statement', rows: 1 }],
+  events: [],
+  instruments: [],
+  issues: [],
+  openQuestionUses: [],
+  ...overrides,
+});
+
+const entry = (id: string): ManualEntry => ({
+  id,
+  kind: 'lot',
+  label: 'ACME',
+  country: 'US',
+  instrumentKind: 'share',
+  date: '2026-01-05',
+  currency: 'USD',
+  quantity: '10',
+  totalCost: '1000',
+});
+
+const blocked: ComputeOutcome = { status: 'blocked', issues: [] };
+
+describe('wizardReducer: steps', () => {
+  afterEach(() => {
+    config.freeTierBrokerLimit = null;
+  });
+
+  it('moves forward one step at a time and raises the furthest step reached', () => {
+    const at2 = run(initialWizardState, { type: 'GO_TO_STEP', step: 2 });
+    expect(at2).toMatchObject({ step: 2, maxReachedStep: 2 });
+    // step 4 is two steps ahead of the furthest step reached: refused
+    expect(wizardReducer(at2, { type: 'GO_TO_STEP', step: 4 })).toBe(at2);
+  });
+
+  it('refuses to jump from the start to the third step', () => {
+    expect(wizardReducer(initialWizardState, { type: 'GO_TO_STEP', step: 3 })).toBe(initialWizardState);
+  });
+
+  it('can go back and forward again without losing the furthest step', () => {
+    const state = run(
+      initialWizardState,
+      { type: 'GO_TO_STEP', step: 2 },
+      { type: 'GO_TO_STEP', step: 3 },
+      { type: 'GO_TO_STEP', step: 1 },
+    );
+    expect(state).toMatchObject({ step: 1, maxReachedStep: 3 });
+    expect(wizardReducer(state, { type: 'GO_TO_STEP', step: 3 }).step).toBe(3);
+  });
+
+  it('toggles a broker on and off', () => {
+    const on = wizardReducer(initialWizardState, { type: 'TOGGLE_BROKER', brokerId: 'revolut' });
+    expect(on.brokers).toEqual(['revolut']);
+    expect(wizardReducer(on, { type: 'TOGGLE_BROKER', brokerId: 'revolut' }).brokers).toEqual([]);
+  });
+
+  it('does not count manual entry toward the free-tier limit', () => {
+    config.freeTierBrokerLimit = 1;
+    const state = run(
+      initialWizardState,
+      { type: 'TOGGLE_BROKER', brokerId: 'manual' },
+      { type: 'TOGGLE_BROKER', brokerId: 'revolut' },
+    );
+    expect(state.brokers).toEqual(['manual', 'revolut']);
+    expect(wizardReducer(state, { type: 'TOGGLE_BROKER', brokerId: 'etrade' })).toBe(state);
+  });
+
+  it('ignores a broker beyond the free-tier limit but still lets one be removed', () => {
+    config.freeTierBrokerLimit = 1;
+    const one = wizardReducer(initialWizardState, { type: 'TOGGLE_BROKER', brokerId: 'revolut' });
+    const still = wizardReducer(one, { type: 'TOGGLE_BROKER', brokerId: 'etrade' });
+    expect(still.brokers).toEqual(['revolut']);
+    expect(wizardReducer(still, { type: 'TOGGLE_BROKER', brokerId: 'revolut' }).brokers).toEqual([]);
+  });
+});
+
+describe('wizardReducer: stale results', () => {
+  const withResults: WizardState = {
+    ...initialWizardState,
+    step: 3,
+    maxReachedStep: 4,
+    files: [file('a')],
+    outcome: blocked,
+    entered: { 'app5.salePrice': true },
+    selectedFieldId: 'app5.salePrice',
+  };
+
+  it('clears the results and caps the furthest step when files are added', () => {
+    const state = wizardReducer(withResults, { type: 'ADD_FILES', files: [file('b')] });
+    expect(state.files.map((f) => f.id)).toEqual(['a', 'b']);
+    expect(state).toMatchObject({ outcome: null, entered: {}, selectedFieldId: null, maxReachedStep: 3 });
+  });
+
+  it('clears the results when a file is removed', () => {
+    const state = wizardReducer(withResults, { type: 'REMOVE_FILE', id: 'a' });
+    expect(state.files).toEqual([]);
+    expect(state).toMatchObject({ outcome: null, entered: {}, selectedFieldId: null, maxReachedStep: 3 });
+  });
+
+  it('clears the results when a country is answered, and stores the symbol in upper case', () => {
+    const state = wizardReducer(withResults, { type: 'SET_COUNTRY', symbol: 'aapl', country: 'US' });
+    expect(state.answers.countries).toEqual({ AAPL: 'US' });
+    expect(state).toMatchObject({ outcome: null, entered: {}, maxReachedStep: 3 });
+  });
+
+  it('removes an answer when the empty choice is picked', () => {
+    const answered = wizardReducer(withResults, { type: 'SET_COUNTRY', symbol: 'AAPL', country: 'US' });
+    expect(wizardReducer(answered, { type: 'SET_COUNTRY', symbol: 'AAPL', country: '' }).answers).toEqual({
+      countries: {},
+    });
+  });
+
+  it('clears the results when a manual entry is added, updated, removed or loaded', () => {
+    const added = wizardReducer(withResults, { type: 'ADD_MANUAL_ENTRY', entry: entry('m1') });
+    expect(added.manualEntries.map((e) => e.id)).toEqual(['m1']);
+    expect(added).toMatchObject({ outcome: null, entered: {}, selectedFieldId: null, maxReachedStep: 3 });
+
+    const again = { ...withResults, manualEntries: added.manualEntries };
+    const updated = wizardReducer(again, {
+      type: 'UPDATE_MANUAL_ENTRY',
+      entry: { ...entry('m1'), label: 'NEW' },
+    });
+    expect(updated.manualEntries).toEqual([{ ...entry('m1'), label: 'NEW' }]);
+    expect(updated).toMatchObject({ outcome: null, entered: {}, maxReachedStep: 3 });
+
+    const removed = wizardReducer(again, { type: 'REMOVE_MANUAL_ENTRY', id: 'm1' });
+    expect(removed.manualEntries).toEqual([]);
+    expect(removed).toMatchObject({ outcome: null, entered: {}, maxReachedStep: 3 });
+
+    const loaded = wizardReducer(withResults, {
+      type: 'SET_MANUAL_ENTRIES',
+      entries: [entry('a'), entry('b')],
+    });
+    expect(loaded.manualEntries.map((e) => e.id)).toEqual(['a', 'b']);
+    expect(loaded).toMatchObject({ outcome: null, entered: {}, maxReachedStep: 3 });
+  });
+
+  it('keeps the order of the entries when one is updated, and ignores an unknown id', () => {
+    const state: WizardState = { ...initialWizardState, manualEntries: [entry('a'), entry('b')] };
+    const updated = wizardReducer(state, {
+      type: 'UPDATE_MANUAL_ENTRY',
+      entry: { ...entry('a'), label: 'X' },
+    });
+    expect(updated.manualEntries.map((e) => [e.id, e.label])).toEqual([
+      ['a', 'X'],
+      ['b', 'ACME'],
+    ]);
+    expect(
+      wizardReducer(state, { type: 'REMOVE_MANUAL_ENTRY', id: 'zzz' }).manualEntries.map((e) => e.id),
+    ).toEqual(['a', 'b']);
+  });
+
+  it('does not clear the results when only the prepared input is set', () => {
+    expect(wizardReducer(withResults, { type: 'SET_PREPARED', prepared: prepared() }).outcome).toBe(blocked);
+  });
+});
+
+describe('wizardReducer: results', () => {
+  it('toggles the entered mark of a field', () => {
+    const marked = wizardReducer(initialWizardState, { type: 'TOGGLE_ENTERED', fieldId: 'app5.salePrice' });
+    expect(marked.entered['app5.salePrice']).toBe(true);
+    const unmarked = wizardReducer(marked, { type: 'TOGGLE_ENTERED', fieldId: 'app5.salePrice' });
+    expect(unmarked.entered['app5.salePrice']).toBe(false);
+  });
+
+  it('stores a finished outcome and stops the calculating flag', () => {
+    const started = wizardReducer(initialWizardState, { type: 'CALCULATION_STARTED' });
+    expect(started.calculating).toBe(true);
+    const finished = wizardReducer(started, { type: 'CALCULATION_FINISHED', outcome: blocked });
+    expect(finished).toMatchObject({ calculating: false, outcome: blocked, selectedFieldId: null });
+  });
+
+  it('selects a field and a section', () => {
+    const state = run(
+      initialWizardState,
+      { type: 'SELECT_FIELD', fieldId: 'app5.loss' },
+      { type: 'SELECT_SECTION', sectionId: 'app8p1' },
+    );
+    expect(state).toMatchObject({ selectedFieldId: 'app5.loss', sectionId: 'app8p1' });
+  });
+
+  it('goes back to the start on reset', () => {
+    const state = run(initialWizardState, { type: 'TOGGLE_BROKER', brokerId: 'revolut' }, { type: 'RESET' });
+    expect(state).toEqual(initialWizardState);
+  });
+});
+
+describe('canAdvance', () => {
+  it('step 1 needs a broker', () => {
+    expect(canAdvance(initialWizardState)).toBe(false);
+    expect(canAdvance({ ...initialWizardState, brokers: ['revolut'] })).toBe(true);
+  });
+
+  it('step 2 needs a recognised file and no blocking issue', () => {
+    const at2 = { ...initialWizardState, step: 2 as const };
+    expect(canAdvance(at2)).toBe(false);
+    expect(canAdvance({ ...at2, prepared: prepared() })).toBe(true);
+    expect(canAdvance({ ...at2, prepared: prepared({ files: [{ name: 'x.pdf', status: 'pdf' }] }) })).toBe(
+      false,
+    );
+    const blockingIssue = {
+      severity: 'blocking' as const,
+      code: 'file-is-pdf' as const,
+      params: { file: 'x.pdf' },
+    };
+    expect(canAdvance({ ...at2, prepared: prepared({ issues: [blockingIssue] }) })).toBe(false);
+    expect(
+      canAdvance({ ...at2, prepared: prepared({ issues: [{ ...blockingIssue, severity: 'warning' }] }) }),
+    ).toBe(true);
+  });
+
+  it('step 2 is enough with only a manual entry, but not with a blocking issue', () => {
+    const at2 = { ...initialWizardState, step: 2 as const, manualEntries: [entry('m1')] };
+    expect(canAdvance({ ...at2, prepared: prepared({ files: [] }) })).toBe(true);
+    expect(canAdvance(at2)).toBe(false); // nothing prepared yet
+    expect(canAdvance({ ...at2, prepared: prepared({ files: [] }), manualEntries: [] })).toBe(false);
+    const blockingIssue = {
+      severity: 'blocking' as const,
+      code: 'file-is-pdf' as const,
+      params: { file: 'x.pdf' },
+    };
+    expect(canAdvance({ ...at2, prepared: prepared({ files: [], issues: [blockingIssue] }) })).toBe(false);
+  });
+
+  it('step 3 needs an ok outcome and step 4 has no Next', () => {
+    const at3 = { ...initialWizardState, step: 3 as const };
+    expect(canAdvance(at3)).toBe(false);
+    expect(canAdvance({ ...at3, outcome: blocked })).toBe(false);
+    expect(canAdvance({ ...initialWizardState, step: 4 })).toBe(false);
+  });
+});

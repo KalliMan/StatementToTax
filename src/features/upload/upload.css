@@ -1,0 +1,132 @@
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.dropzone {
+  padding: 32px 16px;
+  border: 2px dashed #b9c4c2;
+  border-radius: 12px;
+  background: #fbfbf9;
+  text-align: center;
+}
+
+.dropzone.is-dragging {
+  border-color: var(--color-primary);
+  background: #e6f2ef;
+}
+
+.dropzone-title {
+  margin: 0 0 4px;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.dropzone-or {
+  margin: 0;
+}
+
+.dropzone-choose {
+  color: var(--color-primary-dark);
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.dropzone-choose:focus-within {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.dropzone-formats {
+  margin: 8px 0 0;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--color-muted);
+}
+
+.upload-error {
+  color: #b3261e;
+}
+
+.file-list {
+  display: grid;
+  gap: 8px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.file-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+.file-row-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  min-width: 0;
+}
+
+.file-row-name {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.file-status {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #e6f2ef;
+  color: var(--color-primary-dark);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.file-status-pdf,
+.file-status-unrecognized {
+  background: #fdf1f0;
+  color: #8c1d18;
+}
+
+.file-status-duplicate {
+  background: #fff6e0;
+  color: #6b4400;
+}
+
+.file-row-detail {
+  font-size: 13px;
+  color: var(--color-muted);
+}
+
+.file-remove {
+  flex: none;
+  padding: 6px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: #ffffff;
+  color: var(--color-ink);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.manual-open {
+  margin-top: 20px;
+}

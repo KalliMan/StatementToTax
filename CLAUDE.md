@@ -36,6 +36,9 @@ Stack: TypeScript, React, Vite, Vitest. Hosted on GitHub Pages at `statementtota
      that day.
    - `vmware-broadcom-exchange`: how the November 2023 VMware → Broadcom exchange (shares plus cash) sets the
      cost of the Broadcom shares. The user enters that cost by hand; the tool never derives it.
+   - Also in the registry (`src/tax/bg/openQuestions.ts`): `app8-part1-grouping`, `etf-in-appendix8`,
+     `sale-fees`, `employee-share-cost`, and `revolut-dividend-gross` (when Revolut's P&L is in a different
+     currency, the dividend's gross is derived from the net amount and the P&L withholding ratio).
    - Also flagged in the research: Revolut Flexible Cash Funds, staking, whether some ETFs go in Appendix 8
      Part I, whether a Luxembourg SICAV fund held through a Bulgarian bank goes in Appendix 8 Part I.
 3. **Bulgarian interface first, English-ready.** Every user-visible string comes from the i18n dictionaries
@@ -72,7 +75,7 @@ Stack: TypeScript, React, Vite, Vitest. Hosted on GitHub Pages at `statementtota
   (never rounded), result rounded to 2 decimals half up (see open question `leva-cost-rounding`).
   Broker FX rates, broker P&L and broker cost basis are **never** used.
 - Dates are the **Sofia local date** of the event (a late-evening UTC trade can fall on the next Bulgarian day).
-- **E*Trade RSU** cost = Vest Date FMV on the vest date at that day's BNB rate; ESPP cost = price paid plus
+- **E\*Trade RSU** cost = Vest Date FMV on the vest date at that day's BNB rate; ESPP cost = price paid plus
   the discount taxed as employment income. E*Trade's US cost basis is not used. Vest income itself is out of
   scope; the user confirms it was taxed through payroll.
 

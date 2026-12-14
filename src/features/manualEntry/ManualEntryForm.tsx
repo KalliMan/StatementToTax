@@ -1,0 +1,160 @@
+import { useMemo, type FormEvent, type ReactNode } from 'react';
+import type { ManualKind } from '../../brokers/manual';
+import { useLanguageContext } from '../../contexts/language/useLanguageContext';
+import { countriesSortedByName } from '../../lib/countries';
+import { manualCurrencies } from '../../rates/currencies';
+import type { ManualEntryForm as FormState, ManualField } from './useManualEntryForm';
+
+const kinds: readonly ManualKind[] = ['lot', 'sale', 'dividend'];
+const instrumentKinds = ['share', 'etf', 'fund'] as const;
+const amountFields: Record<ManualKind, readonly ManualField[]> = {
+  lot: ['quantity', 'totalCost'],
+  sale: ['quantity', 'proceeds'],
+  dividend: ['gross', 'taxWithheld'],
+};
+
+type ControlProps = {
+  id: string;
+  value: string;
+  'aria-invalid': true | undefined;
+  'aria-describedby': string | undefined;
+};
+
+const inputId = (field: string): string => `manual-${field}`;
+const errorId = (field: string): string => `manual-${field}-error`;
+
+/** The kind switch and the fields of one manual entry; validation happens in the hook. */
+export function ManualEntryForm({ form }: { form: FormState }) {
+  const { lang, m } = useLanguageContext();
+  const { draft, errors, editingId } = form;
+  const t = m.manualEntry;
+  const countries = useMemo(() => countriesSortedByName(lang), [lang]);
+
+  const onSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const firstError = form.submit();
+    if (firstError !== null) document.getElementById(inputId(firstError))?.focus();
+  };
+
+  /** Label, the control and the inline error, linked with aria-describedby. Called as a function, not as a component. */
+  const withField = (field: ManualField, control: (common: ControlProps) => ReactNode): ReactNode => {
+    const errorKey = errors[field];
+    const common: ControlProps = {
+      id: inputId(field),
+      value: draft[field] ?? '',
+      'aria-invalid': errorKey !== undefined ? true : undefined,
+      'aria-describedby': errorKey !== undefined ? errorId(field) : undefined,
+    };
+    return (
+      <div className="manual-field" key={field}>
+        <label htmlFor={inputId(field)}>{t.fields[field as keyof typeof t.fields]}</label>
+        {control(common)}
+        {errorKey !== undefined ? (
+          <p id={errorId(field)} className="manual-field-error">
+            {t.errors[errorKey]}
+          </p>
+        ) : null}
+      </div>
+    );
+  };
+
+  const text = (field: ManualField, extra: { inputMode?: 'decimal' } = {}) =>
+    withField(field, (common) => (
+      <input
+        {...common}
+        type="text"
+        className="manual-input"
+        autoComplete="off"
+        inputMode={extra.inputMode}
+        onChange={(event) => form.setField(field, event.target.value)}
+      />
+    ));
+
+  return (
+    <form className="manual-form" noValidate onSubmit={onSubmit}>
+      <div className="manual-kinds" role="group" aria-label={t.kindSwitchLabel}>
+        {kinds.map((kind) => (
+          <button
+            key={kind}
+            type="button"
+            className="manual-kind"
+            aria-pressed={draft.kind === kind}
+            disabled={editingId !== null && draft.kind !== kind}
+            onClick={() => form.setKind(kind)}
+          >
+            {t.kinds[kind]}
+          </button>
+        ))}
+      </div>
+
+      <div className="manual-grid">
+        {text('label')}
+        {text('name')}
+        {text('isin')}
+        {withField('country', (common) => (
+          <select
+            {...common}
+            className="manual-input"
+            onChange={(event) => form.setField('country', event.target.value)}
+          >
+            <option value="">{m.check.chooseCountry}</option>
+            {countries.map((country) => (
+              <option key={country.code} value={country.code}>
+                {country.name}
+              </option>
+            ))}
+          </select>
+        ))}
+        {withField('instrumentKind', (common) => (
+          <select
+            {...common}
+            className="manual-input"
+            onChange={(event) => form.setField('instrumentKind', event.target.value)}
+          >
+            {instrumentKinds.map((kind) => (
+              <option key={kind} value={kind}>
+                {t.instrumentKinds[kind]}
+              </option>
+            ))}
+          </select>
+        ))}
+        {withField('date', (common) => (
+          <input
+            {...common}
+            type="date"
+            className="manual-input"
+            onChange={(event) => form.setField('date', event.target.value)}
+          />
+        ))}
+        {withField('currency', (common) => (
+          <select
+            {...common}
+            className="manual-input"
+            onChange={(event) => form.setField('currency', event.target.value)}
+          >
+            <option value="">{t.chooseCurrency}</option>
+            {manualCurrencies.map((currency) => (
+              <option key={currency} value={currency}>
+                {currency}
+              </option>
+            ))}
+          </select>
+        ))}
+        {amountFields[draft.kind].map((field) => text(field, { inputMode: 'decimal' }))}
+      </div>
+
+      {draft.kind === 'lot' ? <p className="manual-hint">{t.vmwareHint}</p> : null}
+
+      <div className="manual-actions">
+        <button type="submit" className="button button-primary">
+          {editingId === null ? t.add : t.save}
+        </button>
+        {editingId !== null ? (
+          <button type="button" className="button button-secondary" onClick={form.cancelEdit}>
+            {t.cancel}
+          </button>
+        ) : null}
+      </div>
+    </form>
+  );
+}

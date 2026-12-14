@@ -1,0 +1,55 @@
+import { describe, expect, it } from 'vitest';
+import { bg } from '../../i18n/bg';
+import { openQuestions } from './openQuestions';
+
+describe('open questions registry', () => {
+  it('has a default that is one of the options, and texts in the dictionary', () => {
+    for (const q of openQuestions) {
+      expect(q.options, q.id).toContain(q.defaultOption);
+      const texts = (
+        bg.openQuestions as Record<string, { title: string; explanation: string; defaultChoice: string }>
+      )[q.id];
+      expect(texts?.title, q.id).toBeTruthy();
+      expect(texts?.explanation, q.id).toBeTruthy();
+      expect(texts?.defaultChoice, q.id).toBeTruthy();
+    }
+    expect(Object.keys(bg.openQuestions).sort()).toEqual(openQuestions.map((q) => q.id).sort());
+  });
+
+  it('has an issue text with the contract placeholders for every issue code', () => {
+    const contract: Record<string, string[]> = {
+      'unsupported-tax-year': ['year'],
+      'unsupported-event-type': ['type'],
+      'event-needs-review': ['reason'],
+      'interest-not-supported': [],
+      'holding-negative': ['date', 'instrument', 'quantity'],
+      'split-mismatch': ['actual', 'expected', 'instrument'],
+      'missing-rate': ['currency', 'date'],
+      'missing-field': ['field'],
+      'missing-country': ['instrument'],
+      'mixed-currency-holding': ['currencies', 'instrument'],
+      'event-after-tax-year': ['date'],
+      'file-is-pdf': ['file'],
+      'file-not-recognized': ['file'],
+      'file-duplicate': ['file'],
+      'header-mismatch': ['file', 'missing', 'unexpected'],
+      'unknown-row-type': ['type'],
+      'invalid-value': ['column', 'value'],
+      'revolut-multiple-statements': [],
+      'revolut-pnl-missing': [],
+      'revolut-statement-missing': ['file'],
+      'revolut-dividend-unmatched': ['date', 'symbol'],
+      'revolut-dividend-mismatch': ['date', 'pnlNet', 'statementNet', 'symbol'],
+      'revolut-tax-correction': ['amount', 'symbol'],
+      'instrument-conflict': ['isins', 'symbol'],
+      'country-conflict': ['countries', 'symbol'],
+      'broker-limit': ['limit'],
+    };
+    const texts = bg.issues as Record<string, string>;
+    expect(Object.keys(texts).sort()).toEqual(Object.keys(contract).sort());
+    for (const [code, params] of Object.entries(contract)) {
+      const found = [...(texts[code] ?? '').matchAll(/\{(\w+)\}/g)].map((m) => m[1] ?? '').sort();
+      expect(found, code).toEqual(params);
+    }
+  });
+});

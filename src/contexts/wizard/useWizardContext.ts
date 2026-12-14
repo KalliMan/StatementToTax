@@ -1,0 +1,112 @@
+import { createContext, useCallback, useContext, useMemo, type Dispatch } from 'react';
+import type { ManualEntry } from '../../brokers/manual';
+import type { ComputeOutcome, PreparedInput } from '../../pipeline';
+import type { ResultSectionId } from '../../features/results/resultSections';
+import type { UploadedFile, WizardAction, WizardStep } from './WizardActionTypes';
+import type { WizardState } from './WizardReducer';
+
+export interface WizardContextType {
+  state: WizardState;
+  dispatch: Dispatch<WizardAction>;
+}
+
+export const WizardContext = createContext<WizardContextType | null>(null);
+
+export function useWizardContext() {
+  const context = useContext(WizardContext);
+  if (context === null) {
+    throw new Error('useWizardContext must be used inside WizardContextProvider');
+  }
+  const { state, dispatch } = context;
+
+  const goToStep = useCallback((step: WizardStep) => dispatch({ type: 'GO_TO_STEP', step }), [dispatch]);
+  const toggleBroker = useCallback(
+    (brokerId: string) => dispatch({ type: 'TOGGLE_BROKER', brokerId }),
+    [dispatch],
+  );
+  const addFiles = useCallback((files: UploadedFile[]) => dispatch({ type: 'ADD_FILES', files }), [dispatch]);
+  const removeFile = useCallback((id: string) => dispatch({ type: 'REMOVE_FILE', id }), [dispatch]);
+  const addManualEntry = useCallback(
+    (entry: ManualEntry) => dispatch({ type: 'ADD_MANUAL_ENTRY', entry }),
+    [dispatch],
+  );
+  const updateManualEntry = useCallback(
+    (entry: ManualEntry) => dispatch({ type: 'UPDATE_MANUAL_ENTRY', entry }),
+    [dispatch],
+  );
+  const removeManualEntry = useCallback(
+    (id: string) => dispatch({ type: 'REMOVE_MANUAL_ENTRY', id }),
+    [dispatch],
+  );
+  const setManualEntries = useCallback(
+    (entries: ManualEntry[]) => dispatch({ type: 'SET_MANUAL_ENTRIES', entries }),
+    [dispatch],
+  );
+  const setPrepared = useCallback(
+    (prepared: PreparedInput | null) => dispatch({ type: 'SET_PREPARED', prepared }),
+    [dispatch],
+  );
+  const setCountry = useCallback(
+    (symbol: string, country: string) => dispatch({ type: 'SET_COUNTRY', symbol, country }),
+    [dispatch],
+  );
+  const calculationStarted = useCallback(() => dispatch({ type: 'CALCULATION_STARTED' }), [dispatch]);
+  const calculationFinished = useCallback(
+    (outcome: ComputeOutcome) => dispatch({ type: 'CALCULATION_FINISHED', outcome }),
+    [dispatch],
+  );
+  const toggleEntered = useCallback(
+    (fieldId: string) => dispatch({ type: 'TOGGLE_ENTERED', fieldId }),
+    [dispatch],
+  );
+  const selectField = useCallback(
+    (fieldId: string) => dispatch({ type: 'SELECT_FIELD', fieldId }),
+    [dispatch],
+  );
+  const selectSection = useCallback(
+    (sectionId: ResultSectionId) => dispatch({ type: 'SELECT_SECTION', sectionId }),
+    [dispatch],
+  );
+  const reset = useCallback(() => dispatch({ type: 'RESET' }), [dispatch]);
+
+  return useMemo(
+    () => ({
+      state,
+      goToStep,
+      toggleBroker,
+      addFiles,
+      removeFile,
+      addManualEntry,
+      updateManualEntry,
+      removeManualEntry,
+      setManualEntries,
+      setPrepared,
+      setCountry,
+      calculationStarted,
+      calculationFinished,
+      toggleEntered,
+      selectField,
+      selectSection,
+      reset,
+    }),
+    [
+      state,
+      goToStep,
+      toggleBroker,
+      addFiles,
+      removeFile,
+      addManualEntry,
+      updateManualEntry,
+      removeManualEntry,
+      setManualEntries,
+      setPrepared,
+      setCountry,
+      calculationStarted,
+      calculationFinished,
+      toggleEntered,
+      selectField,
+      selectSection,
+      reset,
+    ],
+  );
+}

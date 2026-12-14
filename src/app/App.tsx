@@ -1,0 +1,37 @@
+import { StepNav } from '../components/StepNav';
+import { useLanguageContext } from '../contexts/language/useLanguageContext';
+import { useWizardContext } from '../contexts/wizard/useWizardContext';
+import { BrokerPickStep } from '../features/brokerPick/BrokerPickStep';
+import { CheckStep } from '../features/check/CheckStep';
+import { ResultsStep } from '../features/results/ResultsStep';
+import { UploadStep } from '../features/upload/UploadStep';
+import { Footer } from './layout/Footer';
+import { Header } from './layout/Header';
+import './layout/layout.css';
+
+export default function App() {
+  const { m } = useLanguageContext();
+  const { state } = useWizardContext();
+
+  return (
+    <>
+      <Header />
+      <main className="main">
+        <div className="wizard">
+          <div className="hero">
+            <h1 className="hero-title">{m.home.title}</h1>
+            {state.step === 1 ? <p className="hero-lead">{m.home.lead}</p> : null}
+          </div>
+          <StepNav />
+          <div className="card">
+            {state.step === 1 ? <BrokerPickStep /> : null}
+            {state.step === 2 ? <UploadStep /> : null}
+            {state.step === 3 ? <CheckStep /> : null}
+            {state.step === 4 ? <ResultsStep /> : null}
+          </div>
+        </div>
+      </main>
+      <Footer />
+    </>
+  );
+}

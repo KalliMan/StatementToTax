@@ -1,0 +1,163 @@
+import type { ManualEntry } from '../../brokers/manual';
+import { MANUAL_BROKER } from '../../brokers/manual';
+import { config } from '../../config';
+import {
+  buildSections,
+  firstFieldId,
+  sectionFieldIds,
+  type ResultSectionId,
+} from '../../features/results/resultSections';
+import type { ComputeOutcome, PreparedInput, UserAnswers } from '../../pipeline';
+import type { UploadedFile, WizardAction, WizardStep } from './WizardActionTypes';
+
+export interface WizardState {
+  step: WizardStep;
+  maxReachedStep: WizardStep;
+  brokers: string[]; // selected broker ids
+  files: UploadedFile[];
+  manualEntries: ManualEntry[]; // typed by the user; never stored anywhere
+  prepared: PreparedInput | null;
+  answers: UserAnswers;
+  calculating: boolean;
+  outcome: ComputeOutcome | null;
+  entered: Record<string, boolean>; // fieldId -> marked
+  selectedFieldId: string | null;
+  sectionId: ResultSectionId;
+}
+
+export const initialWizardState: WizardState = {
+  step: 1,
+  maxReachedStep: 1,
+  brokers: [],
+  files: [],
+  manualEntries: [],
+  prepared: null,
+  answers: { countries: {} },
+  calculating: false,
+  outcome: null,
+  entered: {},
+  selectedFieldId: null,
+  sectionId: 'app5',
+};
+
+/** The results are out of date: forget them and do not let the user jump ahead to them. */
+function staleResults(
+  state: WizardState,
+): Pick<WizardState, 'outcome' | 'entered' | 'selectedFieldId' | 'maxReachedStep'> {
+  return {
+    outcome: null,
+    entered: {},
+    selectedFieldId: null,
+    maxReachedStep: state.step,
+  };
+}
+
+const countFileBrokers = (brokers: string[]): number => brokers.filter((id) => id !== MANUAL_BROKER).length;
+
+export function wizardReducer(state: WizardState, action: WizardAction): WizardState {
+  switch (action.type) {
+    case 'GO_TO_STEP': {
+      if (action.step > state.maxReachedStep + 1) return state;
+      return {
+        ...state,
+        step: action.step,
+        maxReachedStep: action.step > state.maxReachedStep ? action.step : state.maxReachedStep,
+      };
+    }
+
+    case 'TOGGLE_BROKER': {
+      if (state.brokers.includes(action.brokerId)) {
+        return { ...state, brokers: state.brokers.filter((id) => id !== action.brokerId) };
+      }
+      // Manual entry is not a broker file: it never counts toward the limit.
+      const limit = config.freeTierBrokerLimit;
+      if (action.brokerId !== MANUAL_BROKER && limit !== null && countFileBrokers(state.brokers) >= limit) {
+        return state;
+      }
+      return { ...state, brokers: [...state.brokers, action.brokerId] };
+    }
+
+    case 'ADD_FILES':
+      return { ...state, files: [...state.files, ...action.files], ...staleResults(state) };
+
+    case 'REMOVE_FILE':
+      return { ...state, files: state.files.filter((f) => f.id !== action.id), ...staleResults(state) };
+
+    case 'ADD_MANUAL_ENTRY':
+      return { ...state, manualEntries: [...state.manualEntries, action.entry], ...staleResults(state) };
+
+    case 'UPDATE_MANUAL_ENTRY':
+      return {
+        ...state,
+        manualEntries: state.manualEntries.map((e) => (e.id === action.entry.id ? action.entry : e)),
+        ...staleResults(state),
+      };
+
+    case 'REMOVE_MANUAL_ENTRY':
+      return {
+        ...state,
+        manualEntries: state.manualEntries.filter((e) => e.id !== action.id),
+        ...staleResults(state),
+      };
+
+    case 'SET_MANUAL_ENTRIES':
+      return { ...state, manualEntries: action.entries, ...staleResults(state) };
+
+    case 'SET_PREPARED':
+      return { ...state, prepared: action.prepared };
+
+    case 'SET_COUNTRY': {
+      const symbol = action.symbol.toUpperCase();
+      const countries = { ...state.answers.countries };
+      if (action.country === '') delete countries[symbol];
+      else countries[symbol] = action.country;
+      return { ...state, answers: { countries }, ...staleResults(state) };
+    }
+
+    case 'CALCULATION_STARTED':
+      return { ...state, calculating: true };
+
+    case 'CALCULATION_FINISHED': {
+      const finished = { ...state, calculating: false, outcome: action.outcome };
+      if (action.outcome.status !== 'ok') return finished;
+      const sections = buildSections(action.outcome.result);
+      return { ...finished, selectedFieldId: firstFieldId(sections), sectionId: 'app5' };
+    }
+
+    case 'TOGGLE_ENTERED':
+      return { ...state, entered: { ...state.entered, [action.fieldId]: !state.entered[action.fieldId] } };
+
+    case 'SELECT_FIELD':
+      return { ...state, selectedFieldId: action.fieldId };
+
+    case 'SELECT_SECTION': {
+      if (state.outcome?.status !== 'ok') return { ...state, sectionId: action.sectionId };
+      const section = buildSections(state.outcome.result).find((s) => s.id === action.sectionId);
+      const [first] = sectionFieldIds(section);
+      return { ...state, sectionId: action.sectionId, selectedFieldId: first ?? state.selectedFieldId };
+    }
+
+    case 'RESET':
+      return initialWizardState;
+  }
+}
+
+/** Whether the Next button of the current step is enabled. Step 4 has no Next button. */
+export function canAdvance(state: WizardState): boolean {
+  switch (state.step) {
+    case 1:
+      return state.brokers.length > 0;
+    case 2: {
+      const prepared = state.prepared;
+      if (prepared === null) return false;
+      const hasInput =
+        prepared.files.some((f) => f.status === 'recognized') || state.manualEntries.length > 0;
+      const blocking = prepared.issues.some((i) => i.severity === 'blocking');
+      return hasInput && !blocking;
+    }
+    case 3:
+      return state.outcome?.status === 'ok';
+    case 4:
+      return false;
+  }
+}

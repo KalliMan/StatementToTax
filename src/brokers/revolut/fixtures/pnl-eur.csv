@@ -1,0 +1,7 @@
+Income from Sells
+Date acquired,Date sold,Symbol,Security name,ISIN,Country,Quantity,Cost basis,Gross proceeds,Gross PnL,Currency
+2025-12-01,2026-01-05,AAPL,Apple Inc,US0378331005,US,1,200.00,249.50,49.50,USD
+
+Other income & fees
+Date,Symbol,Security name,ISIN,Country,Gross amount,Withholding tax,Net Amount,Currency
+2026-01-12,MSFT,Microsoft Corp,US5949181045,US,0.39,0.06 EUR,0.33 EUR,EUR

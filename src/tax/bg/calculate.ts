@@ -1,0 +1,559 @@
+import { sofiaDate, yearOf } from '../../core/dates';
+import { Dec, dec, fmt2, round2 } from '../../core/decimal';
+import { instrumentKey } from '../../core/events';
+import type { BrokerEvent, Instrument, Money } from '../../core/events';
+import type { Issue, IssueCode } from '../../core/issues';
+import type { RateTable } from '../../rates/RateTable';
+import type { RateNeed } from '../../rates/loadRates';
+import { toEur } from './conversion';
+import type { Conversion } from './conversion';
+import { addPurchase, applySplit, emptyHolding, removeShares } from './holdings';
+import type { HoldingState, LotRecord } from './holdings';
+import { openQuestions } from './openQuestions';
+import type { LevaCostRounding, OpenQuestionId } from './openQuestions';
+import { defaultCalcOptions } from './results';
+import type {
+  Appendix5Table2,
+  CalcOptions,
+  CalcResult,
+  DividendItem,
+  DividendRow,
+  FieldValue,
+  HoldingRow,
+  LevaRoundingImpact,
+  OpenQuestionUse,
+  SaleDetail,
+} from './results';
+import { EURO_START, supportedTaxYears } from './rules';
+
+export interface CalcInput {
+  events: BrokerEvent[];
+  taxYear: number;
+  rates: RateTable;
+  options?: CalcOptions;
+}
+
+const ALL_POLICIES: LevaCostRounding[] = ['bgn-per-lot', 'eur-per-lot', 'none'];
+const UNSUPPORTED_TYPES = new Set(['CORPORATE_ACTION', 'TRANSFER_IN', 'TRANSFER_OUT', 'TAX_ADJUSTMENT']);
+
+interface Prepared {
+  event: BrokerEvent;
+  date: string;
+}
+
+function issue(
+  severity: Issue['severity'],
+  code: IssueCode,
+  params: Record<string, string>,
+  source?: BrokerEvent['source'],
+): Issue {
+  return source ? { severity, code, source, params } : { severity, code, params };
+}
+
+function instrumentLabel(i: Instrument): string {
+  return i.isin ? `${i.symbol} (${i.isin})` : i.symbol;
+}
+
+function compareStrings(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+function isDecimalString(s: string | undefined): s is string {
+  return s !== undefined && /^-?\d+(\.\d+)?$/.test(s);
+}
+
+function isPositive(s: string | undefined): boolean {
+  return isDecimalString(s) && dec(s).greaterThan(0);
+}
+
+function isValidMoney(m: Money | undefined): m is Money {
+  return m !== undefined && isDecimalString(m.amount) && m.currency.trim() !== '';
+}
+
+function isNonZero(m: Money | undefined): m is Money {
+  return m !== undefined && !dec(m.amount).isZero();
+}
+
+/** Step 2 and 3: Sofia dates, stable ordering, validation. Returns only the events that passed validation. */
+function prepare(events: BrokerEvent[], taxYear: number): { events: Prepared[]; issues: Issue[] } {
+  const issues: Issue[] = [];
+  const dated: Prepared[] = [];
+  for (const event of events) {
+    let date: string;
+    try {
+      date = sofiaDate(event.time);
+    } catch {
+      issues.push(issue('blocking', 'missing-field', { field: 'time' }, event.source));
+      continue;
+    }
+    dated.push({ event, date });
+  }
+  dated.sort(
+    (a, b) =>
+      compareStrings(a.date, b.date) ||
+      compareStrings(a.event.time, b.event.time) ||
+      compareStrings(a.event.source.broker, b.event.source.broker) ||
+      compareStrings(a.event.source.file, b.event.source.file) ||
+      a.event.source.row - b.event.source.row,
+  );
+
+  const valid: Prepared[] = [];
+  const lastDay = `${taxYear}-12-31`;
+  const firstDay = `${taxYear}-01-01`;
+  for (const p of dated) {
+    const { event, date } = p;
+    if (date > lastDay) {
+      issues.push(issue('warning', 'event-after-tax-year', { date }, event.source));
+      continue;
+    }
+    const before = issues.length;
+    if (event.needsReview !== undefined) {
+      issues.push(issue('blocking', 'event-needs-review', { reason: event.needsReview }, event.source));
+    }
+    if (UNSUPPORTED_TYPES.has(event.type)) {
+      issues.push(issue('blocking', 'unsupported-event-type', { type: event.type }, event.source));
+    }
+    if (event.type === 'INTEREST' && date >= firstDay) {
+      issues.push(issue('blocking', 'interest-not-supported', {}, event.source));
+    }
+    for (const field of missingFields(event)) {
+      issues.push(issue('blocking', 'missing-field', { field }, event.source));
+    }
+    if (issues.length === before) valid.push(p);
+  }
+  return { events: valid, issues };
+}
+
+/** Fields that are required for the event type but absent or malformed. */
+function missingFields(e: BrokerEvent): string[] {
+  const missing: string[] = [];
+  const needInstrument = (): void => {
+    if (!e.instrument || e.instrument.symbol.trim() === '') missing.push('instrument');
+  };
+  const optionalMoney = (field: 'gross' | 'price' | 'fees' | 'taxWithheld' | 'fmv'): void => {
+    if (e[field] !== undefined && !isValidMoney(e[field])) missing.push(field);
+  };
+  switch (e.type) {
+    case 'BUY':
+    case 'SELL':
+      needInstrument();
+      if (!isPositive(e.quantity)) missing.push('quantity');
+      if (e.gross === undefined && e.price === undefined) missing.push('price');
+      optionalMoney('gross');
+      optionalMoney('price');
+      optionalMoney('fees');
+      break;
+    case 'DIVIDEND':
+      needInstrument();
+      if (e.gross === undefined) missing.push('gross');
+      if (e.taxWithheld === undefined) missing.push('taxWithheld');
+      optionalMoney('gross');
+      optionalMoney('taxWithheld');
+      break;
+    case 'VEST':
+    case 'ESPP_PURCHASE':
+      needInstrument();
+      if (!isPositive(e.quantity)) missing.push('quantity');
+      if (e.fmv === undefined) missing.push('fmv');
+      optionalMoney('fmv');
+      break;
+    case 'SPLIT':
+      needInstrument();
+      if (!isPositive(e.quantityBefore)) missing.push('quantityBefore');
+      if (!isPositive(e.quantityAfter)) missing.push('quantityAfter');
+      break;
+    default:
+      break;
+  }
+  return missing;
+}
+
+interface WalkOutput {
+  issues: Issue[];
+  sales: SaleDetail[];
+  holdings: HoldingRow[];
+  dividends: DividendRow[];
+  uses: Map<OpenQuestionId, Set<string>>;
+}
+
+// OPEN QUESTION: employee-share-cost
+function grossOf(e: BrokerEvent): Money {
+  if (e.type === 'VEST' || e.type === 'ESPP_PURCHASE') {
+    const fmv = e.fmv as Money;
+    return {
+      amount: dec(fmv.amount)
+        .times(dec(e.quantity as string))
+        .toFixed(),
+      currency: fmv.currency,
+    };
+  }
+  if (e.gross) return e.gross;
+  const price = e.price as Money;
+  return {
+    amount: dec(price.amount)
+      .times(dec(e.quantity as string))
+      .toFixed(),
+    currency: price.currency,
+  };
+}
+
+/** Steps 4 to 6 and the year-end rows of step 8, for one leva rounding policy. */
+function walk(prepared: Prepared[], taxYear: number, rates: RateTable, policy: LevaCostRounding): WalkOutput {
+  const issues: Issue[] = [];
+  const uses = new Map<OpenQuestionId, Set<string>>();
+  const markUse = (id: OpenQuestionId, eventId: string): void => {
+    let ids = uses.get(id);
+    if (!ids) {
+      ids = new Set();
+      uses.set(id, ids);
+    }
+    ids.add(eventId);
+  };
+  const firstDay = `${taxYear}-01-01`;
+  const holdings = new Map<string, HoldingState>();
+  const instruments = new Map<string, Instrument>();
+  const sales: SaleDetail[] = [];
+  const dividendGroups = new Map<string, DividendItem[]>();
+
+  const convert = (m: Money, date: string, e: BrokerEvent): Conversion | undefined => {
+    const c = toEur(m, date, rates, policy);
+    if (!c) issues.push(issue('blocking', 'missing-rate', { currency: m.currency, date }, e.source));
+    return c;
+  };
+
+  // Marks the open questions that a lot feeds into the results.
+  const markLots = (lots: LotRecord[]): void => {
+    for (const lot of lots) {
+      if (lot.date < EURO_START) markUse('leva-cost-rounding', lot.eventId);
+      if (lot.conversions.some((c) => c.quote?.noRateDay)) markUse('no-rate-day', lot.eventId);
+      if (lot.eventType === 'VEST' || lot.eventType === 'ESPP_PURCHASE')
+        markUse('employee-share-cost', lot.eventId);
+    }
+  };
+
+  for (const { event: e, date } of prepared) {
+    const instrument = e.instrument;
+    if (instrument) {
+      const key = instrumentKey(instrument);
+      // Details missing on one event (country, kind, name) are taken from other events of the same instrument.
+      instruments.set(key, { ...definedOnly(instrument), ...instruments.get(key) } as Instrument);
+    }
+    if (e.type === 'BUY' || e.type === 'VEST' || e.type === 'ESPP_PURCHASE') {
+      const key = instrumentKey(instrument as Instrument);
+      const h = holdings.get(key) ?? emptyHolding(instruments.get(key) as Instrument);
+      holdings.set(key, h);
+      const quantity = dec(e.quantity as string);
+      const gross = grossOf(e);
+      const parts: Money[] = [gross];
+      if (e.type === 'BUY' && isNonZero(e.fees)) parts.push(e.fees);
+      const label = instrumentLabel(instrument as Instrument);
+      const currencies = [...new Set(parts.map((m) => m.currency))];
+      const lot: LotRecord = {
+        eventId: e.id,
+        source: e.source,
+        date,
+        quantity: quantity.toFixed(),
+        costOriginal: { amount: '0', currency: gross.currency },
+        conversions: [],
+        eventType: e.type,
+      };
+      let mixed = false;
+      if (currencies.length > 1) {
+        mixed = true;
+        issues.push(
+          issue(
+            'blocking',
+            'mixed-currency-holding',
+            { instrument: label, currencies: currencies.join(',') },
+            e.source,
+          ),
+        );
+      } else if (!h.quantity.isZero() && h.currency !== gross.currency) {
+        mixed = true;
+        issues.push(
+          issue(
+            'blocking',
+            'mixed-currency-holding',
+            { instrument: label, currencies: `${h.currency},${gross.currency}` },
+            e.source,
+          ),
+        );
+      }
+      const conversions = parts.map((m) => convert(m, date, e));
+      if (mixed || conversions.some((c) => c === undefined)) {
+        // The run is blocked; keep the quantity so that later events do not cascade into false issues.
+        addPurchase(h, lot, quantity, new Dec(0), new Dec(0), gross.currency);
+        continue;
+      }
+      const done = conversions as Conversion[];
+      lot.conversions = done;
+      const costOriginal = parts.reduce((sum, m) => sum.plus(dec(m.amount)), new Dec(0));
+      lot.costOriginal = { amount: costOriginal.toFixed(), currency: gross.currency };
+      const costEur = done.reduce((sum, c) => sum.plus(dec(c.eur)), new Dec(0));
+      addPurchase(h, lot, quantity, costEur, costOriginal, gross.currency);
+    } else if (e.type === 'SELL') {
+      const key = instrumentKey(instrument as Instrument);
+      const label = instrumentLabel(instrument as Instrument);
+      const h = holdings.get(key);
+      const quantity = dec(e.quantity as string);
+      if (!h || quantity.greaterThan(h.quantity)) {
+        issues.push(
+          issue(
+            'blocking',
+            'holding-negative',
+            { instrument: label, date, quantity: h ? h.quantity.toFixed() : '0' },
+            e.source,
+          ),
+        );
+        continue;
+      }
+      const lotsBefore = [...h.lots];
+      const removed = removeShares(h, quantity);
+      if (date < firstDay) continue;
+      // OPEN QUESTION: sale-fees
+      const parts: Money[] = [grossOf(e)];
+      if (isNonZero(e.fees)) {
+        parts.push({ amount: dec(e.fees.amount).negated().toFixed(), currency: e.fees.currency });
+      }
+      const conversions = parts.map((m) => convert(m, date, e));
+      if (conversions.some((c) => c === undefined)) continue;
+      const done = conversions as Conversion[];
+      const salePriceEur = round2(done.reduce((sum, c) => sum.plus(dec(c.eur)), new Dec(0)));
+      const costEur = round2(removed.costEur);
+      sales.push({
+        eventId: e.id,
+        source: e.source,
+        date,
+        instrumentKey: key,
+        instrument: instruments.get(key) as Instrument,
+        quantity: quantity.toFixed(),
+        salePrice: { conversions: done, eur: fmt2(salePriceEur) },
+        cost: {
+          averageEurPerShareBefore: removed.averageEurPerShare.toFixed(),
+          holdingQuantityBefore: removed.quantityBefore.toFixed(),
+          eur: fmt2(costEur),
+        },
+        gain: fmt2(salePriceEur.minus(costEur)),
+      });
+      markLots(lotsBefore);
+      if (done.some((c) => c.quote?.noRateDay)) markUse('no-rate-day', e.id);
+      if (isNonZero(e.fees)) markUse('sale-fees', e.id);
+    } else if (e.type === 'DIVIDEND') {
+      if (date < firstDay) continue;
+      const gross = convert(e.gross as Money, date, e);
+      const tax = convert(e.taxWithheld as Money, date, e);
+      if (!gross || !tax) continue;
+      const key = instrumentKey(instrument as Instrument);
+      const items = dividendGroups.get(key) ?? [];
+      items.push({ eventId: e.id, source: e.source, date, gross, tax });
+      dividendGroups.set(key, items);
+      if (gross.quote?.noRateDay || tax.quote?.noRateDay) markUse('no-rate-day', e.id);
+    } else if (e.type === 'SPLIT') {
+      const key = instrumentKey(instrument as Instrument);
+      const before = dec(e.quantityBefore as string);
+      const after = dec(e.quantityAfter as string);
+      const h = holdings.get(key);
+      if (!h || !h.quantity.equals(before)) {
+        issues.push(
+          issue(
+            'blocking',
+            'split-mismatch',
+            {
+              instrument: instrumentLabel(instrument as Instrument),
+              expected: before.toFixed(),
+              actual: h ? h.quantity.toFixed() : '0',
+            },
+            e.source,
+          ),
+        );
+        continue;
+      }
+      applySplit(h, before, after);
+    }
+    // FEE, CASH, INTERNAL_TRANSFER, and INTEREST before the tax year are ignored on purpose.
+  }
+
+  // Appendix 8 Part I: holdings on 31 December, one row per instrument.
+  const missingCountry = new Map<
+    string,
+    { instrument: Instrument; source: BrokerEvent['source'] | undefined }
+  >();
+  const requireCountry = (instrument: Instrument, source: BrokerEvent['source'] | undefined): string => {
+    if (!instrument.country) {
+      const key = instrumentKey(instrument);
+      if (!missingCountry.has(key)) missingCountry.set(key, { instrument, source });
+      return '';
+    }
+    return instrument.country;
+  };
+  const holdingRows: HoldingRow[] = [];
+  for (const [key, h] of holdings) {
+    if (h.quantity.lessThanOrEqualTo(0)) continue;
+    const instrument = instruments.get(key) as Instrument;
+    if (instrument.kind === 'fund') continue;
+    const country = requireCountry(instrument, h.lots[0]?.source);
+    markLots(h.lots);
+    // OPEN QUESTION: app8-part1-grouping
+    if (h.lots.length > 1) for (const lot of h.lots) markUse('app8-part1-grouping', lot.eventId);
+    // OPEN QUESTION: etf-in-appendix8
+    if (instrument.kind === 'etf') for (const lot of h.lots) markUse('etf-in-appendix8', lot.eventId);
+    holdingRows.push({
+      instrumentKey: key,
+      instrument,
+      country,
+      quantity: h.quantity.toFixed(),
+      acquisitionDate: h.openedOn,
+      costOriginal: { amount: fmt2(h.costOriginal), currency: h.currency },
+      costEur: fmt2(h.costEur),
+      lots: h.lots.map((lot) => ({
+        eventId: lot.eventId,
+        source: lot.source,
+        date: lot.date,
+        quantity: lot.quantity,
+        costOriginal: lot.costOriginal,
+        conversions: lot.conversions,
+      })),
+    });
+  }
+  holdingRows.sort((a, b) => compareStrings(a.instrument.symbol, b.instrument.symbol));
+
+  // Appendix 8 Part III: dividends, one row per payer.
+  const dividendRows: DividendRow[] = [];
+  for (const [key, items] of dividendGroups) {
+    const instrument = instruments.get(key) as Instrument;
+    const country = requireCountry(instrument, items[0]?.source);
+    const gross = round2(items.reduce((sum, item) => sum.plus(dec(item.gross.eur)), new Dec(0)));
+    const foreignTax = round2(items.reduce((sum, item) => sum.plus(dec(item.tax.eur)), new Dec(0)));
+    const bgTax = round2(gross.times(supportedTaxYears[taxYear]?.dividendTaxRate ?? '0'));
+    const allowedCredit = Dec.min(foreignTax, bgTax);
+    dividendRows.push({
+      instrumentKey: key,
+      instrument,
+      country,
+      incomeCode: '8141',
+      methodCode: '1',
+      gross: fmt2(gross),
+      foreignTax: fmt2(foreignTax),
+      bgTax: fmt2(bgTax),
+      allowedCredit: fmt2(allowedCredit),
+      taxDue: fmt2(bgTax.minus(allowedCredit)),
+      items,
+    });
+  }
+  dividendRows.sort((a, b) => compareStrings(a.instrument.symbol, b.instrument.symbol));
+
+  for (const { instrument, source } of missingCountry.values()) {
+    issues.push(issue('blocking', 'missing-country', { instrument: instrumentLabel(instrument) }, source));
+  }
+
+  return { issues, sales, holdings: holdingRows, dividends: dividendRows, uses };
+}
+
+function definedOnly(i: Instrument): Partial<Instrument> {
+  return Object.fromEntries(Object.entries(i).filter(([, v]) => v !== undefined)) as Partial<Instrument>;
+}
+
+function buildAppendix5(sales: SaleDetail[]): Appendix5Table2 {
+  const field = (pick: (s: SaleDetail) => Dec | undefined): FieldValue => {
+    let total = new Dec(0);
+    const contributors: string[] = [];
+    for (const s of sales) {
+      const v = pick(s);
+      if (v !== undefined) {
+        total = total.plus(v);
+        contributors.push(s.eventId);
+      }
+    }
+    return { value: fmt2(total), contributors };
+  };
+  return {
+    code: '508',
+    salePrice: field((s) => dec(s.salePrice.eur)),
+    acquisitionCost: field((s) => dec(s.cost.eur)),
+    profit: field((s) => (dec(s.gain).greaterThan(0) ? dec(s.gain) : undefined)),
+    loss: field((s) => (dec(s.gain).lessThan(0) ? dec(s.gain).abs() : undefined)),
+  };
+}
+
+export function calculate(input: CalcInput): CalcResult {
+  const options = input.options ?? defaultCalcOptions;
+  const { taxYear, rates } = input;
+  if (!supportedTaxYears[taxYear]) {
+    return {
+      status: 'blocked',
+      issues: [issue('blocking', 'unsupported-tax-year', { year: String(taxYear) })],
+    };
+  }
+
+  const prepared = prepare(input.events, taxYear);
+  const chosen = walk(prepared.events, taxYear, rates, options.levaCostRounding);
+  const all = [...prepared.issues, ...chosen.issues];
+  const blocking = all.filter((i) => i.severity === 'blocking');
+  const warnings = all.filter((i) => i.severity === 'warning');
+  if (blocking.length > 0) {
+    return { status: 'blocked', issues: [...blocking, ...warnings] };
+  }
+
+  const appendix5 = buildAppendix5(chosen.sales);
+  const levaRoundingImpact: LevaRoundingImpact[] = [];
+  for (const policy of ALL_POLICIES) {
+    if (policy === options.levaCostRounding) continue;
+    const other = buildAppendix5(walk(prepared.events, taxYear, rates, policy).sales);
+    const diff = (a: FieldValue, b: FieldValue): string => fmt2(dec(a.value).minus(dec(b.value)));
+    levaRoundingImpact.push({
+      policy,
+      salePrice: diff(other.salePrice, appendix5.salePrice),
+      acquisitionCost: diff(other.acquisitionCost, appendix5.acquisitionCost),
+      profit: diff(other.profit, appendix5.profit),
+      loss: diff(other.loss, appendix5.loss),
+    });
+  }
+
+  const openQuestionsUsed: OpenQuestionUse[] = [];
+  for (const q of openQuestions) {
+    const ids = chosen.uses.get(q.id);
+    if (!ids || ids.size === 0) continue;
+    openQuestionsUsed.push({
+      id: q.id,
+      option: q.id === 'leva-cost-rounding' ? options.levaCostRounding : q.defaultOption,
+      eventIds: [...ids],
+    });
+  }
+
+  return {
+    status: 'ok',
+    taxYear,
+    options,
+    issues: warnings,
+    appendix5,
+    sales: chosen.sales,
+    appendix8Part1: chosen.holdings,
+    appendix8Part3: chosen.dividends,
+    openQuestionsUsed,
+    levaRoundingImpact,
+  };
+}
+
+/** Which rate series the events need: every non-EUR, non-BGN currency, for every year from the earliest event to taxYear. */
+export function requiredRates(events: BrokerEvent[], taxYear: number): RateNeed[] {
+  const currencies = new Set<string>();
+  let firstYear = taxYear;
+  for (const e of events) {
+    let year: number;
+    try {
+      year = yearOf(sofiaDate(e.time));
+    } catch {
+      continue;
+    }
+    if (year > taxYear) continue;
+    firstYear = Math.min(firstYear, year);
+    for (const m of [e.price, e.gross, e.fees, e.taxWithheld, e.fmv]) {
+      if (m && m.currency !== 'EUR' && m.currency !== 'BGN') currencies.add(m.currency);
+    }
+  }
+  const needs: RateNeed[] = [];
+  for (const currency of [...currencies].sort()) {
+    for (let year = firstYear; year <= taxYear; year++) needs.push({ currency, year });
+  }
+  return needs;
+}

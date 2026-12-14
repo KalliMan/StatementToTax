@@ -1,0 +1,445 @@
+import { describe, expect, it } from 'vitest';
+import { Dec } from '../../core/decimal';
+import type { BrokerEvent, EventType, Instrument } from '../../core/events';
+import { calculate, requiredRates } from './calculate';
+import type { CalcResult } from './results';
+import { testRateTable } from './testRates';
+
+const X: Instrument = { symbol: 'XXX', isin: 'US0000000001', country: 'US', name: 'X Corp' };
+const Y: Instrument = { symbol: 'YYY', isin: 'US0000000002', country: 'US', kind: 'etf' };
+const Z: Instrument = { symbol: 'ZZZ', isin: 'US0000000003', country: 'US' };
+const S: Instrument = { symbol: 'SSS', isin: 'US0000000004', country: 'US', name: 'S Inc' };
+
+const usd = (amount: string) => ({ amount, currency: 'USD' });
+let row = 0;
+
+function ev(id: string, type: EventType, time: string, rest: Partial<BrokerEvent> = {}): BrokerEvent {
+  row += 1;
+  return { id, source: { broker: 'test', file: 'test.csv', row }, type, time, ...rest };
+}
+
+function scenario(): BrokerEvent[] {
+  return [
+    ev('A1', 'BUY', '2026-01-05', {
+      instrument: X,
+      quantity: '10',
+      price: usd('100'),
+      gross: usd('1000'),
+      fees: usd('1'),
+    }),
+    ev('A2', 'BUY', '2026-01-06', { instrument: X, quantity: '5', price: usd('120'), gross: usd('600') }),
+    ev('A3', 'SELL', '2026-01-12', { instrument: X, quantity: '6', price: usd('130'), gross: usd('780') }),
+    ev('A4', 'DIVIDEND', '2026-01-15', { instrument: X, gross: usd('10'), taxWithheld: usd('1') }),
+    ev('B1', 'BUY', '2025-12-01', {
+      instrument: Y,
+      quantity: '3',
+      price: usd('111.11'),
+      gross: usd('333.33'),
+    }),
+    ev('B2', 'BUY', '2025-12-02', {
+      instrument: Y,
+      quantity: '1',
+      price: usd('127.77'),
+      gross: usd('127.77'),
+    }),
+    ev('B3', 'BUY', '2025-12-03', {
+      instrument: Y,
+      quantity: '3',
+      price: usd('83.35'),
+      gross: usd('250.05'),
+    }),
+    ev('B4', 'SELL', '2026-01-07', { instrument: Y, quantity: '7', price: usd('100'), gross: usd('700') }),
+    ev('C1', 'BUY', '2026-01-08', { instrument: Z, quantity: '4', price: usd('25'), gross: usd('100') }),
+    ev('C2', 'SELL', '2026-01-13', {
+      instrument: Z,
+      quantity: '4',
+      price: usd('20'),
+      gross: usd('80'),
+      fees: usd('1'),
+    }),
+    ev('D1', 'BUY', '2026-01-05', { instrument: S, quantity: '2', price: usd('300'), gross: usd('600') }),
+    ev('D2', 'SPLIT', '2026-01-06', { instrument: S, quantityBefore: '2', quantityAfter: '6' }),
+    ev('D3', 'SELL', '2026-01-08', { instrument: S, quantity: '3', price: usd('110'), gross: usd('330') }),
+    ev('D4', 'DIVIDEND', '2026-01-15', { instrument: S, gross: usd('20'), taxWithheld: usd('0') }),
+  ];
+}
+
+function run(
+  events: BrokerEvent[],
+  options?: Parameters<typeof calculate>[0]['options'],
+  taxYear = 2026,
+): CalcResult {
+  return calculate({ events, taxYear, rates: testRateTable(), options });
+}
+
+function ok(result: CalcResult) {
+  if (result.status !== 'ok') throw new Error(`Expected ok, got ${JSON.stringify(result.issues)}`);
+  return result;
+}
+
+describe('calculate: hand-worked scenario', () => {
+  const result = ok(run(scenario()));
+
+  it('computes every sale', () => {
+    const byId = Object.fromEntries(result.sales.map((s) => [s.eventId, s]));
+    expect(byId['A3']?.salePrice.eur).toBe('667.12');
+    expect(byId['A3']?.cost.eur).toBe('548.28');
+    expect(byId['A3']?.gain).toBe('118.84');
+    expect(byId['B4']?.salePrice.eur).toBe('599.11');
+    expect(byId['B4']?.cost.eur).toBe('610.53');
+    expect(byId['B4']?.gain).toBe('-11.42');
+    expect(byId['C2']?.salePrice.eur).toBe('67.79');
+    expect(byId['C2']?.cost.eur).toBe('85.65');
+    expect(byId['C2']?.gain).toBe('-17.86');
+    expect(byId['D3']?.salePrice.eur).toBe('282.66');
+    expect(byId['D3']?.cost.eur).toBe('257.20');
+    expect(byId['D3']?.gain).toBe('25.46');
+  });
+
+  it('uses the per-lot leva amounts', () => {
+    // The leva amounts live on the lots; they are visible in a run that keeps Y held.
+    const held = ok(run(scenario().filter((e) => e.id !== 'B4')));
+    const y = held.appendix8Part1.find((r) => r.instrument.symbol === 'YYY');
+    expect(y?.lots.map((l) => l.conversions[0]?.bgn)).toEqual(['559.79', '215.17', '419.14']);
+  });
+
+  it('computes Appendix 5 Table 2', () => {
+    expect(result.appendix5.code).toBe('508');
+    expect(result.appendix5.salePrice.value).toBe('1616.68');
+    expect(result.appendix5.acquisitionCost.value).toBe('1501.66');
+    expect(result.appendix5.profit.value).toBe('144.30');
+    expect(result.appendix5.loss.value).toBe('29.28');
+    expect(result.appendix5.loss.contributors).toEqual(['B4', 'C2']);
+  });
+
+  it('computes Appendix 8 Part I', () => {
+    expect(result.appendix8Part1.map((r) => r.instrument.symbol)).toEqual(['SSS', 'XXX']);
+    const x = result.appendix8Part1.find((r) => r.instrument.symbol === 'XXX');
+    expect(x?.quantity).toBe('9');
+    expect(x?.acquisitionDate).toBe('2026-01-05');
+    expect(x?.costOriginal).toEqual({ amount: '960.60', currency: 'USD' });
+    expect(x?.costEur).toBe('822.43');
+    expect(x?.lots).toHaveLength(2);
+    expect(x?.country).toBe('US');
+    const s = result.appendix8Part1.find((r) => r.instrument.symbol === 'SSS');
+    expect(s?.quantity).toBe('3');
+    expect(s?.acquisitionDate).toBe('2026-01-05');
+    expect(s?.costOriginal).toEqual({ amount: '300.00', currency: 'USD' });
+    expect(s?.costEur).toBe('257.20');
+  });
+
+  it('computes Appendix 8 Part III', () => {
+    const [s, x] = result.appendix8Part3;
+    expect(x?.instrument.symbol).toBe('XXX');
+    expect(x).toMatchObject({
+      gross: '8.60',
+      foreignTax: '0.86',
+      bgTax: '0.43',
+      allowedCredit: '0.43',
+      taxDue: '0.00',
+      incomeCode: '8141',
+      methodCode: '1',
+      country: 'US',
+    });
+    expect(s?.instrument.symbol).toBe('SSS');
+    expect(s).toMatchObject({
+      gross: '17.21',
+      foreignTax: '0.00',
+      bgTax: '0.86',
+      allowedCredit: '0.00',
+      taxDue: '0.86',
+    });
+  });
+
+  it('reports the open questions that affected the numbers', () => {
+    const byId = Object.fromEntries(result.openQuestionsUsed.map((q) => [q.id, q]));
+    expect(byId['leva-cost-rounding']?.eventIds).toEqual(expect.arrayContaining(['B1', 'B2', 'B3']));
+    expect(byId['leva-cost-rounding']?.option).toBe('bgn-per-lot');
+    expect(byId['app8-part1-grouping']?.eventIds).toEqual(expect.arrayContaining(['A1', 'A2']));
+    expect(byId['sale-fees']?.eventIds).toEqual(['C2']);
+    expect(byId['no-rate-day']).toBeUndefined();
+    expect(byId['etf-in-appendix8']).toBeUndefined();
+    expect(byId['employee-share-cost']).toBeUndefined();
+  });
+
+  it('reports the effect of the other leva rounding policies', () => {
+    expect(result.levaRoundingImpact).toEqual([
+      { policy: 'eur-per-lot', salePrice: '0.00', acquisitionCost: '0.00', profit: '0.00', loss: '0.00' },
+      { policy: 'none', salePrice: '0.00', acquisitionCost: '0.01', profit: '0.00', loss: '0.01' },
+    ]);
+  });
+
+  it('keeps salePrice - acquisitionCost = profit - loss exactly', () => {
+    const a = result.appendix5;
+    expect(
+      new Dec(a.salePrice.value)
+        .minus(a.acquisitionCost.value)
+        .equals(new Dec(a.profit.value).minus(a.loss.value)),
+    ).toBe(true);
+  });
+});
+
+describe('calculate: options', () => {
+  it('without intermediate rounding the cost is 1501.67 and the loss 29.29', () => {
+    const r = ok(run(scenario(), { levaCostRounding: 'none' }));
+    expect(r.appendix5.acquisitionCost.value).toBe('1501.67');
+    expect(r.appendix5.loss.value).toBe('29.29');
+    expect(r.sales.find((s) => s.eventId === 'B4')?.cost.eur).toBe('610.54');
+  });
+});
+
+describe('calculate: dates and rates', () => {
+  it('uses the Sofia date and the previous rate on a Saturday', () => {
+    const r = ok(
+      run([
+        ev('E1', 'BUY', '2026-01-09T23:30:00Z', {
+          instrument: X,
+          quantity: '1',
+          price: usd('100'),
+          gross: usd('100'),
+        }),
+      ]),
+    );
+    const lot = r.appendix8Part1[0]?.lots[0];
+    expect(lot?.date).toBe('2026-01-10');
+    expect(lot?.conversions[0]?.quote?.rateDate).toBe('2026-01-09');
+    expect(lot?.conversions[0]?.quote?.rate).toBe('1.1642');
+    expect(lot?.conversions[0]?.quote?.noRateDay).toBe(true);
+    expect(r.openQuestionsUsed.map((q) => q.id)).toContain('no-rate-day');
+  });
+
+  it('blocks with missing-rate when no rate is within 10 days', () => {
+    const r = run([
+      ev('E2', 'BUY', '2026-02-02', { instrument: X, quantity: '1', price: usd('100'), gross: usd('100') }),
+    ]);
+    expect(r.status).toBe('blocked');
+    expect(r.issues).toContainEqual(
+      expect.objectContaining({
+        severity: 'blocking',
+        code: 'missing-rate',
+        params: { currency: 'USD', date: '2026-02-02' },
+      }),
+    );
+  });
+});
+
+describe('calculate: blocking issues', () => {
+  it('blocks a sale without purchases (holding-negative)', () => {
+    const sell = ev('F1', 'SELL', '2026-01-12', {
+      instrument: X,
+      quantity: '1',
+      price: usd('100'),
+      gross: usd('100'),
+    });
+    const r = run([sell]);
+    expect(r.status).toBe('blocked');
+    expect(r.issues).toEqual([
+      {
+        severity: 'blocking',
+        code: 'holding-negative',
+        source: sell.source,
+        params: { instrument: 'XXX (US0000000001)', date: '2026-01-12', quantity: '0' },
+      },
+    ]);
+  });
+
+  it('blocks a corporate action and reports every issue', () => {
+    const r = run([
+      ev('G1', 'CORPORATE_ACTION', '2026-01-06', { instrument: X }),
+      ev('G2', 'BUY', '2026-01-05', { instrument: X, quantity: '1', price: usd('100'), gross: usd('100') }),
+      ev('G3', 'TRANSFER_IN', '2026-01-07', { instrument: X }),
+    ]);
+    expect(r.status).toBe('blocked');
+    expect(r.issues.filter((i) => i.code === 'unsupported-event-type').map((i) => i.params)).toEqual([
+      { type: 'CORPORATE_ACTION' },
+      { type: 'TRANSFER_IN' },
+    ]);
+  });
+
+  it('blocks a held instrument without a country', () => {
+    const noCountry: Instrument = { symbol: 'NNN', isin: 'US0000000009' };
+    const r = run([
+      ev('H1', 'BUY', '2026-01-05', {
+        instrument: noCountry,
+        quantity: '1',
+        price: usd('100'),
+        gross: usd('100'),
+      }),
+    ]);
+    expect(r.status).toBe('blocked');
+    expect(r.issues.map((i) => i.code)).toEqual(['missing-country']);
+    expect(r.issues[0]?.params).toEqual({ instrument: 'NNN (US0000000009)' });
+  });
+
+  it('blocks any event that needs review', () => {
+    const r = run([
+      ev('I1', 'BUY', '2026-01-05', {
+        instrument: X,
+        quantity: '1',
+        price: usd('100'),
+        gross: usd('100'),
+        needsReview: 'split-same-day',
+      }),
+    ]);
+    expect(r.status).toBe('blocked');
+    expect(r.issues).toContainEqual(
+      expect.objectContaining({ code: 'event-needs-review', params: { reason: 'split-same-day' } }),
+    );
+  });
+
+  it('blocks interest in the tax year but ignores CASH and FEE', () => {
+    const interest = run([ev('J1', 'INTEREST', '2026-02-01', { gross: usd('1') })]);
+    expect(interest.status).toBe('blocked');
+    expect(interest.issues.map((i) => i.code)).toEqual(['interest-not-supported']);
+    const ignored = ok(
+      run([
+        ev('J2', 'CASH', '2026-02-01', { gross: usd('1') }),
+        ev('J3', 'FEE', '2026-02-01', { gross: usd('1') }),
+      ]),
+    );
+    expect(ignored.issues).toEqual([]);
+    expect(ignored.appendix5.salePrice.value).toBe('0.00');
+  });
+
+  it('blocks an unsupported tax year', () => {
+    const r = run(scenario(), undefined, 2025);
+    expect(r.status).toBe('blocked');
+    expect(r.issues).toEqual([
+      { severity: 'blocking', code: 'unsupported-tax-year', params: { year: '2025' } },
+    ]);
+  });
+
+  it('blocks a split that does not match the holding', () => {
+    const r = run([
+      ev('K1', 'BUY', '2026-01-05', { instrument: S, quantity: '2', price: usd('300'), gross: usd('600') }),
+      ev('K2', 'SPLIT', '2026-01-06', { instrument: S, quantityBefore: '3', quantityAfter: '9' }),
+    ]);
+    expect(r.status).toBe('blocked');
+    expect(r.issues.map((i) => i.code)).toEqual(['split-mismatch']);
+    expect(r.issues[0]?.params).toEqual({ instrument: 'SSS (US0000000004)', expected: '3', actual: '2' });
+  });
+
+  it('blocks missing fields and purchases in two currencies', () => {
+    const r = run([
+      ev('L1', 'BUY', '2026-01-05', { instrument: X, price: usd('100') }),
+      ev('L2', 'DIVIDEND', '2026-01-05', { instrument: X, gross: usd('1') }),
+    ]);
+    expect(r.issues.map((i) => i.params['field'])).toEqual(['quantity', 'taxWithheld']);
+    const mixed = run([
+      ev('L3', 'BUY', '2026-01-05', { instrument: X, quantity: '1', price: usd('100'), gross: usd('100') }),
+      ev('L4', 'BUY', '2026-01-06', {
+        instrument: X,
+        quantity: '1',
+        price: usd('90'),
+        gross: { amount: '90', currency: 'EUR' },
+      }),
+    ]);
+    expect(mixed.issues.map((i) => i.code)).toEqual(['mixed-currency-holding']);
+  });
+});
+
+describe('calculate: warnings and holdings', () => {
+  it('warns about an event after the tax year and still succeeds', () => {
+    const late = ev('M1', 'BUY', '2027-01-02', {
+      instrument: X,
+      quantity: '1',
+      price: usd('100'),
+      gross: usd('100'),
+    });
+    const r = ok(run([...scenario(), late]));
+    expect(r.issues).toEqual([
+      {
+        severity: 'warning',
+        code: 'event-after-tax-year',
+        source: late.source,
+        params: { date: '2027-01-02' },
+      },
+    ]);
+    expect(r.appendix5.salePrice.value).toBe('1616.68');
+  });
+
+  it('starts a new holding (and acquisition date) after a holding reaches zero', () => {
+    const r = ok(
+      run([
+        ev('N1', 'BUY', '2026-01-05', { instrument: X, quantity: '1', price: usd('100'), gross: usd('100') }),
+        ev('N2', 'SELL', '2026-01-06', {
+          instrument: X,
+          quantity: '1',
+          price: usd('100'),
+          gross: usd('100'),
+        }),
+        ev('N3', 'BUY', '2026-01-07', { instrument: X, quantity: '2', price: usd('100'), gross: usd('200') }),
+      ]),
+    );
+    expect(r.appendix8Part1).toHaveLength(1);
+    expect(r.appendix8Part1[0]?.acquisitionDate).toBe('2026-01-07');
+    expect(r.appendix8Part1[0]?.lots).toHaveLength(1);
+    expect(r.appendix8Part1[0]?.quantity).toBe('2');
+  });
+
+  it('excludes funds from Appendix 8 Part I and lists ETFs with their open question', () => {
+    const fund: Instrument = { symbol: 'FND', isin: 'US0000000007', kind: 'fund' };
+    const r = ok(
+      run([
+        ev('O1', 'BUY', '2026-01-05', {
+          instrument: fund,
+          quantity: '1',
+          price: usd('100'),
+          gross: usd('100'),
+        }),
+        ev('O2', 'BUY', '2026-01-05', { instrument: Y, quantity: '1', price: usd('100'), gross: usd('100') }),
+      ]),
+    );
+    expect(r.appendix8Part1.map((h) => h.instrument.symbol)).toEqual(['YYY']);
+    expect(r.openQuestionsUsed.map((q) => q.id)).toContain('etf-in-appendix8');
+  });
+
+  it('treats VEST as an acquisition at fair market value', () => {
+    const r = ok(run([ev('P1', 'VEST', '2026-01-05', { instrument: X, quantity: '2', fmv: usd('100') })]));
+    expect(r.appendix8Part1[0]?.costOriginal.amount).toBe('200.00');
+    expect(r.appendix8Part1[0]?.costEur).toBe(new Dec(200).div('1.1664').toDecimalPlaces(2).toFixed(2));
+    expect(r.openQuestionsUsed.map((q) => q.id)).toContain('employee-share-cost');
+  });
+
+  it('ignores sales before the tax year without needing their rates', () => {
+    const r = ok(
+      run([
+        ev('Q1', 'BUY', '2025-12-01', { instrument: X, quantity: '2', price: usd('100'), gross: usd('200') }),
+        ev('Q2', 'SELL', '2025-12-20', {
+          instrument: X,
+          quantity: '1',
+          price: usd('100'),
+          gross: usd('100'),
+        }),
+      ]),
+    );
+    expect(r.sales).toEqual([]);
+    expect(r.appendix8Part1[0]?.quantity).toBe('1');
+  });
+});
+
+describe('requiredRates', () => {
+  it('lists foreign currencies for every year from the first event to the tax year', () => {
+    const needs = requiredRates(
+      [
+        ev('R1', 'BUY', '2024-05-01', { instrument: X, quantity: '1', gross: usd('100') }),
+        ev('R2', 'BUY', '2025-05-01', {
+          instrument: X,
+          quantity: '1',
+          gross: { amount: '1', currency: 'EUR' },
+        }),
+        ev('R3', 'BUY', '2025-05-01', {
+          instrument: X,
+          quantity: '1',
+          gross: { amount: '1', currency: 'BGN' },
+        }),
+      ],
+      2026,
+    );
+    expect(needs).toEqual([
+      { currency: 'USD', year: 2024 },
+      { currency: 'USD', year: 2025 },
+      { currency: 'USD', year: 2026 },
+    ]);
+  });
+});
