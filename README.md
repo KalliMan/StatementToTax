@@ -57,13 +57,13 @@ with a copy button on every value and an explanation of how each number was work
 
 ## What it does
 
-| Area      | Details                                                                                                                                                                                         |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Brokers   | Revolut (account statement and P&L, CSV), E*Trade / Morgan Stanley at Work (Benefit History and Gains & Losses, Excel), manual entry for anything else (lots, sales, dividends, splits)         |
-| Tax rules | Bulgaria, tax year 2026: weighted-average cost across brokers, BNB rate of each event's Sofia date, pre-2026 amounts through leva at the fixed 1.95583, 5% dividend tax with foreign tax credit |
-| Output    | The official Appendix 5 Table 2 and Appendix 8 Parts I and III, laid out like the 2025 NAP forms, plus a field-by-field view with explanations                                                  |
-| Safety    | Any row the tool does not fully understand stops the calculation with the file, row and reason. Unsettled legal points are listed openly, with the default the tool uses                        |
-| Languages | Bulgarian (default) and English                                                                                                                                                                 |
+| Area      | Details                                                                                                                                                                                                                                                                   |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Brokers   | Revolut (account statement and P&L, CSV), E*Trade / Morgan Stanley at Work (Benefit History and Gains & Losses, Excel), Trading 212 (history export, CSV), Interactive Brokers (Activity Statement, CSV), manual entry for anything else (lots, sales, dividends, splits) |
+| Tax rules | Bulgaria, tax year 2026: weighted-average cost across brokers, BNB rate of each event's Sofia date, pre-2026 amounts through leva at the fixed 1.95583, 5% dividend tax with foreign tax credit                                                                           |
+| Output    | The official Appendix 5 Table 2 and Appendix 8 Parts I and III, laid out like the 2025 NAP forms, plus a field-by-field view with explanations                                                                                                                            |
+| Safety    | Any row the tool does not fully understand stops the calculation with the file, row and reason. Unsettled legal points are listed openly, with the default the tool uses                                                                                                  |
+| Languages | Bulgarian (default) and English                                                                                                                                                                                                                                           |
 
 ## Engineering
 

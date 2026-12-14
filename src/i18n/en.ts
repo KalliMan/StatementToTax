@@ -83,6 +83,28 @@ export const en: Messages = {
       'The share-count change (split) row of {symbol} has no pair (close and open) or is not in a known form. The calculation is stopped; check the file.',
     't212-history-may-be-partial':
       'The Trading 212 files start on {date} with an operation other than a deposit. Earlier history is probably missing. Also download the files of the previous years, otherwise Appendix 8, Part I may miss shares bought earlier.',
+    'ibkr-section-not-supported':
+      'The statement has a section "{section}" that is not read. The calculation is stopped so that nothing is missed. If the section holds trades or income, enter them by hand.',
+    'ibkr-asset-not-supported':
+      'The row is for an asset of type "{category}" (not ordinary shares or ETFs) and is not supported. The calculation is stopped; enter this case by hand with the help of an accountant.',
+    'ibkr-trade-code':
+      'The trade has the code "{code}" (for example option exercise, liquidation or correction), which is not supported. The calculation is stopped; enter this trade by hand.',
+    'ibkr-dividend-not-supported':
+      'The row "{description}" is not an ordinary cash dividend (for example a payment in lieu or a return of capital). The calculation is stopped; enter this case by hand.',
+    'ibkr-dividend-negative':
+      'The dividends of {symbol} on this date add up to a negative amount ({amount}), probably a correction from another period. The calculation is stopped; check the statements.',
+    'ibkr-tax-unmatched':
+      'The tax withheld for {symbol} on {date} ({amount}) has no dividend on the same date. The calculation is stopped so that you do not get a wrong tax credit. Check the statements.',
+    'ibkr-corporate-action':
+      'The corporate action "{description}" is not a plain split and is not supported. The calculation is stopped; enter the affected shares by hand.',
+    'ibkr-positions-mismatch':
+      'According to the statement {statement}, you hold a different number of {symbol} than the trades in the files give ({expected}). A statement of an earlier year is probably missing. Upload the statements of all years since the account was opened.',
+    'ibkr-overlapping-statements':
+      'The periods of two statements overlap ({first} and {second}). The calculation is stopped so that trades are not counted twice. Upload statements for separate periods.',
+    'ibkr-statement-gap':
+      'There is a period without data between the statements: from {from} to {to}. The trades in it are missing. Also download the statement for that period.',
+    'ibkr-statement-ends-early':
+      'The last Interactive Brokers statement ends on {date}, before the end of the tax year. Trades after that date are not included.',
     'history-start-applied':
       'The {broker} rows before {date} were not read ({count} rows) because you chose a start of the history. Shares acquired before this date and still held: add them from "Manual entry → Purchase", otherwise they will not be in Appendix 8, Part I.',
     'revolut-statement-may-be-partial':
@@ -178,6 +200,16 @@ export const en: Messages = {
         'Do not open or edit the files before uploading.',
       ],
     },
+    ibkr: {
+      name: 'Interactive Brokers',
+      files: 'Activity Statement (CSV), one per year',
+      howTo: [
+        'Log in to the IBKR portal → Performance & Reports → Statements → Activity.',
+        'Choose the period Annual and the format CSV. Download one file for each year since the account was opened, including the tax year.',
+        'Flex Query and PDF files are not read. An Activity Statement in CSV format is needed.',
+        'Do not open or edit the files before uploading.',
+      ],
+    },
     manual: { name: 'Manual entry', files: 'DSK funds and other assets without a file' },
   },
   steps: {
@@ -194,7 +226,6 @@ export const en: Messages = {
     selected: '✓ Selected',
     select: 'Select',
     soon: 'Soon',
-    comingBrokers: 'Coming soon: Trading 212, Interactive Brokers',
     otherBroker: 'Another broker?',
     tellUs: 'Tell us',
     limitReached: 'You have reached the limit of {limit} broker(s).',

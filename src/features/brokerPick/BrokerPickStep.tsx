@@ -13,6 +13,8 @@ const ISSUES_URL = 'https://github.com/KalliMan/StatementToTax/issues/new';
 const brokerCards = [
   { id: 'revolut', available: true },
   { id: 'etrade', available: true },
+  { id: 'trading212', available: true },
+  { id: 'ibkr', available: true },
   { id: 'manual', available: true },
 ] as const;
 
@@ -69,8 +71,6 @@ export function BrokerPickStep() {
       </div>
 
       <p className="broker-more">
-        {m.brokerPick.comingBrokers}
-        <br />
         {m.brokerPick.otherBroker}{' '}
         <a href={ISSUES_URL} target="_blank" rel="noopener noreferrer">
           {m.brokerPick.tellUs}

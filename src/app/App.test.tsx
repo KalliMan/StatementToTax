@@ -71,11 +71,13 @@ describe('App', () => {
     consoleError.mockRestore();
   });
 
-  it('shows the coming brokers on step 1, with no download steps', async () => {
+  it('shows the broker cards on step 1, with no download steps', async () => {
     const user = userEvent.setup();
     renderApp();
 
-    expect(screen.getByText(bg.brokerPick.comingBrokers, { exact: false })).toBeInTheDocument();
+    for (const name of [/Revolut/, /E\*Trade/, /Trading 212/, /Interactive Brokers/, /Ръчно въвеждане/]) {
+      expect(screen.getByRole('button', { name })).toBeEnabled();
+    }
 
     await user.click(screen.getByRole('button', { name: /Revolut/ }));
 
@@ -105,6 +107,26 @@ describe('App', () => {
     await user.click(nextButton());
     expect(screen.getByText(bg.brokers.revolut.howTo[0]!)).toBeInTheDocument();
     expect(screen.getByText(bg.brokers.etrade.howTo[0]!)).toBeInTheDocument();
+  });
+
+  it('lets the user pick Trading 212 and Interactive Brokers and shows their download steps', async () => {
+    const user = userEvent.setup();
+    renderApp();
+
+    const trading212 = screen.getByRole('button', { name: /Trading 212/ });
+    const ibkr = screen.getByRole('button', { name: /Interactive Brokers/ });
+    await user.click(trading212);
+    await user.click(ibkr);
+    expect(trading212).toHaveAttribute('aria-pressed', 'true');
+    expect(ibkr).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.queryByText(bg.brokers.trading212.howTo[0]!)).not.toBeInTheDocument();
+
+    await user.click(nextButton());
+    // The last step is the same sentence for both brokers.
+    for (const step of [...bg.brokers.trading212.howTo, ...bg.brokers.ibkr.howTo]) {
+      expect(screen.getAllByText(step).length).toBeGreaterThan(0);
+    }
+    expect(screen.queryByText(bg.brokers.revolut.howTo[0]!)).not.toBeInTheDocument();
   });
 
   it('explains on the Files page why the whole history is needed, for every broker choice', async () => {

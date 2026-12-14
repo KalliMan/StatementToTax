@@ -642,3 +642,54 @@ describe('manual entries', () => {
     expect(outcome.result.appendix8Part1.map((h) => h.instrument.symbol)).toEqual(['AAPL', 'MSFT', 'XYZ']);
   });
 });
+
+describe('Revolut, Trading 212 and Interactive Brokers files of the same ISIN', () => {
+  const revolutText = [
+    'Date,Ticker,Type,Quantity,Price per share,Total Amount,Currency,FX Rate',
+    '2025-12-01T15:00:00.000Z,,CASH TOP-UP,,,USD 1000,USD,1.16',
+    '2025-12-01T15:30:00.000Z,ACME,BUY - MARKET,2,USD 100.00,USD 200.00,USD,1.16',
+  ].join('\n');
+  const t212Text = [
+    'Action,Time,ISIN,Ticker,Name,No. of shares,Price / share,Currency (Price / share),Total,Currency (Total),ID',
+    'Deposit,2026-01-02 09:00:00,,,,,,,500.00,USD,d1',
+    'Market buy,2026-01-05 15:30:00,US0000000001,ACME,Acme Corp,1,130.00,USD,130.00,USD,EOF1',
+    'Market sell,2026-03-02 15:30:00,US0000000001,ACME,Acme Corp,2,140.00,USD,280.00,USD,EOF2',
+  ].join('\n');
+  const ibkrText = [
+    'Statement,Header,Field Name,Field Value',
+    'Statement,Data,Period,"January 1, 2026 - December 31, 2026"',
+    'Trades,Header,DataDiscriminator,Asset Category,Currency,Symbol,Date/Time,Quantity,T. Price,Proceeds,Comm/Fee,Code',
+    'Trades,Data,Order,Stocks,USD,ACMD,"2026-01-06, 10:00:00",1,150,-150,0,O',
+    'Open Positions,Header,DataDiscriminator,Asset Category,Currency,Symbol,Quantity',
+    'Open Positions,Data,Summary,Stocks,USD,ACMD,1',
+    'Financial Instrument Information,Header,Asset Category,Symbol,Description,Security ID,Type',
+    'Financial Instrument Information,Data,Stocks,ACMD,ACME CORP,US0000000001,COMMON',
+  ].join('\n');
+  const files = [
+    { name: 'revolut.csv', bytes: encode(revolutText) },
+    { name: 't212.csv', bytes: encode(t212Text) },
+    { name: 'ibkr.csv', bytes: encode(ibkrText) },
+  ];
+
+  it('recognises each file with its own broker', () => {
+    const prepared = prepare(files, 2026);
+    expect(prepared.files.map((f) => [f.name, f.brokerId, f.kind])).toEqual([
+      ['revolut.csv', 'revolut', 'account-statement'],
+      ['t212.csv', 'trading212', 'history'],
+      ['ibkr.csv', 'ibkr', 'activity-statement'],
+    ]);
+    expect(prepared.issues.filter((i) => i.severity === 'blocking')).toEqual([]);
+  });
+
+  it('pools them into one weighted-average holding keyed by the ISIN', async () => {
+    const outcome = await compute(prepare(files, 2026), { countries: { ACME: 'US' } });
+    if (outcome.status !== 'ok') throw new Error(`expected ok, got ${JSON.stringify(outcome)}`);
+    const { result } = outcome;
+    // 2 (Revolut) + 1 (Trading 212) + 1 (IBKR, another ticker, same ISIN) - 2 sold at Trading 212.
+    expect(result.appendix8Part1).toHaveLength(1);
+    expect(result.appendix8Part1[0]).toMatchObject({ country: 'US', quantity: '2' });
+    expect(result.sales.map((sale) => [sale.date, sale.quantity, sale.cost.holdingQuantityBefore])).toEqual([
+      ['2026-03-02', '2', '4'],
+    ]);
+  });
+});
