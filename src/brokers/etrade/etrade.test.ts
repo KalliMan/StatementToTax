@@ -660,3 +660,46 @@ describe('E*Trade: rows that are not understood', () => {
     ]);
   });
 });
+
+describe('E*Trade: a Benefit History that does not go back far enough', () => {
+  const partial = (out: ReaderOutput): Issue[] =>
+    out.issues.filter((i) => i.code === 'etrade-history-may-be-partial');
+  // A 2025 sale of shares acquired in 2023, before the first event of the made-up Benefit History (June 2024).
+  const olderSale = withRows(gl2025Sheet, (rows) => [
+    ...rows,
+    [
+      'Sell',
+      'ACME',
+      'RS',
+      n('2'),
+      '03/15/2023',
+      '09/20/2025',
+      n('200.00'),
+      n('999.99'),
+      'G-050',
+      '03/15/2023',
+      n('90'),
+    ],
+  ]);
+
+  it('gives no warning when every acquisition is covered by the history', () => {
+    expect(partial(all())).toEqual([]);
+  });
+
+  it('warns once, with the oldest acquisition date, when a sale was acquired before the history starts', () => {
+    const out = read([history(), gl2026(), gl2025(olderSale)]);
+    expect(partial(out)).toEqual([
+      {
+        severity: 'warning',
+        code: 'etrade-history-may-be-partial',
+        source: { broker: 'etrade', file: `${GL_2025_FILE} · G&L_Expanded`, row: 3 },
+        params: { date: '2023-03-15' },
+      },
+    ]);
+    expect(blocking(out)).toEqual([]);
+  });
+
+  it('gives no warning when a history start date is set', () => {
+    expect(partial(read([history(), gl2026(), gl2025(olderSale)], 2026, '2025-01-01'))).toEqual([]);
+  });
+});
