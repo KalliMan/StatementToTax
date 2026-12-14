@@ -155,3 +155,15 @@ i18n (bg; en mirrors the keys), under `check`:
   - With every row filled, the calculation continues.
 - `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test` and `npm run build` are clean. The
   build output has the table in its own chunk.
+
+## 9. Also in this PR: download instructions on the Files page
+
+The maintainer (14 Dec 2026): the "Как да изтеглите файловете от …" instructions belong on the Files (upload)
+page, not on the broker page.
+
+- Move the how-to boxes, one per chosen broker that has `howTo` (today Revolut and E*Trade), from
+  `BrokerPickStep.tsx` to `UploadStep.tsx`. Put them above the drop zone, with the same markup and texts.
+  Move their CSS from `brokerPick.css` to `upload.css`.
+- The broker page keeps only the broker cards, the example button and the "Скоро" line.
+- Update `App.test.tsx`: the how-to is not on step 1, and it shows on step 2 for the chosen brokers only.
+- Do this as step 0, before section 7's steps, and keep it green.
