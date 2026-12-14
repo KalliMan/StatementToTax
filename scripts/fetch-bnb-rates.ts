@@ -4,6 +4,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { addDays, sofiaDate, yearOf } from '../src/core/dates.ts';
 import { parseBnbCsv } from './lib/parseBnbCsv.ts';
 
 const SHIPPED_CURRENCIES = [
@@ -121,6 +122,16 @@ async function download(currency: string, year: number): Promise<string> {
   return [title, headers, ...dataLines].join('\n');
 }
 
+/**
+ * Last day a fetch made now covers for `year`: the whole of a past year, otherwise yesterday (Sofia), because
+ * today's rate may not be published yet (BNB publishes around 17:00); main() moves it to today when it is. The app never fills a later day from an
+ * earlier rate, so a stale file stops the calculation instead of using an old rate.
+ */
+function coveredThrough(year: number): string {
+  const today = sofiaDate(new Date().toISOString());
+  return year < yearOf(today) ? `${year}-12-31` : addDays(today, -1);
+}
+
 async function main(): Promise<void> {
   const { from, to, currencies } = parseArgs(process.argv.slice(2));
   const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'rates', 'data');
@@ -139,9 +150,14 @@ async function main(): Promise<void> {
         }
         throw error;
       }
+      const { rates, ...head } = series;
+      // Today's rate, once published, moves the coverage to today.
+      const lastDate = Object.keys(rates).sort().at(-1) ?? '';
+      const through = [coveredThrough(year), lastDate].sort().at(-1) as string;
+      const withCoverage = { ...head, through, rates };
       const dir = join(root, currency);
       await mkdir(dir, { recursive: true });
-      await writeFile(join(dir, `${year}.json`), JSON.stringify(series, null, 2) + '\n', 'utf8');
+      await writeFile(join(dir, `${year}.json`), JSON.stringify(withCoverage, null, 2) + '\n', 'utf8');
       written++;
       console.log(`Wrote ${currency}/${year}.json (${Object.keys(series.rates).length} days)`);
       if (year === to) {

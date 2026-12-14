@@ -24,6 +24,7 @@ describe('open questions registry', () => {
       'holding-negative': ['date', 'instrument', 'quantity'],
       'split-mismatch': ['actual', 'expected', 'instrument'],
       'missing-rate': ['currency', 'date'],
+      'rates-not-yet-loaded': ['currency', 'date', 'through'],
       'missing-field': ['field'],
       'missing-country': ['instrument'],
       'mixed-currency-holding': ['currencies', 'instrument'],

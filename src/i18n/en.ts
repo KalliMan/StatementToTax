@@ -23,6 +23,8 @@ export const en: Messages = {
       'Split of {instrument}: the event expects {expected} shares before the split, but the files give {actual}. Part of the history is probably missing; upload the full statement for the whole period.',
     'missing-rate':
       'There is no BNB rate for {currency} on {date} (nor in the 10 days before). Update the rate data or check the date and currency of the row.',
+    'rates-not-yet-loaded':
+      'The BNB rates for {currency} in the app reach {through}, and the row is from {date}. The rate for that date is not loaded yet. Try again once the app is updated with newer rates.',
     'missing-field':
       'The field "{field}" is missing or invalid in the row. Check the file and upload it again.',
     'missing-country':
@@ -128,7 +130,8 @@ export const en: Messages = {
     },
     'no-rate-day': {
       title: 'Days without a BNB rate',
-      explanation: 'There is no rule for weekends and holidays, when BNB publishes no rate.',
+      explanation:
+        'There is no rule for weekends and holidays, when BNB publishes no rate. On some Bulgarian holidays (for example 3 March or 6 May) the European Central Bank publishes a rate and BNB does not. The law (Art. 10(3) of the Personal Income Tax Act) refers to the BNB rate, so the tool does not use the ECB rate.',
       defaultChoice: 'The last rate published before that day is used.',
     },
     'vmware-broadcom-exchange': {

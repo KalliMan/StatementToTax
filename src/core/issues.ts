@@ -9,6 +9,7 @@ export type IssueCode =
   | 'holding-negative'
   | 'split-mismatch'
   | 'missing-rate'
+  | 'rates-not-yet-loaded'
   | 'missing-field'
   | 'missing-country'
   | 'mixed-currency-holding'

@@ -247,7 +247,16 @@ function walk(prepared: Prepared[], taxYear: number, rates: RateTable, policy: L
 
   const convert = (m: Money, date: string, e: BrokerEvent): Conversion | undefined => {
     const c = toEur(m, date, rates, policy);
-    if (!c) issues.push(issue('blocking', 'missing-rate', { currency: m.currency, date }, e.source));
+    if (!c) {
+      const through = rates.coveredThrough(m.currency, date);
+      if (through !== undefined && date > through) {
+        issues.push(
+          issue('blocking', 'rates-not-yet-loaded', { currency: m.currency, date, through }, e.source),
+        );
+      } else {
+        issues.push(issue('blocking', 'missing-rate', { currency: m.currency, date }, e.source));
+      }
+    }
     return c;
   };
 

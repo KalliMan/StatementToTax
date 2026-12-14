@@ -1,7 +1,5 @@
 /* Styles of the static guide pages under /nasoki/ (plain HTML, no React). Colours follow src/styles/global.css. */
-@import '@fontsource/inter/400.css';
-@import '@fontsource/inter/600.css';
-@import '@fontsource/inter/700.css';
+@import '../src/styles/fonts.css';
 
 :root {
   --color-primary: #0f5c5a;
