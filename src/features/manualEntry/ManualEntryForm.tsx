@@ -1,8 +1,8 @@
-import { useMemo, type FormEvent, type ReactNode } from 'react';
+import { type FormEvent, type ReactNode } from 'react';
 import type { ManualKind } from '../../brokers/manual';
+import { CountryOptions } from '../../components/CountryOptions';
 import { useLanguageContext } from '../../contexts/language/useLanguageContext';
 import type { bg } from '../../i18n/bg';
-import { countriesSortedByName } from '../../lib/countries';
 import { manualCurrencies } from '../../rates/currencies';
 import type { ManualEntryForm as FormState, ManualField } from './useManualEntryForm';
 
@@ -35,10 +35,9 @@ const errorId = (field: string): string => `manual-${field}-error`;
 
 /** The kind switch and the fields of one manual entry; validation happens in the hook. */
 export function ManualEntryForm({ form }: { form: FormState }) {
-  const { lang, m } = useLanguageContext();
+  const { m } = useLanguageContext();
   const { draft, errors, editingId } = form;
   const t = m.manualEntry;
-  const countries = useMemo(() => countriesSortedByName(lang), [lang]);
 
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -109,12 +108,7 @@ export function ManualEntryForm({ form }: { form: FormState }) {
                 className="manual-input"
                 onChange={(event) => form.setField('country', event.target.value)}
               >
-                <option value="">{m.check.chooseCountry}</option>
-                {countries.map((country) => (
-                  <option key={country.code} value={country.code}>
-                    {country.name}
-                  </option>
-                ))}
+                <CountryOptions />
               </select>
             ))}
             {withField('instrumentKind', (common) => (

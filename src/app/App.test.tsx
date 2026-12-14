@@ -56,35 +56,38 @@ describe('App', () => {
     consoleError.mockRestore();
   });
 
-  it('shows the coming brokers and the download steps of the chosen one', async () => {
+  it('shows the coming brokers on step 1, with no download steps', async () => {
     const user = userEvent.setup();
     renderApp();
 
     expect(screen.getByText(bg.brokerPick.comingBrokers, { exact: false })).toBeInTheDocument();
-    expect(screen.queryByText(bg.brokers.revolut.howTo[0]!)).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /Revolut/ }));
 
-    expect(screen.getByText(bg.brokers.revolut.howTo[0]!)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Revolut/ })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.queryByText(bg.brokers.revolut.howTo[0]!)).not.toBeInTheDocument();
     expect(nextButton()).toBeEnabled();
   });
 
-  it('lets the user choose E*Trade and shows its download steps, next to those of another broker', async () => {
+  it('shows the download steps on the Files page for the chosen brokers only', async () => {
     const user = userEvent.setup();
     renderApp();
 
     const etrade = screen.getByRole('button', { name: /E\*Trade/ });
     expect(etrade).toBeEnabled();
-    expect(screen.queryByText(bg.brokers.etrade.howTo[0]!)).not.toBeInTheDocument();
-
     await user.click(etrade);
-
     expect(etrade).toHaveAttribute('aria-pressed', 'true');
-    for (const step of bg.brokers.etrade.howTo) expect(screen.getByText(step)).toBeInTheDocument();
+    expect(screen.queryByText(bg.brokers.etrade.howTo[0]!)).not.toBeInTheDocument();
     expect(nextButton()).toBeEnabled();
 
+    await user.click(nextButton());
+    expect(screen.getByRole('heading', { level: 2, name: bg.upload.title })).toBeInTheDocument();
+    for (const step of bg.brokers.etrade.howTo) expect(screen.getByText(step)).toBeInTheDocument();
+    expect(screen.queryByText(bg.brokers.revolut.howTo[0]!)).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: bg.nav.back }));
     await user.click(screen.getByRole('button', { name: /Revolut/ }));
+    await user.click(nextButton());
     expect(screen.getByText(bg.brokers.revolut.howTo[0]!)).toBeInTheDocument();
     expect(screen.getByText(bg.brokers.etrade.howTo[0]!)).toBeInTheDocument();
   });

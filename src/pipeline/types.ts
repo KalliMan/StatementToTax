@@ -23,6 +23,8 @@ export interface MissingCountry {
   symbol: string;
   isin?: string;
   name?: string;
+  /** Offered to the user, who must accept it: it is never applied by itself. */
+  suggestion?: { country: string; source: 'sec' | 'isin' };
 }
 
 export interface UserAnswers {

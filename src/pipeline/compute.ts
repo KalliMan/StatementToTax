@@ -1,6 +1,7 @@
 import type { Issue } from '../core/issues';
 import { loadRateTable } from '../rates/loadRates';
 import { calculate, requiredRates } from '../tax/bg/calculate';
+import type { IssuerTable } from '../reference/issuerCountries';
 import type { CalcOptions } from '../tax/bg/results';
 import { enrich, instrumentsNeedingCountry } from './enrich';
 import { mergeOpenQuestionUses } from './prepare';
@@ -8,11 +9,12 @@ import type { ComputeOutcome, PreparedInput, UserAnswers } from './types';
 
 const hasBlocking = (issues: Issue[]): boolean => issues.some((i) => i.severity === 'blocking');
 
-/** Enriches the events, asks for missing countries, loads the shipped BNB rates and runs the engine. */
+/** Enriches the events, asks for missing countries (with suggestions from `issuerTable` and ISINs), loads the shipped BNB rates and runs the engine. */
 export async function compute(
   prepared: PreparedInput,
   answers: UserAnswers,
   options?: CalcOptions,
+  issuerTable?: IssuerTable,
 ): Promise<ComputeOutcome> {
   if (hasBlocking(prepared.issues)) return { status: 'blocked', issues: prepared.issues };
 
@@ -21,7 +23,7 @@ export async function compute(
     return { status: 'blocked', issues: [...prepared.issues, ...enriched.issues] };
   }
 
-  const missingCountries = instrumentsNeedingCountry(enriched.events, prepared.taxYear);
+  const missingCountries = instrumentsNeedingCountry(enriched.events, prepared.taxYear, issuerTable);
   if (missingCountries.length > 0) return { status: 'needs-input', missingCountries };
 
   const rates = await loadRateTable(requiredRates(enriched.events, prepared.taxYear));

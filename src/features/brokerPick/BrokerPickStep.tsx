@@ -16,8 +16,6 @@ const brokerCards = [
   { id: 'manual', available: true },
 ] as const;
 
-const fileBrokerIds = ['revolut', 'etrade'] as const;
-
 export function BrokerPickStep() {
   const { m } = useLanguageContext();
   const { state, toggleBroker, goToStep } = useWizardContext();
@@ -25,7 +23,6 @@ export function BrokerPickStep() {
   // Manual entry is not a broker file: it never counts toward the limit.
   const limitReached = limit !== null && state.brokers.filter((id) => id !== 'manual').length >= limit;
   const { start: startExample } = useExample();
-  const howToBrokers = fileBrokerIds.filter((id) => state.brokers.includes(id));
 
   return (
     <section className="broker-pick" aria-labelledby="broker-pick-title">
@@ -79,17 +76,6 @@ export function BrokerPickStep() {
           {m.brokerPick.tellUs}
         </a>
       </p>
-
-      {howToBrokers.map((id) => (
-        <div key={id} className="how-to">
-          <h3 className="how-to-title">{format(m.brokerPick.howToTitle, { broker: m.brokers[id].name })}</h3>
-          <ol className="how-to-list">
-            {m.brokers[id].howTo.map((text) => (
-              <li key={text}>{text}</li>
-            ))}
-          </ol>
-        </div>
-      ))}
 
       <WizardFooter onNext={() => goToStep(2)} nextDisabled={!canAdvance(state)} />
     </section>

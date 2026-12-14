@@ -170,7 +170,6 @@ export const en: Messages = {
     otherBroker: 'Another broker?',
     tellUs: 'Tell us',
     limitReached: 'You have reached the limit of {limit} broker(s).',
-    howToTitle: 'How to download the files from {broker}',
   },
   historyStart: {
     title: 'Start of the history (optional)',
@@ -180,6 +179,7 @@ export const en: Messages = {
     errorTooLate: 'The date must be before 1 January {year}.',
   },
   upload: {
+    howToTitle: 'How to download the files from {broker}',
     title: 'Upload your files',
     lead: 'The files are read only in this browser. Nothing is sent anywhere; you can turn the internet off and check.',
     dropHere: 'Drop the files here',
@@ -204,11 +204,16 @@ export const en: Messages = {
     where: '{file}, row {row}',
     whereManual: 'Entered by hand, entry {row}',
     countriesTitle: 'Which country is the issuer in?',
-    countriesLead: 'The files do not contain the country for these securities. Appendix 8 needs it.',
+    countriesLead:
+      'The files do not contain the country for these securities. Appendix 8 needs it. Where there is a suggestion, it comes from public data: check it.',
+    acceptSuggestions: 'Accept the suggestions',
+    suggestion: 'Suggestion: {country} ({source})',
+    suggestionSources: { sec: 'SEC register (country of incorporation)', isin: 'ISIN' },
     chooseCountry: 'Choose a country',
     allGood: 'Every row was understood. You can continue to the result.',
     warningsTitle: 'Notes',
   },
+  countries: { common: 'Most common', all: 'All countries' },
   results: {
     sectionsTitle: 'Fill in on the NAP portal',
     sections: {

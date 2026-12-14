@@ -3,6 +3,7 @@ import { brokerById } from '../../brokers/registry';
 import { IssueList } from '../../components/IssueList';
 import { WizardFooter } from '../../components/WizardFooter';
 import { ManualEntryPanel } from '../manualEntry/ManualEntryPanel';
+import { format } from '../../i18n/format';
 import { useLanguageContext } from '../../contexts/language/useLanguageContext';
 import { useWizardContext } from '../../contexts/wizard/useWizardContext';
 import { canAdvance } from '../../contexts/wizard/WizardReducer';
@@ -10,12 +11,16 @@ import { HistoryStartField } from './HistoryStartField';
 import { useUploadedFiles } from './useUploadedFiles';
 import './upload.css';
 
+const fileBrokerIds = ['revolut', 'etrade'] as const;
+
 export function UploadStep() {
   const { m } = useLanguageContext();
   const { state, goToStep } = useWizardContext();
   const { rows, issues, readError, add, remove } = useUploadedFiles();
   // Brokers that let the user set a date before which their rows are ignored (see HistoryStartField).
   const startDateBrokers = state.brokers.filter((id) => brokerById(id)?.supportsStartDate === true);
+  // Download instructions for the chosen brokers that have a file export (manual entry has none).
+  const howToBrokers = fileBrokerIds.filter((id) => state.brokers.includes(id));
   const [dragging, setDragging] = useState(false);
   const [manualOpened, setManualOpened] = useState(false);
   // Open when the user asked for it, picked manual entry in step 1, or already has entries (coming back to this step).
@@ -39,6 +44,17 @@ export function UploadStep() {
         {m.upload.title}
       </h2>
       <p className="step-lead">{m.upload.lead}</p>
+
+      {howToBrokers.map((id) => (
+        <div key={id} className="how-to">
+          <h3 className="how-to-title">{format(m.upload.howToTitle, { broker: m.brokers[id].name })}</h3>
+          <ol className="how-to-list">
+            {m.brokers[id].howTo.map((text) => (
+              <li key={text}>{text}</li>
+            ))}
+          </ol>
+        </div>
+      ))}
 
       <div
         className={`dropzone${dragging ? ' is-dragging' : ''}`}

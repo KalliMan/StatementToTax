@@ -59,6 +59,15 @@ describe('E*Trade files through the pipeline', () => {
     expect(prepared.issues.map((i) => i.code)).toEqual(['etrade-other-shares']);
   });
 
+  it('passes the issuer table on, so the missing country comes with a suggestion', async () => {
+    const prepared = prepare(etradeFiles, 2026);
+    const table = { source: 'SEC EDGAR', fetched: '2026-01-01', countries: { ACME: 'IE' } };
+    expect(await compute(prepared, { countries: {} }, undefined, table)).toEqual({
+      status: 'needs-input',
+      missingCountries: [{ symbol: 'ACME', suggestion: { country: 'IE', source: 'sec' } }],
+    });
+  });
+
   it('asks for the country, then gives two sales in Appendix 5 and one holding of 35 in Appendix 8 Part I', async () => {
     const prepared = prepare(etradeFiles, 2026);
     expect(await compute(prepared, { countries: {} })).toEqual({
@@ -431,7 +440,55 @@ describe('instrumentsNeedingCountry', () => {
         gross: eur,
       }),
     ];
-    expect(instrumentsNeedingCountry(events, 2026)).toEqual([{ symbol: 'C', isin: 'US3', name: 'C Inc' }]);
+    expect(instrumentsNeedingCountry(events, 2026)).toEqual([
+      { symbol: 'C', isin: 'US3', name: 'C Inc', suggestion: { country: 'US', source: 'isin' } },
+    ]);
+  });
+
+  it('suggests a country from the SEC table or the ISIN, and still lists the instrument', () => {
+    const table = { source: 'SEC EDGAR', fetched: '2026-01-01', countries: { ACME: 'IE' } };
+    const events = [
+      event('e1', 'BUY', '2026-01-05', {
+        instrument: { symbol: 'ACME', isin: 'US0000000001' },
+        quantity: '1',
+        gross: eur,
+      }),
+      event('e2', 'BUY', '2026-01-05', {
+        instrument: { symbol: 'BETA', isin: 'DE0000000002' },
+        quantity: '1',
+        gross: eur,
+      }),
+      event('e3', 'BUY', '2026-01-05', {
+        instrument: { symbol: 'GAMA', isin: 'XS0000000003' },
+        quantity: '1',
+        gross: eur,
+      }),
+      event('e4', 'BUY', '2026-01-05', { instrument: { symbol: 'DELT' }, quantity: '1', gross: eur }),
+    ];
+    expect(instrumentsNeedingCountry(events, 2026, table)).toEqual([
+      { symbol: 'ACME', isin: 'US0000000001', suggestion: { country: 'IE', source: 'sec' } },
+      { symbol: 'BETA', isin: 'DE0000000002', suggestion: { country: 'DE', source: 'isin' } },
+      { symbol: 'DELT' },
+      { symbol: 'GAMA', isin: 'XS0000000003' },
+    ]);
+    // Without a table only the ISIN suggests.
+    expect(instrumentsNeedingCountry(events, 2026)[0]).toEqual({
+      symbol: 'ACME',
+      isin: 'US0000000001',
+      suggestion: { country: 'US', source: 'isin' },
+    });
+  });
+
+  it('does not list an instrument whose country a file gives, whatever the table says', () => {
+    const table = { source: 'SEC EDGAR', fetched: '2026-01-01', countries: { ACME: 'IE' } };
+    const events = [
+      event('e1', 'BUY', '2026-01-05', {
+        instrument: { symbol: 'ACME', country: 'US' },
+        quantity: '1',
+        gross: eur,
+      }),
+    ];
+    expect(instrumentsNeedingCountry(events, 2026, table)).toEqual([]);
   });
 
   it('needs the country of a dividend payer even when nothing is held', () => {

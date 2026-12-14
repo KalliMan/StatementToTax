@@ -167,3 +167,16 @@ page, not on the broker page.
 - The broker page keeps only the broker cards, the example button and the "Скоро" line.
 - Update `App.test.tsx`: the how-to is not on step 1, and it shows on step 2 for the chosen brokers only.
 - Do this as step 0, before section 7's steps, and keep it green.
+
+## 10. Also in this PR: common countries first in the country select
+
+The maintainer (14 Dec 2026): put the most popular countries at the top.
+
+- In `CountryForm` (and any other country select, e.g. manual entry), keep the native `<select>` (it already
+  supports typing the first letters). Options: the empty choice, then `<optgroup label={m.countries.common}>`
+  with, in this order, US, IE, NL, DE, GB, LU, FR, KY, BG, CH, then
+  `<optgroup label={m.countries.all}>` with the full alphabetical list (the common ones appear in both).
+- Put the list of common codes in `src/lib/countries.ts` as `COMMON_COUNTRY_CODES` and a helper
+  `countryOptionGroups(lang)`, with a test.
+- i18n: `countries: { common: 'Най-често', all: 'Всички държави' }` (en: 'Most common', 'All countries'); if a
+  `countries` key already exists, add these two keys to it.
