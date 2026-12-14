@@ -40,6 +40,30 @@ describe('App', () => {
     expect(nextButton()).toBeDisabled();
   });
 
+  it('explains on the first step who the site is for, naming every available broker', () => {
+    renderApp();
+
+    const intro = screen.getByRole('list', { name: bg.intro.label });
+    expect(intro).toHaveTextContent('Revolut или E*Trade');
+    expect(within(intro).getByRole('link', { name: bg.intro.safeLink })).toHaveAttribute(
+      'href',
+      '/nasoki/sigurnost/',
+    );
+    expect(within(intro).getByRole('link', { name: bg.intro.guidesLink })).toHaveAttribute(
+      'href',
+      '/nasoki/',
+    );
+  });
+
+  it('shows the intro only on the first step', async () => {
+    const user = userEvent.setup();
+    renderApp();
+
+    await chooseRevolutAndGoToUpload(user);
+
+    expect(screen.queryByRole('list', { name: bg.intro.label })).not.toBeInTheDocument();
+  });
+
   it('links the privacy badge and the footer to the safety page', () => {
     renderApp();
 

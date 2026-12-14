@@ -164,6 +164,18 @@ export const en: Messages = {
     navLabel: 'Steps',
   },
   nav: { back: 'Back', next: 'Next', downloadCsv: 'Download CSV', startOver: 'Start over' },
+  intro: {
+    label: 'What this site is for',
+    whoTitle: 'Who it is for.',
+    whoText: 'Bulgarian tax residents with shares or ETFs at {brokers}. More brokers soon.',
+    whatTitle: 'What you get.',
+    whatText:
+      'The numbers for Appendix 5 and 8 of the annual return at NAP, field by field, each one explained.',
+    safeTitle: 'Free and private.',
+    safeText: 'No sign-up. Your files never leave your browser.',
+    safeLink: 'How your files stay safe',
+    guidesLink: 'Guides',
+  },
   brokerPick: {
     title: 'Which broker are your statements from?',
     lead: 'Choose the broker. We will show you exactly which files to download.',

@@ -2,7 +2,7 @@ import { languages, type Language } from '../../contexts/language/LanguageAction
 import { useLanguageContext } from '../../contexts/language/useLanguageContext';
 import { config } from '../../config';
 import { format } from '../../i18n/format';
-import { SAFETY_PAGE_URL } from './links';
+import { SAFETY_PAGE_URL } from '../../lib/links';
 
 // Language names are shown in their own language and are not translated.
 const languageButtonLabels: Record<Language, string> = { bg: 'БГ', en: 'EN' };
