@@ -14,6 +14,11 @@
   box-sizing: border-box;
 }
 
+/* Always keep room for the scrollbar, so the page does not shift sideways between short and long steps. */
+html {
+  scrollbar-gutter: stable;
+}
+
 body {
   margin: 0;
   background: var(--color-page);
