@@ -2,16 +2,64 @@
 <html lang="bg">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>StatementToTax — от брокерското извлечение до данъчната декларация</title>
+    <title>Данъчна декларация за акции и дивиденти | StatementToTax</title>
     <meta
       name="description"
-      content="Безплатен инструмент с отворен код: качете извлеченията от брокера си и вижте какво да попълните в Приложение 5 и 8 на ГДД. Файловете не напускат устройството ви."
+      content="Безплатно попълнете Приложение 5 и 8 на ГДД за акции, ETF и дивиденти от Revolut и E*Trade: курсове на БНБ, среднопретеглена цена. Файловете остават у вас."
     />
+    <link rel="canonical" href="https://statementtotax.com/" />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#0F5C5A" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <!-- Link previews (Facebook, Viber, LinkedIn, X, Slack) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="StatementToTax" />
+    <meta property="og:locale" content="bg_BG" />
+    <meta property="og:url" content="https://statementtotax.com/" />
+    <meta property="og:title" content="Данъчна декларация за акции и дивиденти от Revolut и E*Trade" />
+    <meta
+      property="og:description"
+      content="Безплатен инструмент с отворен код: качете извлеченията от брокера и вижте какво да попълните в Приложение 5 и 8 на ГДД, поле по поле. Файловете не напускат устройството ви."
+    />
+    <meta property="og:image" content="https://statementtotax.com/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="StatementToTax: от брокерското извлечение до Приложение 5 и 8 на данъчната декларация"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Structured data for search engines. A data block, not a script: the CSP does not apply to it. -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "StatementToTax",
+        "url": "https://statementtotax.com/",
+        "description": "Безплатен инструмент с отворен код, който от извлеченията на Revolut и E*Trade показва какво да попълните в Приложение 5 и Приложение 8 на годишната данъчна декларация (ГДД по чл. 50 ЗДДФЛ). Работи изцяло в браузъра.",
+        "inLanguage": ["bg", "en"],
+        "applicationCategory": "FinanceApplication",
+        "operatingSystem": "Any (web browser)",
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+        "license": "https://www.apache.org/licenses/LICENSE-2.0",
+        "sameAs": ["https://github.com/KalliMan/StatementToTax"],
+        "image": "https://statementtotax.com/og-image.png"
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <p>
+        StatementToTax работи в браузъра и има нужда от JavaScript. Включете JavaScript, за да качите
+        извлеченията си и да видите Приложение 5 и 8 на данъчната декларация.
+      </p>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
