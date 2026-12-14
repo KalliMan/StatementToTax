@@ -279,6 +279,17 @@ describe('IBKR reader, dividends and withholding tax', () => {
     expect(out.events.filter((e) => e.type === 'DIVIDEND').length).toBe(1);
   });
 
+  it('reads a withholding section without the Code column', () => {
+    const lines = activity2026
+      .split('\n')
+      .map((line) => (line.startsWith('Withholding Tax,') ? line.split(',').slice(0, -1).join(',') : line));
+    const out = read(both.slice(0, 1).concat([['a26.csv', lines.join('\n')]]));
+    const reference = read(both);
+    expect(blocking(out)).toEqual([]);
+    const taxes = (o: typeof out) => o.events.filter((e) => e.type === 'DIVIDEND').map((e) => e.taxWithheld);
+    expect(taxes(out)).toEqual(taxes(reference));
+  });
+
   it('stops on tax without a dividend of the same date', () => {
     const text = activity2026.replace(
       'Withholding Tax,Header,Currency,Date,Description,Amount,Code',

@@ -229,6 +229,8 @@ export const en: Messages = {
     otherBroker: 'Another broker?',
     tellUs: 'Tell us',
     limitReached: 'You have reached the limit of {limit} broker(s).',
+    demo: 'Demo',
+    demoHint: 'Not yet checked with real files',
   },
   historyStart: {
     title: 'Start of the history (optional)',
@@ -239,6 +241,9 @@ export const en: Messages = {
   },
   upload: {
     howToTitle: 'How to download the files from {broker}',
+    demoTitle: '{broker}: demo version',
+    demoText:
+      "Reading {broker} files is built from the format description and has only been checked with invented sample files, not real statements. Compare the result with the broker's statement before you enter it in the return. If something does not match or the calculation stops, tell us (without sending us the file).",
     historyTitle: 'The whole history is needed',
     historyText:
       'Appendix 8, Part I declares every share you hold on 31 December, including those bought in earlier years. So upload the statements for the whole period, from the first purchase. Shares from closed accounts or from brokers without a file: add them with "Manual entry → Purchase".',

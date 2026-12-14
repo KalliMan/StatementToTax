@@ -7,6 +7,7 @@ import { format } from '../../i18n/format';
 import { useLanguageContext } from '../../contexts/language/useLanguageContext';
 import { useWizardContext } from '../../contexts/wizard/useWizardContext';
 import { canAdvance } from '../../contexts/wizard/WizardReducer';
+import { config } from '../../config';
 import { HistoryStartField } from './HistoryStartField';
 import { useUploadedFiles } from './useUploadedFiles';
 import './upload.css';
@@ -21,6 +22,8 @@ export function UploadStep() {
   const startDateBrokers = state.brokers.filter((id) => brokerById(id)?.supportsStartDate === true);
   // Download instructions for the chosen brokers that have a file export (manual entry has none).
   const howToBrokers = fileBrokerIds.filter((id) => state.brokers.includes(id));
+  // Chosen brokers whose reader has not yet been checked on real files (see config.demoBrokers).
+  const demoBrokers = howToBrokers.filter((id) => config.demoBrokers.includes(id));
   const [dragging, setDragging] = useState(false);
   const [manualOpened, setManualOpened] = useState(false);
   // Open when the user asked for it, picked manual entry in step 1, or already has entries (coming back to this step).
@@ -49,6 +52,13 @@ export function UploadStep() {
         <h3 className="how-to-title">{m.upload.historyTitle}</h3>
         <p className="history-notice-text">{m.upload.historyText}</p>
       </div>
+
+      {demoBrokers.map((id) => (
+        <div key={id} className="history-notice demo-notice" role="note">
+          <h3 className="how-to-title">{format(m.upload.demoTitle, { broker: m.brokers[id].name })}</h3>
+          <p className="history-notice-text">{format(m.upload.demoText, { broker: m.brokers[id].name })}</p>
+        </div>
+      ))}
 
       {howToBrokers.map((id) => (
         <div key={id} className="how-to">

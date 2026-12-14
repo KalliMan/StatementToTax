@@ -334,3 +334,16 @@ is set (then the user enters them by hand).
 - Upload the invented fixtures in the browser at 1280 and 375 px: the Files page shows the how-to for each
   broker, the files are recognised, and the results show sales, holdings and dividends.
 - All checks in step 10.7 are clean.
+
+## 12. Demo label until checked on real files
+
+The maintainer (14 Dec 2026): "we need to test this before merge. at least write "demo"".
+
+- `config.demoBrokers` (`['trading212', 'ibkr']`) lists the brokers whose reader has only seen invented files.
+- Their start-page cards carry a „Демо“ badge, and the Files page shows a notice per chosen demo broker
+  (`m.upload.demoTitle`, `m.upload.demoText`) asking the user to compare the result with the broker's statement.
+- Remove an id from the list once its reader has been checked against real exports (section 9).
+- Public sample files used for a structural check (not committed): the demo Activity Statements of the
+  open-source `chrisudf/ibkr-tax-report`, the Trades extracts in `oittaa/ibkr-report-parser`'s tests, and the
+  Trading 212 sample of `dickwolff/Export-To-Ghostfolio`. Found and fixed: a Withholding Tax section without a
+  `Code` column stopped the run; the column is unused, so it is no longer required.

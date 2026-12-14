@@ -35,14 +35,15 @@ export function groupKey(isin: string, currency: string, date: string): string {
   return JSON.stringify([isin, currency, date]);
 }
 
-function parseRows(file: string, rows: SectionRow[], issues: Issue[], requireCode: boolean): Parsed[] {
+function parseRows(file: string, rows: SectionRow[], issues: Issue[]): Parsed[] {
   const parsed: Parsed[] = [];
   const invalid = (r: SectionRow, column: string, value: string): void => {
     issues.push(rowIssue(BROKER, 'invalid-value', file, r.line, { column, value }));
   };
   let reportedHeader = false;
   for (const r of rows) {
-    const required = ['Currency', 'Date', 'Description', 'Amount', ...(requireCode ? ['Code'] : [])];
+    // The withholding section's Code column is not used, so it is not required (some statements leave it out).
+    const required = ['Currency', 'Date', 'Description', 'Amount'];
     const missing = required.filter((c) => r.cells[c] === undefined);
     if (missing.length > 0) {
       if (!reportedHeader) {
@@ -128,8 +129,8 @@ export function readDividends(
   const events: BrokerEvent[] = [];
   const issues: Issue[] = [];
 
-  const dividends = parseRows(file, dividendRows, issues, false);
-  const taxes = parseRows(file, taxRows, issues, true);
+  const dividends = parseRows(file, dividendRows, issues);
+  const taxes = parseRows(file, taxRows, issues);
 
   const accepted: Parsed[] = [];
   for (const p of dividends) {

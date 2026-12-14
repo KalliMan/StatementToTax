@@ -120,8 +120,17 @@ describe('App', () => {
     expect(trading212).toHaveAttribute('aria-pressed', 'true');
     expect(ibkr).toHaveAttribute('aria-pressed', 'true');
     expect(screen.queryByText(bg.brokers.trading212.howTo[0]!)).not.toBeInTheDocument();
+    // Both readers are not yet checked on real files: their cards say "Демо", the others do not.
+    expect(within(trading212).getByText(bg.brokerPick.demo)).toBeInTheDocument();
+    expect(within(ibkr).getByText(bg.brokerPick.demo)).toBeInTheDocument();
+    expect(
+      within(screen.getByRole('button', { name: /Revolut/ })).queryByText(bg.brokerPick.demo),
+    ).not.toBeInTheDocument();
 
     await user.click(nextButton());
+    for (const broker of ['Trading 212', 'Interactive Brokers']) {
+      expect(screen.getByText(format(bg.upload.demoTitle, { broker }))).toBeInTheDocument();
+    }
     // The last step is the same sentence for both brokers.
     for (const step of [...bg.brokers.trading212.howTo, ...bg.brokers.ibkr.howTo]) {
       expect(screen.getAllByText(step).length).toBeGreaterThan(0);
