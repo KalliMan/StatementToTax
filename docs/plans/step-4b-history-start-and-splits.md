@@ -2,7 +2,7 @@
 
 ## 1. Goal
 
-Kalin (14 Dec 2026) approved two additions to the E*Trade pull request (PR 10):
+The maintainer (14 Dec 2026) approved two additions to the E*Trade pull request (PR 10):
 
 1. **A start date for E\*Trade history.** Benefit History shows old rows as they were then, under today's
    ticker, even when a merger or share exchange happened since. The user can set a date: E*Trade rows before
@@ -12,7 +12,7 @@ Kalin (14 Dec 2026) approved two additions to the E*Trade pull request (PR 10):
    The tool never needs to know any company's history.
 
 **Privacy (hard rule in CLAUDE.md):** all examples and test values are invented. Never use anything from
-`C:\Projects\Pro\StatementToTax-samples`, and do not open it.
+the maintainer's local samples folder, and do not open it.
 
 ## 2. Decisions
 

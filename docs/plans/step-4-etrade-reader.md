@@ -6,8 +6,8 @@ Read the two E*Trade (Morgan Stanley at Work) Excel exports: **Benefit History**
 **Gains & Losses Expanded** (`G&L_Expanded.xlsx`). Turn them into broker-neutral events, so an E*Trade user gets
 Appendix 5 (sales) and Appendix 8 Part I (holdings), like a Revolut user. CLAUDE.md, delivery step 4.
 
-**Privacy (hard rule in CLAUDE.md).** Kalin's sample files live only in
-`C:\Projects\Pro\StatementToTax-samples\etrade\`. Never copy them, or any value, date, grant number or quantity from
+**Privacy (hard rule in CLAUDE.md).** the maintainer's sample files live only in
+a local folder outside the repo. Never copy them, or any value, date, grant number or quantity from
 them, into the repo, tests, comments, commits or the PR. All tests build their own made-up workbooks
 (section 5.6). The implementer does not open the samples. Only the reviewer (Opus) runs the reader on them,
 locally.
@@ -114,7 +114,7 @@ locally.
    - Times are absent, so the date is the Sofia date.
 10. **Splits are not invented.** Benefit History may show pre-split quantities after a stock split. The
     reader emits quantities as in the file. If holdings do not add up, the engine's `holding-negative` stops
-    the run. Whether to add split events is decided once Kalin checks their real file. This is a PR question,
+    the run. Whether to add split events is decided once the maintainer checks their real file. This is a PR question,
     not part of this step.
 11. **Dividends are not in these files.** E*Trade gives dividends only in PDF statements and the yearly
     1042-S PDF, and PDFs are refused (product rule 10). The E*Trade instructions tell the user to enter each
@@ -333,5 +333,5 @@ country question aside). One warning `etrade-other-shares`.
   sales mismatch, vest price missing, unknown row type, bad date, Net Shares mismatch.
 - `pipeline.test.ts`: the fixtures plus the country `US` give 2 sales in Appendix 5 and one ACME holding of 35
   in Appendix 8 Part I.
-- The reviewer (Opus) then runs the reader locally on Kalin's samples and reports only issue codes and counts,
+- The reviewer (Opus) then runs the reader locally on the maintainer's samples and reports only issue codes and counts,
   never values.

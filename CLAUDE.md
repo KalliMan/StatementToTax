@@ -15,16 +15,18 @@ Stack: TypeScript, React, Vite, Vitest. Hosted on GitHub Pages at `statementtota
   `docs/plans/<step>-<topic>.md` (format: Goal, Decisions, Files, Patterns to copy, Contracts, Edge cases &
   don'ts, Steps, Verification). The implementer follows the plan and **stops and asks** when something is
   missing or would force a design decision.
-- **One step = one pull request** for Kalin to review. Branch names: `step-<n>-<topic>`.
+- **One step = one pull request** for the maintainer to review. Branch names: `step-<n>-<topic>`.
 - Do not run two Claude sessions (for example this repo in VS Code and a cloud/desktop session) on the same
   folder at the same time. Pull `main` before starting.
 - Run `npm run lint`, `npm run typecheck` and `npm test` before every commit (available from step 1).
-- **Never submit real user data (hard rule, Kalin, 14 Dec 2026).** No real broker file, row, ticker of a real
+- **Never submit real user data (hard rule, the maintainer, 14 Dec 2026).** No real broker file, row, ticker of a real
   holding, amount, date, ISIN, account detail or screenshot of real results may be committed, pushed, or put in
   a PR title, description, comment, commit message or code comment. Real exports live only outside the repo
-  (e.g. `C:\Projects\Pro\StatementToTax-samples`) and are read locally to check a reader. Tests, fixtures,
+  (the maintainer keeps them in a local folder next to the repo) and are read locally to check a reader. Tests, fixtures,
   examples and PR screenshots use made-up data only. Before each push, check the diff and the PR text for
-  anything taken from a real file; if something slipped through, replace it and tell Kalin.
+  anything taken from a real file; if something slipped through, replace it and tell the maintainer. On the
+  maintainer's PC, local git hooks (not in the repo) block any commit or push that contains a value from the
+  real sample files.
 
 ## Product rules (do not break)
 
@@ -88,8 +90,8 @@ Stack: TypeScript, React, Vite, Vitest. Hosted on GitHub Pages at `statementtota
 ## Architecture (target)
 
 The code has two halves: a **framework-free engine** (no React, no browser APIs beyond what tests can run in
-Node) and a **React front end organised by feature**, in the style of Kalin's What2Eat front end
-(`C:\Projects\Pro\What2Eat\frontend`).
+Node) and a **React front end organised by feature**, in the style of the What2Eat front end,
+a separate project of the maintainer's.
 
 ```
 src/
@@ -133,11 +135,11 @@ stop the run) → enrich (ISIN, country, Sofia date) → tax module → results 
 2. Calculation engine on the common event format (rates, conversion, weighted average, Appendix 5 and 8),
    tested against hand-worked examples.
 3. Revolut reader (account statement CSV + P&L statement CSV) and the UI flow. Target mid-February 2027.
-4. E*Trade reader (Gains & Losses Expanded xlsx; Benefit History), checked against Kalin's files. Target
+4. E*Trade reader (Gains & Losses Expanded xlsx; Benefit History), checked against the maintainer's files. Target
    early March 2027.
 5. Manual entry form for holdings without a file (for example DSK funds).
 
-## Reference material (Kalin's private Claude artifacts)
+## Reference material (the maintainer's private Claude artifacts)
 
 - Viability research (tax rules, sources, competition, risks): https://claude.ai/artifact/KsasAQq3LWjTEWLKZ6Y8xf
 - Broker export formats and common data model: https://claude.ai/artifact/KrhBvq6ka7ovBCZgmVfGfz

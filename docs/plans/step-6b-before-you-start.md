@@ -3,7 +3,7 @@
 ## 1. Goal
 
 At the top of the results page, show a short checklist of what the user must check or select when they start the
-return in the NAP portal, built from their own results. Kalin (14 Dec 2026): "We also need instructions what to
+return in the NAP portal, built from their own results. The maintainer (14 Dec 2026): "We also need instructions what to
 check at the beginning". Added to the step 6 pull request (branch `step-6-declaration-view`).
 
 Source: the official 2025 main form (образец 2001, Част III "Приложения към декларацията" and its указания),

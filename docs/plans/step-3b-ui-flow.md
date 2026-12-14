@@ -94,10 +94,10 @@ Delete: `src/App.tsx`, `src/App.test.tsx` (replaced by `src/app/App.test.tsx`), 
 
 ## 4. Patterns to copy
 
-- 4-file context: mirror Kalin's What2Eat example `C:\Projects\Pro\What2Eat\frontend\src\contexts\theme\`
+- 4-file context: mirror the maintainer's What2Eat example What2Eat's `frontend/src/contexts/theme/`
   (read only — never modify that project): same file names and roles, named actions in the hook, throw
   outside the provider.
-- Feature folder: mirror `C:\Projects\Pro\What2Eat\frontend\src\features\saved\` (page component +
+- Feature folder: mirror What2Eat's `frontend/src/features/saved/` (page component +
   `use<X>.ts` hooks in the same folder).
 - Pure helpers and tests: mirror `src/tax/bg/conversion.ts` / `.test.ts`.
 - Existing header markup and CSS classes: keep step 1's `Header` markup and `global.css` classes as they are.

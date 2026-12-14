@@ -197,7 +197,7 @@ The broker card for manual entry uses the existing `brokers.manual` texts.
 4. Manual entry feature UI; Upload and Broker step changes; explain `manualSource`.
 5. i18n both languages; App flow test.
 6. Verification; browser check at 1280px and 375px (screenshots to
-   `C:\Users\kalli\AppData\Local\Temp\claude\s\025251257416\scratchpad\shots\step5-*`); commit
+   `the session scratchpad, for example `shots/step5-*``); commit
    `Add manual entry for holdings without a broker file`; push.
 
 ## 8. Verification
