@@ -6,6 +6,7 @@ import { useWizardContext } from '../../contexts/wizard/useWizardContext';
 import { format } from '../../i18n/format';
 import { downloadText } from '../../lib/download';
 import { DeclarationView } from './declaration/DeclarationView';
+import { BeforeYouStart } from './BeforeYouStart';
 import { csvDownload } from './exportCsv';
 import { ExplainPanel } from './ExplainPanel';
 import { FormMirror } from './FormMirror';
@@ -70,6 +71,7 @@ export function ResultsStep() {
           ))}
         </div>
       ) : null}
+      {sections.length > 0 ? <BeforeYouStart result={result} sections={sections} /> : null}
       <div className={`results-layout${view === 'form' ? ' is-declaration' : ''}`}>
         {view === 'fields' ? <SectionNav sections={sections} /> : null}
         <div className="results-main">

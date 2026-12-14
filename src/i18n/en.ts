@@ -234,9 +234,6 @@ export const en: Messages = {
     viewLabel: 'View',
     viewForm: 'As in the return',
     viewFields: 'Field by field',
-    mainFormNote: 'In the main return (form 2001), tick that you are attaching Appendix {list}.',
-    listJoin: ' and ',
-    appendixNo: 'No. {n}',
     portalComputes: 'The NAP portal works this row out by itself. We show it so that you can check it.',
     euroNote: '* In the 2025 form the column is "In leva". For {year} the amounts are in euro.',
     copyCell: 'Copy: {label}',
@@ -300,6 +297,29 @@ export const en: Messages = {
         'Total final tax under Art. 38(1) of the Personal Income Tax Act on dividends and liquidation shares from foreign sources:',
       proofNote:
         'Evidence of the amount of tax paid abroad, stated in column 9 of Part III, must be attached to the annual tax return.',
+    },
+  },
+  beforeStart: {
+    title: 'Before you start',
+    lead: 'Check these things when you open the annual tax return on the NAP portal.',
+    listJoin: ' and ',
+    appendixNo: 'No. {n}',
+    rowNo: 'row {n}',
+    items: {
+      period: 'The return for {year} is filed from 10 January to 30 April {next}.',
+      markAppendices: 'You will fill in Appendix {list}.',
+      rowsPart3: 'In the main return (form 2001), Part III "Appendices to the return", put an "X" on {rows}.',
+      otherIncome:
+        'If you have other income (salary, rent, fees), tick their appendices too. This tool fills in only Appendix No. 5 (Table 2) and Appendix No. 8 for your securities.',
+      app5Part2:
+        'In Appendix No. 5 fill in Part II as well: row 1 takes the sum of row 7 of Table 1 (if you have other sales) and row 7 of Table 2. Rows 2 and 3 are filled in only if you pay health contributions under Art. 40(5) of the Health Insurance Act.',
+      noApp9:
+        'Appendix No. 9 is not needed for dividends: the tax credit is worked out in Appendix No. 8, Part III.',
+      proof:
+        'Attach evidence of the tax withheld abroad (column 9 of Part III), for example the broker annual statement. State the number of attached documents on row 18 in Part III of form 2001.',
+      app8Tax: 'The tax payable under Appendix No. 8, Part III is {amount} €. Pay it by 30 April {next}.',
+      app8NoTax: 'There is no tax payable under Appendix No. 8, Part III: the tax withheld abroad covers it.',
+      euro: 'All amounts for {year} are in euro.',
     },
   },
   explain: {

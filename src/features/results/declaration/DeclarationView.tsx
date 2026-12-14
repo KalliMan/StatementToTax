@@ -18,13 +18,8 @@ export function DeclarationView({ sections, result }: DeclarationViewProps) {
   const pages = useMemo(() => buildDeclaration(result, sections), [result, sections]);
   if (pages.length === 0) return null;
 
-  const list = pages
-    .map((page) => format(m.declaration.appendixNo, { n: page.appendixNumber }))
-    .join(m.declaration.listJoin);
-
   return (
     <div className="decl-view">
-      <p className="decl-main-note">{format(m.declaration.mainFormNote, { list })}</p>
       {pages.map((page) => (
         <section key={page.id} className="decl-page" aria-labelledby={`decl-title-${page.id}`}>
           <header className="decl-header">

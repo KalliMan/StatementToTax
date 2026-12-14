@@ -61,7 +61,7 @@ describe('DeclarationView', () => {
     renderResults();
 
     expect(
-      await screen.findByText(format(bg.declaration.mainFormNote, { list: '№ 5 и № 8' })),
+      await screen.findByText(format(bg.beforeStart.items.markAppendices, { list: '№ 5 и № 8' })),
     ).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: bg.declaration.app5.title })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: bg.declaration.app8.title })).toBeInTheDocument();
@@ -141,7 +141,9 @@ describe('DeclarationView', () => {
       await screen.findByRole('heading', { level: 2, name: bg.declaration.app8.title }),
     ).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: bg.declaration.app5.title })).not.toBeInTheDocument();
-    expect(screen.getByText(format(bg.declaration.mainFormNote, { list: '№ 8' }))).toBeInTheDocument();
+    expect(
+      screen.getByText(format(bg.beforeStart.items.markAppendices, { list: '№ 8' })),
+    ).toBeInTheDocument();
     expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
 
     await userEvent.setup().click(screen.getByRole('button', { name: bg.declaration.viewFields }));
