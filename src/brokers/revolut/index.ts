@@ -70,10 +70,12 @@ function read(files: DetectedFile[], ctx: ReadContext): ReaderOutput {
     const second = statements[1] as DetectedFile;
     issues.push(fileIssue(BROKER, 'revolut-multiple-statements', second.name));
   } else if (statement) {
-    const result = readAccountStatement(statement, ctx.taxYear, {
-      present: pnlFiles.length > 0,
-      incomeRows,
-    });
+    const result = readAccountStatement(
+      statement,
+      ctx.taxYear,
+      { present: pnlFiles.length > 0, incomeRows },
+      ctx.startDate,
+    );
     events.push(...result.events);
     issues.push(...result.issues);
     openQuestionUses.push(...result.openQuestionUses);

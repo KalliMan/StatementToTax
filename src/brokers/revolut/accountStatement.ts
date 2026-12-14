@@ -82,6 +82,7 @@ export function readAccountStatement(
   file: DetectedFile,
   taxYear: number,
   pnl: PnlInput,
+  startDate?: string,
 ): AccountStatementResult {
   const issues: Issue[] = [];
   const rows = parseCsv(file.text ?? '');
@@ -135,6 +136,18 @@ export function readAccountStatement(
 
   // Stage 2: time order (stable on the line number), so that running quantities and splits do not depend on file order.
   parsed.sort((a, b) => a.instant - b.instant || a.line - b.line);
+
+  // A statement for the whole period starts with the first top-up: cash is needed before anything can be bought.
+  // Another first row means that earlier history may be missing. A start date means the user cut it on purpose.
+  const first = parsed[0];
+  if (first !== undefined && first.type !== 'CASH TOP-UP' && startDate === undefined) {
+    issues.push({
+      severity: 'warning',
+      code: 'revolut-statement-may-be-partial',
+      source: { broker: BROKER, file: file.name, row: first.line },
+      params: { date: first.date },
+    });
+  }
 
   const rowsPerTickerDay = new Map<string, number>();
   for (const r of parsed) {

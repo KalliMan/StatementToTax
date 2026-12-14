@@ -197,3 +197,16 @@
 .how-to-list li + li {
   margin-top: 6px;
 }
+
+.history-notice {
+  margin-top: 24px;
+  padding: 16px 20px;
+  border: 1px solid #e3c36a;
+  border-radius: 12px;
+  background: #fff6e0;
+  color: #5c3b00;
+}
+
+.history-notice-text {
+  margin: 0;
+}

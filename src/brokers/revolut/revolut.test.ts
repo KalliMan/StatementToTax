@@ -29,6 +29,9 @@ function eventOf(out: ReaderOutput, id: string): BrokerEvent {
 }
 
 const blocking = (out: ReaderOutput): Issue[] => out.issues.filter((i) => i.severity === 'blocking');
+// The shared fixture starts with a transfer row, not a top-up: the "may be partial" warning is tested on its own.
+const issuesOf = (out: ReaderOutput): Issue[] =>
+  out.issues.filter((i) => i.code !== 'revolut-statement-may-be-partial');
 
 describe('Revolut file detection', () => {
   it('recognises the account statement and the P&L statement', () => {
@@ -107,7 +110,7 @@ describe('Revolut reader, account statement with the USD P&L', () => {
   });
 
   it('has no issues and counts the data rows', () => {
-    expect(out.issues).toEqual([]);
+    expect(issuesOf(out)).toEqual([]);
     expect(out.rowCounts[STATEMENT]).toBe(10);
     expect(out.rowCounts['pnl.csv']).toBe(2);
     expect(out.openQuestionUses).toEqual([]);
@@ -117,7 +120,7 @@ describe('Revolut reader, account statement with the USD P&L', () => {
 describe('Revolut reader, dividends', () => {
   it('derives gross and tax from the withholding ratio when the P&L is in another currency', () => {
     const out = read(statementText, pnlEurText);
-    expect(out.issues).toEqual([]);
+    expect(issuesOf(out)).toEqual([]);
     const dividend = eventOf(out, `revolut:${STATEMENT}:8`);
     expect(dividend.gross).toEqual({ amount: '0.45', currency: 'USD' });
     expect(dividend.taxWithheld).toEqual({ amount: '0.07', currency: 'USD' });
@@ -146,7 +149,7 @@ describe('Revolut reader, dividends', () => {
       '2025-01-12T14:00:00.000Z,MSFT,DIVIDEND',
     );
     const out = read(old, null);
-    expect(out.issues).toEqual([]);
+    expect(issuesOf(out)).toEqual([]);
     expect(out.events.some((e) => e.type === 'DIVIDEND')).toBe(false);
   });
 
@@ -179,7 +182,7 @@ describe('Revolut reader, dividends', () => {
       detected('b.csv', pnlUsdText),
     ];
     const out = revolut.read(files, { taxYear: 2026 });
-    expect(out.issues).toEqual([]);
+    expect(issuesOf(out)).toEqual([]);
   });
 });
 
@@ -199,7 +202,7 @@ describe('Revolut reader, tax corrections', () => {
     const one = statementText
       .replace(/^2026-01-14T09:00:01.*\n/m, '')
       .replace('2026-01-14T09:00:00.000Z,MSFT,DIVIDEND TAX', '2025-01-14T09:00:00.000Z,MSFT,DIVIDEND TAX');
-    expect(read(one).issues).toEqual([]);
+    expect(issuesOf(read(one))).toEqual([]);
   });
 });
 
@@ -208,7 +211,7 @@ describe('Revolut currency exchange rows', () => {
     const out = read(
       `${statementText}2026-02-01T10:00:00.000Z,EURUSD,EXCHANGED TO USD,,USD 1.10,USD 150.00,USD,1.1000\n`,
     );
-    expect(out.issues).toEqual([]);
+    expect(issuesOf(out)).toEqual([]);
     const event = eventOf(out, `revolut:${STATEMENT}:12`);
     expect(event.type).toBe('CASH');
     expect(event.instrument).toBeUndefined();
@@ -219,7 +222,7 @@ describe('Revolut currency exchange rows', () => {
     const out = read(
       `${statementText}2026-02-01T10:00:00.000Z,USDEUR,EXCHANGED TO EUR,,EUR 0.90,EUR 90.00,EUR,1\n`,
     );
-    expect(out.issues).toEqual([]);
+    expect(issuesOf(out)).toEqual([]);
   });
 });
 
@@ -290,7 +293,7 @@ describe('Revolut reader, things it must not guess', () => {
     const lines = statementText.trimEnd().split('\n');
     const reversed = [lines[0], ...lines.slice(1).reverse()].join('\n') + '\n';
     const out = read(reversed);
-    expect(out.issues).toEqual([]);
+    expect(issuesOf(out)).toEqual([]);
     const split = out.events.find((e) => e.type === 'SPLIT');
     expect(split?.quantityBefore).toBe('1');
     expect(split?.quantityAfter).toBe('2');
@@ -325,5 +328,40 @@ describe('Revolut reader, things it must not guess', () => {
     const out = read(text);
     // The broken cell adds a line: the rows after it are one line further down.
     expect(out.events.find((e) => e.type === 'FEE')?.source.row).toBe(8);
+  });
+});
+
+describe('Revolut reader, a statement that may not cover the whole period', () => {
+  const header = 'Date,Ticker,Type,Quantity,Price per share,Total Amount,Currency,FX Rate';
+  const topUp = '2026-01-05T10:00:00.000Z,,CASH TOP-UP,,,USD 1000,USD,1.16';
+  const buy = '2026-01-06T10:00:00.000Z,ACME,BUY - MARKET,1,USD 100.00,USD 100.00,USD,1.16';
+  const partial = (out: ReaderOutput): Issue[] =>
+    out.issues.filter((i) => i.code === 'revolut-statement-may-be-partial');
+
+  it('gives no warning when the first row is a cash top-up', () => {
+    expect(partial(read(`${header}\n${topUp}\n${buy}\n`, null))).toEqual([]);
+  });
+
+  it('warns once, with the date and the row, when the first row is a trade', () => {
+    const out = read(`${header}\n${buy}\n${topUp.replace('2026-01-05', '2026-01-07')}\n`, null);
+    expect(partial(out)).toEqual([
+      {
+        severity: 'warning',
+        code: 'revolut-statement-may-be-partial',
+        source: { broker: 'revolut', file: STATEMENT, row: 2 },
+        params: { date: '2026-01-06' },
+      },
+    ]);
+  });
+
+  it('looks at the first row in time order, not in file order', () => {
+    const out = read(`${header}\n${buy}\n${topUp}\n`, null);
+    expect(partial(out)).toEqual([]);
+  });
+
+  it('gives no warning when a history start date is set', () => {
+    const file = detected(STATEMENT, `${header}\n${buy}\n`);
+    const out = revolut.read([file], { taxYear: 2026, startDate: '2025-06-01' });
+    expect(partial(out)).toEqual([]);
   });
 });

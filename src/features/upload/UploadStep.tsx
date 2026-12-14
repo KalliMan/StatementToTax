@@ -45,6 +45,11 @@ export function UploadStep() {
       </h2>
       <p className="step-lead">{m.upload.lead}</p>
 
+      <div className="history-notice" role="note">
+        <h3 className="how-to-title">{m.upload.historyTitle}</h3>
+        <p className="history-notice-text">{m.upload.historyText}</p>
+      </div>
+
       {howToBrokers.map((id) => (
         <div key={id} className="how-to">
           <h3 className="how-to-title">{format(m.upload.howToTitle, { broker: m.brokers[id].name })}</h3>
