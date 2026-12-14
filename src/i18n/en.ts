@@ -530,7 +530,11 @@ export const en: Messages = {
     'fmv-on-acquisition': 'market value on the day of acquisition',
     'derive-from-withholding-ratio': 'the gross is derived from the withholding ratio',
   },
-  footer: { source: 'Open source on GitHub', license: 'Apache-2.0 licence' },
+  footer: {
+    guides: 'Tax return guides (in Bulgarian)',
+    source: 'Open source on GitHub',
+    license: 'Apache-2.0 licence',
+  },
   fileKinds: {
     'account-statement': 'Account statement',
     'pnl-statement': 'Profit and loss',

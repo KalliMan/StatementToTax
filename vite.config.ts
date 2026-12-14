@@ -1,5 +1,7 @@
 /// <reference types="vitest/config" />
 import { defineConfig, type Plugin } from 'vite';
+import { readdirSync } from 'node:fs';
+import { resolve } from 'node:path';
 import react from '@vitejs/plugin-react';
 
 // Cloudflare Web Analytics site token (public: it is visible in the page anyway). Empty = no analytics: no script
@@ -44,8 +46,26 @@ function contentSecurityPolicy(): Plugin {
   };
 }
 
+// Static Bulgarian guide pages (plain HTML, no React), one folder each under nasoki/. Built as extra pages so they
+// get the same CSP and analytics as the app. See docs/plans/step-9b-guide-pages.md.
+const GUIDE_DIR = resolve(import.meta.dirname, 'nasoki');
+const guidePages = Object.fromEntries(
+  readdirSync(GUIDE_DIR, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => [`nasoki/${entry.name}`, resolve(GUIDE_DIR, entry.name, 'index.html')]),
+);
+
 export default defineConfig({
   base: '/',
+  build: {
+    rollupOptions: {
+      input: {
+        main: resolve(import.meta.dirname, 'index.html'),
+        nasoki: resolve(GUIDE_DIR, 'index.html'),
+        ...guidePages,
+      },
+    },
+  },
   plugins: [react(), contentSecurityPolicy()],
   test: { environment: 'jsdom', setupFiles: ['./src/test/setup.ts'], css: false },
 });

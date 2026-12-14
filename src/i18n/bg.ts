@@ -531,7 +531,11 @@ export const bg = {
     'fmv-on-acquisition': 'пазарна стойност в деня на придобиването',
     'derive-from-withholding-ratio': 'бруто сумата се извежда от процента на удържания данък',
   },
-  footer: { source: 'Отворен код в GitHub', license: 'Лиценз Apache-2.0' },
+  footer: {
+    guides: 'Ръководства за декларацията',
+    source: 'Отворен код в GitHub',
+    license: 'Лиценз Apache-2.0',
+  },
   fileKinds: {
     'account-statement': 'Извлечение по сметка',
     'pnl-statement': 'Печалба и загуба',

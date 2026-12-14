@@ -113,7 +113,8 @@ src/
   lib/          small shared helpers for the UI (number and date formatting, clipboard)
   i18n/         bg.ts (default), en.ts (typed to the same keys)
   config.ts     app settings, including freeTierBrokerLimit
-scripts/        build-time tools (e.g. fetching BNB rates into data files)
+scripts/        build-time tools (e.g. fetching BNB rates into data files, prerendering the start page)
+nasoki/         static Bulgarian guide pages for search (plain HTML, see docs/plans/step-9b-guide-pages.md)
 docs/plans/     implementation plans, one per step
 ```
 
