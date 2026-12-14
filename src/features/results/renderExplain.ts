@@ -6,7 +6,7 @@ import { formatAmount, formatPrecise, formatQuantity } from '../../lib/formatNum
 import type { ExplainLine } from './explain';
 
 const dateParams = new Set(['date', 'rateDate']);
-const amountParams = new Set(['gross', 'bgTax', 'foreignTax', 'credit', 'due', 'cost', 'gain']);
+const amountParams = new Set(['gross', 'bgTax', 'foreignTax', 'credit', 'due', 'cost', 'gain', 'total']);
 const preciseParams = new Set(['average', 'bgn', 'eur']);
 const numberAsGivenParams = new Set(['amount', 'quantity', 'rate']);
 
@@ -14,9 +14,13 @@ function formatParam(line: ExplainLine, name: string, value: string, m: Messages
   if (line.key === 'countrySource' && name === 'source') {
     return value === 'user' ? m.explain.countryFromUser : m.explain.countryFromFile;
   }
+  if ((line.key === 'interest' || line.key === 'interestWithTax') && name === 'kind') {
+    return value === 'securities-lending' ? m.explain.interestKindLending : m.explain.interestKindBrokerCash;
+  }
   if (dateParams.has(name)) return formatDate(value);
-  // The dividend line shows the amounts as the broker wrote them.
-  if (line.key === 'dividend' && (name === 'gross' || name === 'tax')) return formatQuantity(value, lang);
+  // The dividend and interest lines show the amounts as the broker wrote them.
+  const asWritten = line.key === 'dividend' || line.key === 'interest' || line.key === 'interestWithTax';
+  if (asWritten && (name === 'gross' || name === 'tax')) return formatQuantity(value, lang);
   if (amountParams.has(name)) return formatAmount(value, lang);
   if (preciseParams.has(name)) return formatPrecise(value, lang);
   if (numberAsGivenParams.has(name)) return formatQuantity(value, lang);

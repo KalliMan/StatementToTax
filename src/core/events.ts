@@ -13,6 +13,9 @@ export interface Instrument {
   kind?: InstrumentKind; // undefined is treated as 'share'
 }
 
+/** INTEREST: interest on broker cash, or income from lending shares (declared as interest). */
+export type InterestKind = 'broker-cash' | 'securities-lending';
+
 export type EventType =
   | 'BUY'
   | 'SELL'
@@ -43,9 +46,9 @@ export interface BrokerEvent {
   instrument?: Instrument;
   quantity?: string; // positive
   price?: Money; // per share
-  gross?: Money; // BUY/SELL: quantity × price before fees; DIVIDEND: before tax
+  gross?: Money; // BUY/SELL: quantity × price before fees; DIVIDEND and INTEREST: before tax
   net?: Money;
-  taxWithheld?: Money; // positive; required ('0' allowed) on DIVIDEND
+  taxWithheld?: Money; // positive; required ('0' allowed) on DIVIDEND; optional on INTEREST (same currency as gross)
   fees?: Money;
   fmv?: Money; // VEST, ESPP_PURCHASE: market value per share that day
   acquiredOn?: string;
@@ -53,6 +56,7 @@ export interface BrokerEvent {
   quantityBefore?: string; // SPLIT
   quantityAfter?: string; // SPLIT
   splitRatio?: { from: string; to: string }; // SPLIT: `from` old shares become `to` new shares
+  interestKind?: InterestKind; // INTEREST: required in the tax year; `instrument` names the payer, not a security
   needsReview?: string; // reason code; any value blocks the calculation
 }
 

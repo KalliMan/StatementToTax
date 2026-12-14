@@ -6,7 +6,7 @@ import { AppProviders } from '../../../app/AppProviders';
 import { useWizardContext } from '../../../contexts/wizard/useWizardContext';
 import { bg } from '../../../i18n/bg';
 import { format } from '../../../i18n/format';
-import { fixtureResult } from '../fixtureResult';
+import { fixtureResult, fixtureResultWithInterest } from '../fixtureResult';
 import type { OkCalcResult } from '../resultSections';
 import { ResultsStep } from '../ResultsStep';
 
@@ -158,5 +158,30 @@ describe('DeclarationView', () => {
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: bg.declaration.viewForm })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: bg.nav.downloadCsv })).toBeInTheDocument();
+  });
+});
+
+describe('DeclarationView, interest', () => {
+  it('shows Appendix 6 with code 603 and Appendix 9 Part II with its ten columns', async () => {
+    const withInterest = await fixtureResultWithInterest();
+    renderResults(withInterest);
+
+    expect(await screen.findByRole('heading', { name: bg.declaration.app6.title })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: bg.declaration.app9.title })).toBeInTheDocument();
+    const app6 = screen.getByRole('table', { name: /лихви, код 603/ });
+    expect(within(app6).getByText('603')).toBeInTheDocument();
+    expect(within(app6).getByRole('button', { name: copyName('interestGross') })).toBeInTheDocument();
+
+    const app9 = screen.getByRole('table', { name: new RegExp(bg.declaration.app9.part2.slice(0, 20)) });
+    const numberRow = within(app9)
+      .getAllByRole('row')
+      .find((row) => row.classList.contains('decl-numbers'));
+    expect(
+      within(numberRow!)
+        .getAllByRole('cell')
+        .map((c) => c.textContent),
+    ).toEqual(['1', '2', '3', '4', '5', '6', '7', '8', '9', '10']);
+    expect(within(app9).getByText(bg.declaration.app9.part2Total)).toBeInTheDocument();
+    expect(screen.getByText(bg.declaration.app9.proofNote)).toBeInTheDocument();
   });
 });

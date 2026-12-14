@@ -1,6 +1,6 @@
 import { sofiaDate, yearOf } from '../../core/dates';
 import { Dec, fmt2, round2 } from '../../core/decimal';
-import type { BrokerEvent, EventType, Instrument, Money } from '../../core/events';
+import type { BrokerEvent, EventType, Instrument, InterestKind, Money } from '../../core/events';
 import type { Issue } from '../../core/issues';
 import { parseQuantity } from '../shared/amounts';
 import { parseCsv } from '../shared/csv';
@@ -77,7 +77,12 @@ const DIVIDEND_KINDS = new Set([
   'bonus',
 ]);
 const CASH_ACTIONS = new Set(['deposit', 'withdrawal', 'currency conversion', 'card debit', 'card credit']);
-const INTEREST_ACTIONS = new Set(['interest on cash', 'lending interest']);
+const INTEREST_ACTIONS = new Map<string, InterestKind>([
+  ['interest on cash', 'broker-cash'],
+  ['lending interest', 'securities-lending'],
+]);
+/** The payer of interest: the broker, not a security. No country: the legal entity depends on the user's account. */
+const PAYER: Instrument = { symbol: 'TRADING 212', name: 'Trading 212', kind: 'other' };
 
 interface FeeColumn {
   name: string;
@@ -403,7 +408,15 @@ export function historyEvents(rows: T212Row[], taxYear: number): { events: Broke
     } else if (CASH_ACTIONS.has(action)) {
       events.push(base(r, 'CASH'));
     } else if (INTEREST_ACTIONS.has(action)) {
-      events.push(base(r, 'INTEREST'));
+      // Interest before the tax year is not used by the engine; later interest gets its warning there.
+      if (yearOf(r.date) < taxYear) continue;
+      const event = interestEvent(
+        r,
+        base(r, 'INTEREST'),
+        INTEREST_ACTIONS.get(action) as InterestKind,
+        issues,
+      );
+      if (event) events.push(event);
     } else if (action === 'stock split open' || action === 'stock split close') {
       const quantity = splitQuantity(r);
       if (quantity === null) {
@@ -502,6 +515,43 @@ function feesOf(r: T212Row, issues: Issue[]): Money | null | 'invalid' {
   }
   const sum = parts.reduce((acc, p) => acc.plus(p.amount), new Dec(0));
   return { amount: sum.toFixed(), currency: currencies[0] as string };
+}
+
+/** Interest as paid: `Total` is the gross (T212 shows no other amount); withholding tax only when the file has it. */
+function interestEvent(
+  r: T212Row,
+  event: BrokerEvent,
+  kind: InterestKind,
+  issues: Issue[],
+): BrokerEvent | null {
+  const invalid = (column: string, value: string): null => {
+    issues.push(rowIssue(BROKER, 'invalid-value', r.file, r.line, { column, value }));
+    return null;
+  };
+  if (!AMOUNT.test(r.total) || r.total.startsWith('-')) return invalid('Total', r.total);
+  const total = new Dec(r.total);
+  const gross = normalise(total, r.totalCurrency);
+  if (gross === null) return invalid('Currency (Total)', r.totalCurrency);
+  let taxWithheld: Money | undefined;
+  if (r.withholding !== '') {
+    if (!AMOUNT.test(r.withholding) || r.withholding.startsWith('-')) {
+      return invalid('Withholding tax', r.withholding);
+    }
+    const tax = new Dec(r.withholding);
+    if (!tax.isZero()) {
+      const normalised = normalise(tax, r.withholdingCurrency);
+      if (normalised === null) return invalid('Currency (Withholding tax)', r.withholdingCurrency);
+      if (normalised.currency !== gross.currency) {
+        return invalid('Currency (Withholding tax)', r.withholdingCurrency);
+      }
+      taxWithheld = normalised;
+    }
+  }
+  // Exactly zero is nothing to declare.
+  if (total.isZero()) return taxWithheld ? invalid('Total', r.total) : null;
+  const result: BrokerEvent = { ...event, instrument: PAYER, gross, interestKind: kind };
+  if (taxWithheld) result.taxWithheld = taxWithheld;
+  return result;
 }
 
 function dividendEvent(

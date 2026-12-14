@@ -287,10 +287,7 @@ describe('calculate: blocking issues', () => {
     );
   });
 
-  it('blocks interest in the tax year but ignores CASH and FEE', () => {
-    const interest = run([ev('J1', 'INTEREST', '2026-02-01', { gross: usd('1') })]);
-    expect(interest.status).toBe('blocked');
-    expect(interest.issues.map((i) => i.code)).toEqual(['interest-not-supported']);
+  it('ignores CASH and FEE', () => {
     const ignored = ok(
       run([
         ev('J2', 'CASH', '2026-02-01', { gross: usd('1') }),
@@ -299,6 +296,7 @@ describe('calculate: blocking issues', () => {
     );
     expect(ignored.issues).toEqual([]);
     expect(ignored.appendix5.salePrice.value).toBe('0.00');
+    expect(ignored.appendix6.gross.value).toBe('0.00');
   });
 
   it('blocks an unsupported tax year', () => {
@@ -497,6 +495,160 @@ describe('calculate: split by ratio', () => {
   it('puts a split before a sale on the same day, whatever the order of the events', () => {
     const r = ok(run([buy30(), sell('S8', '2026-01-08', '50'), ratio('S9', '2026-01-08', '1', '10')]));
     expect(r.appendix8Part1[0]?.quantity).toBe('250');
+  });
+});
+
+const PAYER: Instrument = { symbol: 'BROKERX', name: 'Broker X', kind: 'other' };
+const PAYER_IE: Instrument = { ...PAYER, country: 'IE' };
+const eur = (amount: string) => ({ amount, currency: 'EUR' });
+
+function interest(
+  id: string,
+  time: string,
+  gross: { amount: string; currency: string },
+  rest: Partial<BrokerEvent> = {},
+): BrokerEvent {
+  return ev(id, 'INTEREST', time, {
+    instrument: PAYER,
+    gross,
+    interestKind: 'broker-cash',
+    ...rest,
+  });
+}
+
+describe('calculate: interest income (Appendix 6 code 603 and Appendix 9 Part II)', () => {
+  it('sums taxable interest in euro and marks the broker-cash open question', () => {
+    const r = ok(run([interest('N1', '2026-02-01', eur('0.12')), interest('N2', '2026-03-01', eur('1.50'))]));
+    expect(r.appendix6.code).toBe('603');
+    expect(r.appendix6.gross).toEqual({ value: '1.62', contributors: ['N1', 'N2'] });
+    expect(r.appendix6.items.map((i) => [i.eventId, i.date, i.kind, i.gross.eur])).toEqual([
+      ['N1', '2026-02-01', 'broker-cash', '0.12'],
+      ['N2', '2026-03-01', 'broker-cash', '1.5'],
+    ]);
+    expect(r.appendix9Part2).toEqual([]);
+    expect(r.openQuestionsUsed).toEqual([
+      { id: 'broker-interest-taxable', option: 'taxable-603', eventIds: ['N1', 'N2'] },
+    ]);
+  });
+
+  it('converts each payment at the BNB rate of its own date, then rounds the sum', () => {
+    const r = ok(run([interest('N3', '2026-01-12', usd('1.50')), interest('N4', '2026-01-13', usd('2.00'))]));
+    expect(r.appendix6.items[0]?.gross.eur.startsWith('1.28292849811837153')).toBe(true);
+    expect(r.appendix6.items[0]?.gross.quote?.rate).toBe('1.1692');
+    expect(r.appendix6.items[1]?.gross.eur.startsWith('1.71614896172987815')).toBe(true);
+    expect(r.appendix6.gross.value).toBe('3.00');
+  });
+
+  it('marks the no-rate-day question for a payment on a day without a published rate', () => {
+    const r = ok(run([interest('N5', '2026-01-10', usd('1.00'))]));
+    expect(r.appendix6.items[0]?.gross.quote?.rateDate).toBe('2026-01-09');
+    expect(r.openQuestionsUsed.map((q) => q.id)).toEqual(['no-rate-day', 'broker-interest-taxable']);
+  });
+
+  it('gives an Appendix 9 row with the credit capped at 10% (20% withheld)', () => {
+    const r = ok(
+      run([interest('N6', '2026-02-01', eur('10.00'), { instrument: PAYER_IE, taxWithheld: eur('2.00') })]),
+    );
+    expect(r.appendix9Part2).toHaveLength(1);
+    const row = r.appendix9Part2[0];
+    expect(row).toMatchObject({
+      country: 'IE',
+      incomeCode: '603',
+      methodCode: '1',
+      gross: '10.00',
+      foreignTax: '2.00',
+      bgTax: '1.00',
+      allowedCredit: '1.00',
+    });
+    expect(row?.items.map((i) => i.eventId)).toEqual(['N6']);
+    expect(r.appendix6.gross.value).toBe('10.00');
+    expect(r.openQuestionsUsed.map((q) => q.id)).toEqual(['broker-interest-taxable', 'interest-credit-cap']);
+  });
+
+  it('allows the whole foreign tax when it is below 10% (5% withheld)', () => {
+    const r = ok(
+      run([interest('N7', '2026-02-01', eur('10.00'), { instrument: PAYER_IE, taxWithheld: eur('0.50') })]),
+    );
+    expect(r.appendix9Part2[0]).toMatchObject({ foreignTax: '0.50', bgTax: '1.00', allowedCredit: '0.50' });
+  });
+
+  it('puts only the payments with foreign tax into Appendix 9, one row per country', () => {
+    const r = ok(
+      run([
+        interest('N8', '2026-02-01', eur('10.00'), { instrument: PAYER_IE, taxWithheld: eur('2.00') }),
+        interest('N9', '2026-03-01', eur('5.00'), { instrument: PAYER_IE, taxWithheld: eur('1.00') }),
+        interest('N10', '2026-04-01', eur('4.00'), { instrument: PAYER_IE, taxWithheld: eur('0') }),
+      ]),
+    );
+    expect(r.appendix6.gross.value).toBe('19.00');
+    expect(r.appendix9Part2).toHaveLength(1);
+    expect(r.appendix9Part2[0]).toMatchObject({
+      gross: '15.00',
+      foreignTax: '3.00',
+      bgTax: '1.50',
+      allowedCredit: '1.50',
+    });
+    expect(r.appendix9Part2[0]?.items.map((i) => i.eventId)).toEqual(['N8', 'N9']);
+  });
+
+  it('needs a payer country only when foreign tax was withheld', () => {
+    const withoutTax = ok(run([interest('N11', '2026-02-01', eur('1.00'))]));
+    expect(withoutTax.appendix6.gross.value).toBe('1.00');
+    const withTax = run([interest('N12', '2026-02-01', eur('1.00'), { taxWithheld: eur('0.20') })]);
+    expect(withTax.status).toBe('blocked');
+    expect(withTax.issues.map((i) => [i.code, i.params])).toEqual([
+      ['missing-country', { instrument: 'BROKERX' }],
+    ]);
+  });
+
+  it('marks the lending question for securities-lending income', () => {
+    const r = ok(run([interest('N13', '2026-02-01', eur('0.30'), { interestKind: 'securities-lending' })]));
+    expect(r.appendix6.gross.value).toBe('0.30');
+    expect(r.openQuestionsUsed).toEqual([
+      { id: 'lending-interest-code', option: 'code-603', eventIds: ['N13'] },
+    ]);
+  });
+
+  it('ignores interest before the tax year, even without its fields', () => {
+    const r = ok(
+      run([
+        interest('N14', '2025-12-31', usd('0.50')),
+        ev('N15', 'INTEREST', '2025-06-01', {}),
+        interest('N16', '2026-02-01', eur('0.12')),
+      ]),
+    );
+    expect(r.appendix6.gross).toEqual({ value: '0.12', contributors: ['N16'] });
+  });
+
+  it('blocks interest with a missing or invalid field, naming the field', () => {
+    const check = (event: BrokerEvent): string[] => {
+      const r = run([event]);
+      expect(r.status).toBe('blocked');
+      return r.issues.map((i) => `${i.code}:${i.params['field']}`);
+    };
+    expect(check(interest('N17', '2026-02-01', eur('0'))).sort()).toEqual(['missing-field:gross']);
+    expect(check(interest('N18', '2026-02-01', eur('-1.00')))).toEqual(['missing-field:gross']);
+    expect(
+      check(ev('N19', 'INTEREST', '2026-02-01', { instrument: PAYER, interestKind: 'broker-cash' })),
+    ).toEqual(['missing-field:gross']);
+    expect(check(interest('N20', '2026-02-01', eur('1.00'), { instrument: undefined }))).toEqual([
+      'missing-field:instrument',
+    ]);
+    expect(check(interest('N21', '2026-02-01', eur('1.00'), { interestKind: undefined }))).toEqual([
+      'missing-field:interestKind',
+    ]);
+    expect(check(interest('N22', '2026-02-01', eur('1.00'), { taxWithheld: eur('-0.10') }))).toEqual([
+      'missing-field:taxWithheld',
+    ]);
+    expect(check(interest('N23', '2026-02-01', eur('1.00'), { taxWithheld: usd('0.10') }))).toEqual([
+      'missing-field:taxWithheld',
+    ]);
+  });
+
+  it('blocks when the rate of the payment day is missing', () => {
+    const r = run([interest('N24', '2026-03-01', usd('1.00'))]);
+    expect(r.status).toBe('blocked');
+    expect(r.issues.map((i) => i.code)).toEqual(['missing-rate']);
   });
 });
 

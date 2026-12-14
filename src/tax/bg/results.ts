@@ -1,4 +1,4 @@
-import type { Instrument, Money, SourceRef } from '../../core/events';
+import type { Instrument, InterestKind, Money, SourceRef } from '../../core/events';
 import type { Issue } from '../../core/issues';
 import type { Conversion } from './conversion';
 import type { LevaCostRounding, OpenQuestionId } from './openQuestions';
@@ -72,6 +72,35 @@ export interface DividendRow {
   items: DividendItem[];
 }
 
+export interface InterestItem {
+  eventId: string;
+  source: SourceRef;
+  date: string;
+  payer: Instrument;
+  kind: InterestKind;
+  gross: Conversion;
+  tax?: Conversion; // only when taxWithheld > 0
+}
+
+/** Appendix 6, Part I, code 603. */
+export interface Appendix6Interest {
+  code: '603';
+  gross: FieldValue; // sum of taxable items' euro, 2 dp; contributors = event ids
+  items: InterestItem[];
+}
+
+/** Appendix 9, Part II: one row per payer country, interest with foreign tax only. */
+export interface InterestCreditRow {
+  country: string;
+  incomeCode: '603';
+  methodCode: '1';
+  gross: string;
+  foreignTax: string;
+  bgTax: string;
+  allowedCredit: string; // all 2 dp
+  items: InterestItem[];
+}
+
 export interface OpenQuestionUse {
   id: OpenQuestionId;
   option: string;
@@ -104,6 +133,8 @@ export type CalcResult =
       sales: SaleDetail[];
       appendix8Part1: HoldingRow[];
       appendix8Part3: DividendRow[];
+      appendix6: Appendix6Interest;
+      appendix9Part2: InterestCreditRow[];
       openQuestionsUsed: OpenQuestionUse[];
       levaRoundingImpact: LevaRoundingImpact[]; // the two other policies
     };

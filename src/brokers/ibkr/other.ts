@@ -1,5 +1,5 @@
 import { Dec } from '../../core/decimal';
-import type { BrokerEvent, InstrumentKind } from '../../core/events';
+import type { BrokerEvent, Instrument, InstrumentKind, InterestKind } from '../../core/events';
 import type { Issue } from '../../core/issues';
 import { rowIssue } from '../shared/issues';
 import { BROKER, parseIsoDate, parseNumber } from './sections';
@@ -124,23 +124,115 @@ function cashRow(
   return { date, currency, amount: new Dec(amount) };
 }
 
-/** Interest: credit interest is INTEREST (the engine stops on it in the tax year), debit interest is a FEE. */
-export function readInterest(file: string, rows: SectionRow[]): Output {
+const CREDIT_INTEREST = /credit interest/i;
+const LENDING_INTEREST = /syep|securities lent/i;
+/** The payer of interest: the broker, not a security. No country: the legal entity depends on the user's account. */
+const PAYER: Instrument = { symbol: 'INTERACTIVE BROKERS', name: 'Interactive Brokers', kind: 'other' };
+
+/** A Withholding Tax row about interest (for example "Withholding @ 20% on Credit Interest for Mar-2026"). */
+export function isInterestTaxRow(r: SectionRow): boolean {
+  return CREDIT_INTEREST.test(r.cells['Description'] ?? '');
+}
+
+interface InterestGroup {
+  currency: string;
+  date: string;
+  kind: InterestKind;
+  sum: Dec;
+  first: SectionRow;
+}
+
+/**
+ * Interest section: credit interest and securities-lending income are INTEREST (summed per currency, date and kind;
+ * one event per group, source = first row), debit interest is a FEE. `taxRows` are the withholding rows about credit
+ * interest; their sum per currency and date is attached to the broker-cash interest of the same currency and date.
+ */
+export function readInterest(file: string, rows: SectionRow[], taxRows: SectionRow[] = []): Output {
   const events: BrokerEvent[] = [];
   const issues: Issue[] = [];
+  const groups = new Map<string, InterestGroup>();
+  const invalidAmount = (r: SectionRow, value: string): void => {
+    issues.push(rowIssue(BROKER, 'invalid-value', file, r.line, { column: 'Amount', value }));
+  };
   for (const r of rows) {
+    if (r.cells['Description'] === undefined) {
+      issues.push(
+        rowIssue(BROKER, 'header-mismatch', file, r.headerLine, {
+          file,
+          missing: 'Description',
+          unexpected: '',
+        }),
+      );
+      break;
+    }
     const c = cashRow(file, r, 'Date', issues);
     if (c === null) continue;
+    const description = r.cells['Description'] as string;
     const base = {
       id: `${BROKER}:${file}:${r.line}`,
       source: { broker: BROKER, file, row: r.line },
       time: c.date,
     };
+    const lending = LENDING_INTEREST.test(description);
     if (c.amount.isNegative()) {
+      if (lending || CREDIT_INTEREST.test(description)) {
+        invalidAmount(r, c.amount.toFixed());
+        continue;
+      }
       events.push({ ...base, type: 'FEE', fees: { amount: c.amount.abs().toFixed(), currency: c.currency } });
-    } else {
-      events.push({ ...base, type: 'INTEREST', net: { amount: c.amount.toFixed(), currency: c.currency } });
+      continue;
     }
+    if (c.amount.isZero()) continue;
+    const kind: InterestKind = lending ? 'securities-lending' : 'broker-cash';
+    const key = JSON.stringify([c.currency, c.date, kind]);
+    const group = groups.get(key);
+    if (group) group.sum = group.sum.plus(c.amount);
+    else groups.set(key, { currency: c.currency, date: c.date, kind, sum: c.amount, first: r });
+  }
+
+  // Tax withheld on credit interest, summed per currency and date (IBKR repostings net out).
+  const taxGroups = new Map<string, { currency: string; date: string; sum: Dec; first: SectionRow }>();
+  for (const r of taxRows) {
+    const c = cashRow(file, r, 'Date', issues);
+    if (c === null) continue;
+    const key = JSON.stringify([c.currency, c.date]);
+    const group = taxGroups.get(key);
+    if (group) group.sum = group.sum.plus(c.amount);
+    else taxGroups.set(key, { currency: c.currency, date: c.date, sum: c.amount, first: r });
+  }
+  const matched = new Set<string>();
+  for (const g of groups.values()) {
+    const event: BrokerEvent = {
+      id: `${BROKER}:${file}:${g.first.line}`,
+      source: { broker: BROKER, file, row: g.first.line },
+      type: 'INTEREST',
+      time: g.date,
+      instrument: PAYER,
+      gross: { amount: g.sum.toFixed(), currency: g.currency },
+      interestKind: g.kind,
+    };
+    const taxKey = JSON.stringify([g.currency, g.date]);
+    const tax = g.kind === 'broker-cash' ? taxGroups.get(taxKey) : undefined;
+    if (tax) {
+      matched.add(taxKey);
+      if (tax.sum.greaterThan(0)) {
+        invalidAmount(tax.first, tax.sum.toFixed());
+        continue;
+      }
+      if (!tax.sum.isZero())
+        event.taxWithheld = { amount: tax.sum.negated().toFixed(), currency: g.currency };
+    }
+    events.push(event);
+  }
+  for (const [key, g] of taxGroups) {
+    if (matched.has(key) || g.sum.isZero()) continue;
+    issues.push(
+      rowIssue(BROKER, 'ibkr-interest-tax-unmatched', file, g.first.line, {
+        date: g.date,
+        currency: g.currency,
+        amount: g.sum.toFixed(),
+      }),
+    );
   }
   return { events, issues };
 }

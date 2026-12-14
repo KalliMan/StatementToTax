@@ -4,11 +4,20 @@ import { Dec } from '../../core/decimal';
 import type { Conversion } from '../../tax/bg/conversion';
 import { EUR_BGN } from '../../tax/bg/rules';
 import type { SourceRef } from '../../core/events';
-import type { DividendRow, HoldingRow, SaleDetail } from '../../tax/bg/results';
+import type {
+  DividendRow,
+  HoldingRow,
+  InterestCreditRow,
+  InterestItem,
+  SaleDetail,
+} from '../../tax/bg/results';
 import type { OkCalcResult } from './resultSections';
 
-/** Keys of `m.explain` that are lines (the two country source names are parts of a line). */
-export type ExplainKey = Exclude<keyof Messages['explain'], 'countryFromFile' | 'countryFromUser'>;
+/** Keys of `m.explain` that are lines (the country source names and the interest kinds are parts of a line). */
+export type ExplainKey = Exclude<
+  keyof Messages['explain'],
+  'countryFromFile' | 'countryFromUser' | 'interestKindBrokerCash' | 'interestKindLending'
+>;
 
 export interface ExplainLine {
   key: ExplainKey;
@@ -198,6 +207,54 @@ function dividendLines(row: DividendRow, field: string, options: ExplainOptions)
   }
 }
 
+/** The payment: who paid, when, what kind and how much (with the tax withheld when the line is for Appendix 9). */
+function interestItemLines(item: InterestItem, withTax: boolean): ExplainLine[] {
+  const params = {
+    payer: item.payer.name ?? item.payer.symbol,
+    date: item.date,
+    kind: item.kind,
+    gross: item.gross.original.amount,
+    currency: item.gross.original.currency,
+  };
+  return [
+    withTax && item.tax
+      ? line('interestWithTax', { ...params, tax: item.tax.original.amount })
+      : line('interest', params),
+    ...conversionLines(item.gross),
+    ...(withTax && item.tax ? conversionLines(item.tax) : []),
+    sourceLine(item.source),
+  ];
+}
+
+function appendix6Lines(result: OkCalcResult, field: string): ExplainLine[] {
+  if (field !== 'gross') return [];
+  const { items, gross } = result.appendix6;
+  return [
+    ...items.flatMap((item) => interestItemLines(item, false)),
+    line('interestSum', { count: String(items.length), total: gross.value }),
+  ];
+}
+
+function interestCreditLines(row: InterestCreditRow, field: string, options: ExplainOptions): ExplainLine[] {
+  switch (field) {
+    case 'country': {
+      const payer = row.items[0]?.payer.symbol ?? '';
+      return [countryLine(payer, options)];
+    }
+    case 'gross':
+    case 'foreignTax':
+    case 'bgTax':
+    case 'allowedCredit':
+      return [
+        ...row.items.flatMap((item) => interestItemLines(item, true)),
+        line('interestBgTax', { gross: row.gross, bgTax: row.bgTax }),
+        line('credit', { foreignTax: row.foreignTax, bgTax: row.bgTax, credit: row.allowedCredit }),
+      ];
+    default:
+      return [];
+  }
+}
+
 /** Splits 'app8p1.<instrument key>.<field>' at the first and the last dot (a symbol may contain dots). */
 function splitRowId(fieldId: string): { key: string; field: string } | null {
   const first = fieldId.indexOf('.');
@@ -213,6 +270,7 @@ export function explainField(
   options: ExplainOptions = {},
 ): ExplainLine[] {
   if (fieldId.startsWith('app5.')) return appendix5Lines(result, fieldId.slice('app5.'.length));
+  if (fieldId.startsWith('app6.')) return appendix6Lines(result, fieldId.slice(fieldId.lastIndexOf('.') + 1));
   const row = splitRowId(fieldId);
   if (row === null) return [];
   if (fieldId.startsWith('app8p1.')) {
@@ -222,6 +280,10 @@ export function explainField(
   if (fieldId.startsWith('app8p3.')) {
     const dividend = result.appendix8Part3.find((d) => d.instrumentKey === row.key);
     return dividend ? dividendLines(dividend, row.field, options) : [];
+  }
+  if (fieldId.startsWith('app9p2.')) {
+    const credit = result.appendix9Part2.find((r) => r.country === row.key);
+    return credit ? interestCreditLines(credit, row.field, options) : [];
   }
   return [];
 }

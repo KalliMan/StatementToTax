@@ -2,14 +2,16 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { bg } from '../../i18n/bg';
 import { en } from '../../i18n/en';
 import { explainField } from './explain';
-import { fixtureResult } from './fixtureResult';
+import { fixtureResult, fixtureResultWithInterest } from './fixtureResult';
 import { renderExplainLine } from './renderExplain';
 import type { OkCalcResult } from './resultSections';
 
 let result: OkCalcResult;
+let withInterest: OkCalcResult;
 
 beforeAll(async () => {
   result = await fixtureResult();
+  withInterest = await fixtureResultWithInterest();
 });
 
 describe('explainField', () => {
@@ -81,6 +83,82 @@ describe('explainField', () => {
     expect(explainField(result, 'app8p1.US0378331005.kind')).toEqual([]);
     expect(explainField(result, 'app8p1.XX.costEur')).toEqual([]);
     expect(explainField(result, 'nonsense')).toEqual([]);
+  });
+});
+
+describe('explainField, interest', () => {
+  it('explains Appendix 6 payment by payment, then the sum', () => {
+    const lines = explainField(withInterest, 'app6.603.gross');
+    expect(lines.map((l) => l.key)).toEqual([
+      'interest',
+      'convertEur',
+      'source',
+      'interest',
+      'source',
+      'interest',
+      'source',
+      'interestSum',
+    ]);
+    expect(lines[0]?.params).toMatchObject({
+      payer: 'Broker X',
+      date: '2026-01-12',
+      kind: 'broker-cash',
+      gross: '10.00',
+      currency: 'USD',
+    });
+    expect(lines[1]?.params).toMatchObject({ rate: '1.1692', rateDate: '2026-01-12', currency: 'USD' });
+    expect(lines[2]?.params).toEqual({ file: 'interest.csv', row: '3' });
+    expect(lines[5]?.params['kind']).toBe('securities-lending');
+    expect(lines.at(-1)).toEqual({
+      key: 'interestSum',
+      params: { count: '3', total: withInterest.appendix6.gross.value },
+    });
+  });
+
+  it('explains the Appendix 9 fields with the tax withheld, the 10% and the credit', () => {
+    for (const field of ['gross', 'foreignTax', 'bgTax', 'allowedCredit']) {
+      const lines = explainField(withInterest, `app9p2.IE.${field}`);
+      expect(
+        lines.map((l) => l.key),
+        field,
+      ).toEqual(['interestWithTax', 'convertEur', 'convertEur', 'source', 'interestBgTax', 'credit']);
+    }
+    const lines = explainField(withInterest, 'app9p2.IE.allowedCredit');
+    expect(lines.find((l) => l.key === 'interestBgTax')?.params).toEqual({ gross: '8.55', bgTax: '0.86' });
+    expect(lines.at(-1)?.params).toEqual({ foreignTax: '1.71', bgTax: '0.86', credit: '0.86' });
+  });
+
+  it('says where the country comes from, and gives nothing for codes or unknown rows', () => {
+    expect(explainField(withInterest, 'app9p2.IE.country')).toEqual([
+      { key: 'countrySource', params: { source: 'file' } },
+    ]);
+    expect(explainField(withInterest, 'app9p2.IE.country', { userCountrySymbols: ['BROKERX'] })).toEqual([
+      { key: 'countrySource', params: { source: 'user' } },
+    ]);
+    expect(explainField(withInterest, 'app9p2.IE.incomeCode')).toEqual([]);
+    expect(explainField(withInterest, 'app9p2.XX.gross')).toEqual([]);
+    expect(explainField(withInterest, 'app6.603.other')).toEqual([]);
+  });
+
+  it('writes the interest lines in both languages', () => {
+    const lines = explainField(withInterest, 'app9p2.IE.gross');
+    expect(renderExplainLine(lines[0]!, bg, 'bg')).toBe(
+      'Broker X, лихва от 12.01.2026 (пари по сметката): бруто 10,00 USD, удържан данък 2,00 USD',
+    );
+    expect(renderExplainLine(lines[0]!, en, 'en')).toBe(
+      'Broker X, interest of 12.01.2026 (cash in the account): gross 10.00 USD, tax withheld 2.00 USD',
+    );
+    expect(
+      renderExplainLine(
+        lines.find((l) => l.key === 'interestBgTax')!,
+        bg,
+        'bg',
+      ),
+    ).toBe('10% от 8,55 € = 0,86 €');
+    const sum = explainField(withInterest, 'app6.603.gross').at(-1)!;
+    expect(renderExplainLine(sum, en, 'en')).toBe(
+      `Sum of the interest in euro (payments: 3) = ${withInterest.appendix6.gross.value} €`,
+    );
   });
 });
 

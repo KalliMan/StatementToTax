@@ -6,7 +6,10 @@ export type OpenQuestionId =
   | 'etf-in-appendix8'
   | 'sale-fees'
   | 'employee-share-cost'
-  | 'revolut-dividend-gross';
+  | 'revolut-dividend-gross'
+  | 'broker-interest-taxable'
+  | 'lending-interest-code'
+  | 'interest-credit-cap';
 
 export interface OpenQuestion {
   id: OpenQuestionId;
@@ -27,6 +30,13 @@ export const openQuestions: readonly OpenQuestion[] = [
     defaultOption: 'derive-from-withholding-ratio',
     options: ['derive-from-withholding-ratio'],
   },
+  {
+    id: 'broker-interest-taxable',
+    defaultOption: 'taxable-603',
+    options: ['taxable-603', 'exempt-eu-bank-deposit'],
+  },
+  { id: 'lending-interest-code', defaultOption: 'code-603', options: ['code-603', 'code-606'] },
+  { id: 'interest-credit-cap', defaultOption: 'bulgarian-tax', options: ['bulgarian-tax', 'treaty-rate'] },
 ];
 
 export type LevaCostRounding = 'bgn-per-lot' | 'eur-per-lot' | 'none';

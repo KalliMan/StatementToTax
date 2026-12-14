@@ -16,8 +16,10 @@ export function FormMirror({ section }: { section: ResultSection }) {
 
   const heading = {
     app5: [headings.app5, format(headings.app5Sub, { code })],
+    app6: [headings.app6, format(headings.app6Sub, { code })],
     app8p1: [headings.app8p1, format(headings.app8p1Sub, { year: config.taxYear })],
     app8p3: [headings.app8p3, headings.app8p3Sub],
+    app9p2: [headings.app9p2, headings.app9p2Sub],
   }[section.id];
 
   return (

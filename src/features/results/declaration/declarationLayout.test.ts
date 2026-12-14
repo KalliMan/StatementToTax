@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { Dec, dec, fmt2 } from '../../../core/decimal';
 import { bg } from '../../../i18n/bg';
 import { en } from '../../../i18n/en';
-import { fixtureResult } from '../fixtureResult';
+import { fixtureResult, fixtureResultWithInterest } from '../fixtureResult';
 import { buildSections, visibleSections, type OkCalcResult } from '../resultSections';
 import {
   buildDeclaration,
@@ -13,6 +13,7 @@ import {
 } from './declarationLayout';
 
 let result: OkCalcResult;
+let withInterest: OkCalcResult;
 
 const pagesOf = (r: OkCalcResult): DeclPage[] => buildDeclaration(r, visibleSections(r, buildSections(r)));
 const tableOf = (pages: DeclPage[], id: DeclTable['id']): DeclTable => {
@@ -26,6 +27,82 @@ const cellsOf = (table: DeclTable, rowId: string): DeclCell[] =>
 
 beforeAll(async () => {
   result = await fixtureResult();
+  withInterest = await fixtureResultWithInterest();
+});
+
+describe('buildDeclaration, interest pages', () => {
+  it('puts the pages in the order 5, 6, 8, 9', () => {
+    const pages = pagesOf(withInterest);
+    expect(pages.map((p) => p.id)).toEqual(['app5', 'app6', 'app8', 'app9']);
+    expect(pages.map((p) => p.formNumber)).toEqual(['2051', '2061', '2081', '2091']);
+    expect(pages.map((p) => p.appendixNumber)).toEqual(['5', '6', '8', '9']);
+  });
+
+  it('fills the one row of Appendix 6 with code 603 and the copyable amount', () => {
+    const table = tableOf(pagesOf(withInterest), 'app6p1');
+    expect(table.rows).toHaveLength(1);
+    expect(cellsOf(table, 'row1')).toEqual([
+      { kind: 'fixed', text: '1' },
+      { kind: 'fixed', text: '603' },
+      { kind: 'field', fieldId: 'app6.603.gross' },
+    ]);
+  });
+
+  it('fills Appendix 9 Part II with ten columns, blank expenses, computed taxable income and the credit total', () => {
+    const table = tableOf(pagesOf(withInterest), 'app9p2');
+    expect(table.columns).toHaveLength(10);
+    const [row] = table.rows;
+    expect(row?.cells).toEqual([
+      { kind: 'fixed', text: '1' },
+      { kind: 'field', fieldId: 'app9p2.IE.country' },
+      { kind: 'field', fieldId: 'app9p2.IE.incomeCode' },
+      { kind: 'field', fieldId: 'app9p2.IE.methodCode' },
+      { kind: 'field', fieldId: 'app9p2.IE.gross' },
+      { kind: 'blank' },
+      { kind: 'computed', value: '8.55' },
+      { kind: 'field', fieldId: 'app9p2.IE.foreignTax' },
+      { kind: 'field', fieldId: 'app9p2.IE.bgTax' },
+      { kind: 'field', fieldId: 'app9p2.IE.allowedCredit' },
+    ]);
+    expect(table.rows.at(-1)).toEqual({
+      id: 'total',
+      variant: 'total',
+      cells: [
+        { kind: 'label', textKey: 'app9.part2Total', span: 9 },
+        { kind: 'computed', value: '0.86' },
+      ],
+    });
+  });
+
+  it('makes the spans add up and resolves every text key in both languages', () => {
+    for (const page of pagesOf(withInterest)) {
+      const keys = [
+        page.titleKey,
+        page.subtitleKey,
+        ...page.tables.flatMap((t) => [
+          ...t.titleKeys,
+          ...t.footnoteKeys,
+          ...t.columns.map((c) => c.labelKey),
+          ...t.rows.flatMap((r) => r.cells.flatMap((c) => (c.kind === 'label' ? [c.textKey] : []))),
+        ]),
+      ];
+      for (const m of [bg, en])
+        for (const key of keys) expect(declText(m, key).length, key).toBeGreaterThan(0);
+      for (const table of page.tables) {
+        for (const row of table.rows) {
+          expect(
+            row.cells.reduce((sum, cell) => sum + spanOf(cell), 0),
+            `${table.id} ${row.id}`,
+          ).toBe(table.columns.length);
+        }
+      }
+    }
+  });
+
+  it('leaves out Appendix 9 when no interest had foreign tax', () => {
+    const noCredit: OkCalcResult = { ...withInterest, appendix9Part2: [] };
+    expect(pagesOf(noCredit).map((p) => p.id)).toEqual(['app5', 'app6', 'app8']);
+  });
 });
 
 describe('buildDeclaration', () => {

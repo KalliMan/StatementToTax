@@ -30,8 +30,11 @@ Withholding Tax,Header,Currency,Date,Description,Amount,Code
 Withholding Tax,Data,USD,2026-03-15,ACME(US0000000001) Cash Dividend USD 0.60 per Share - US Tax,-0.54,
 Withholding Tax,Data,USD,2026-03-15,ACME(US0000000001) Cash Dividend USD 0.60 per Share - US Tax,0.54,
 Withholding Tax,Data,USD,2026-03-15,ACME(US0000000001) Cash Dividend USD 0.60 per Share - US Tax,-0.54,
+Withholding Tax,Data,USD,2026-03-31,Withholding @ 20% on Credit Interest for Mar-2026,-0.1,
 Interest,Header,Currency,Date,Description,Amount
 Interest,Data,USD,2026-03-02,USD Debit Interest for Feb-2026,-1.2
+Interest,Data,USD,2026-03-31,USD Credit Interest for Mar-2026,0.5
+Interest,Data,USD,2026-04-30,USD IBKR Managed Securities (SYEP) Interest for Apr-2026,0.25
 Financial Instrument Information,Header,Asset Category,Symbol,Description,Conid,Security ID,Underlying,Listing Exch,Multiplier,Type,Code
 Financial Instrument Information,Data,Stocks,ACME,ACME CORP,1,US0000000001,,NYSE,1,COMMON,
 Financial Instrument Information,Data,Stocks,BETA,BETA ETF,2,IE0000000002,,LSEETF,1,ETF,

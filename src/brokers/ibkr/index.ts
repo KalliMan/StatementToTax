@@ -9,6 +9,7 @@ import { readDividends } from './dividends';
 import {
   readCorporateActions,
   readDeposits,
+  isInterestTaxRow,
   readFees,
   readInstrumentInfo,
   readInterest,
@@ -122,15 +123,18 @@ function read(files: DetectedFile[], ctx: ReadContext): ReaderOutput {
 
     const lookup = readInstrumentInfo(section('Financial Instrument Information'));
     const trades = readTrades(file.name, section('Trades'), lookup);
+    // Withholding on credit interest has no ISIN in its description: it goes with the interest, the rest with dividends.
+    const withholding = section('Withholding Tax');
+    const interestTax = withholding.filter(isInterestTaxRow);
     const dividends = readDividends(
       file.name,
       section('Dividends'),
-      section('Withholding Tax'),
+      withholding.filter((r) => !isInterestTaxRow(r)),
       ctx.taxYear,
       lookup,
     );
     const actions = readCorporateActions(file.name, section('Corporate Actions'), lookup);
-    const interest = readInterest(file.name, section('Interest'));
+    const interest = readInterest(file.name, section('Interest'), interestTax);
     const deposits = readDeposits(file.name, section('Deposits & Withdrawals'));
     const fees = readFees(file.name, section('Fees'));
     for (const part of [trades, dividends, actions, interest, deposits, fees]) {

@@ -2,13 +2,14 @@ import { useLanguageContext } from '../../../contexts/language/useLanguageContex
 import { format } from '../../../i18n/format';
 import type { Messages } from '../../../i18n/bg';
 import { formatAmount } from '../../../lib/formatNumber';
+import type { AppendixRow } from '../beforeStartItems';
 import './illustrations.css';
 
 export type IllustrationKind = 'mainPart3' | 'mainRow18' | 'app5Part2';
 
 interface FormIllustrationProps {
   kind: IllustrationKind;
-  rows?: ('5' | '8')[]; // mainPart3: the rows that carry an X
+  rows?: AppendixRow[]; // mainPart3: the rows that carry an X
   row7?: string; // app5Part2: row 7 of Table 2, a 2-dp decimal string
 }
 
@@ -44,7 +45,8 @@ export function FormIllustration({ kind, rows = [], row7 }: FormIllustrationProp
             <tbody>
               {mainRowKeys.map((key, index) => {
                 const n = String(index + 1);
-                const formRow = key === 'r5' ? '5' : key === 'r8' ? '8' : null;
+                const formRow: AppendixRow | null =
+                  key === 'r5' ? '5' : key === 'r6' ? '6' : key === 'r8' ? '8' : key === 'r9' ? '9' : null;
                 const marked = formRow !== null && rows.includes(formRow);
                 return (
                   <tr key={key} className={marked ? 'is-marked' : 'is-dimmed'}>

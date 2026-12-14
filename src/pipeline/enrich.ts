@@ -105,7 +105,7 @@ function compareEvents(
 
 /**
  * Instruments without a country that the engine will need it for: a non-zero quantity at 31 December of the tax
- * year, or a dividend in the tax year. Each one gets a suggested country when the SEC table (if given) or the ISIN
+ * year, a dividend in the tax year, or interest in the tax year with foreign tax withheld. Each one gets a suggested country when the SEC table (if given) or the ISIN
  * prefix offers one; the user still has to accept it.
  */
 export function instrumentsNeedingCountry(
@@ -151,6 +151,15 @@ export function instrumentsNeedingCountry(
         }
       } else if (isDecimal(event.quantityAfter)) quantities.set(key, dec(event.quantityAfter));
     } else if (event.type === 'DIVIDEND' && yearOf(date) === taxYear) {
+      needed.add(key);
+    } else if (
+      // Interest needs the payer's country only when foreign tax was withheld (Appendix 9 is per country).
+      event.type === 'INTEREST' &&
+      yearOf(date) === taxYear &&
+      event.taxWithheld !== undefined &&
+      isDecimal(event.taxWithheld.amount) &&
+      dec(event.taxWithheld.amount).greaterThan(0)
+    ) {
       needed.add(key);
     }
   }

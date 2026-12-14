@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import ibkr2025Text from '../brokers/ibkr/fixtures/activity-2025.csv?raw';
+import ibkr2026Text from '../brokers/ibkr/fixtures/activity-2026.csv?raw';
 import statementText from '../brokers/revolut/fixtures/account-statement.csv?raw';
 import pnlUsdText from '../brokers/revolut/fixtures/pnl-usd.csv?raw';
 import {
@@ -448,6 +450,42 @@ describe('enrich', () => {
   });
 });
 
+describe('interest through the pipeline (Interactive Brokers fixtures)', () => {
+  const files = [
+    { name: 'a25.csv', bytes: encode(ibkr2025Text) },
+    { name: 'a26.csv', bytes: encode(ibkr2026Text) },
+  ];
+
+  it('asks for the country of the payer because tax was withheld on the credit interest', async () => {
+    const prepared = prepare(files, 2026);
+    expect(prepared.issues.filter((i) => i.severity === 'blocking')).toEqual([]);
+    const outcome = await compute(prepared, { countries: {} });
+    expect(outcome.status).toBe('needs-input');
+    if (outcome.status !== 'needs-input') return;
+    expect(outcome.countryQuestions.map((q) => q.symbol)).toContain('INTERACTIVE BROKERS');
+  });
+
+  it('fills Appendix 6 and Appendix 9 Part II once the country is answered', async () => {
+    const outcome = await compute(prepare(files, 2026), {
+      countries: { 'INTERACTIVE BROKERS': 'IE', ACME: 'US', BETA: 'IE', GAMMA: 'US' },
+    });
+    expect(outcome.status).toBe('ok');
+    if (outcome.status !== 'ok') return;
+    const { appendix6, appendix9Part2, openQuestionsUsed } = outcome.result;
+    expect(appendix6.items.map((i) => [i.source.row, i.kind])).toEqual([
+      [36, 'broker-cash'],
+      [37, 'securities-lending'],
+    ]);
+    expect(appendix6.items.every((i) => i.payer.name === 'Interactive Brokers')).toBe(true);
+    expect(appendix9Part2).toHaveLength(1);
+    expect(appendix9Part2[0]).toMatchObject({ country: 'IE', incomeCode: '603', methodCode: '1' });
+    expect(appendix9Part2[0]?.items.map((i) => i.source.row)).toEqual([36]);
+    expect(openQuestionsUsed.map((q) => q.id)).toEqual(
+      expect.arrayContaining(['broker-interest-taxable', 'lending-interest-code', 'interest-credit-cap']),
+    );
+  });
+});
+
 describe('instrumentsNeedingCountry', () => {
   const event = (
     id: string,
@@ -534,6 +572,37 @@ describe('instrumentsNeedingCountry', () => {
       event('e1', 'DIVIDEND', '2026-03-05', { instrument: { symbol: 'D' }, gross: eur, taxWithheld: eur }),
     ];
     expect(instrumentsNeedingCountry(events, 2026)).toEqual([{ symbol: 'D' }]);
+  });
+
+  it('needs the country of an interest payer only when foreign tax was withheld in the tax year', () => {
+    const payer = { symbol: 'BROKERX', name: 'Broker X', kind: 'other' as const };
+    const interest = (id: string, time: string, tax: string): BrokerEvent =>
+      event(id, 'INTEREST', time, {
+        instrument: payer,
+        gross: eur,
+        taxWithheld: { amount: tax, currency: 'EUR' },
+        interestKind: 'broker-cash',
+      });
+    expect(instrumentsNeedingCountry([interest('e1', '2026-03-05', '0')], 2026)).toEqual([]);
+    expect(
+      instrumentsNeedingCountry(
+        [event('e1', 'INTEREST', '2026-03-05', { instrument: payer, gross: eur })],
+        2026,
+      ),
+    ).toEqual([]);
+    expect(instrumentsNeedingCountry([interest('e1', '2025-03-05', '0.2')], 2026)).toEqual([]);
+    expect(instrumentsNeedingCountry([interest('e1', '2026-03-05', '0.2')], 2026)).toEqual([
+      { symbol: 'BROKERX', name: 'Broker X' },
+    ]);
+    expect(
+      instrumentsNeedingCountry(
+        [interest('e1', '2026-03-05', '0.2')].map((e) => ({
+          ...e,
+          instrument: { ...payer, country: 'IE' },
+        })),
+        2026,
+      ),
+    ).toEqual([]);
   });
 
   it('applies a split ratio before the other events of the same day, so a sale of all new shares leaves none', () => {

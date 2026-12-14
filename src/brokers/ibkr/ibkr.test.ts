@@ -94,7 +94,7 @@ describe('IBKR reader, two consecutive annual statements', () => {
       ['ibkr:a25.csv:14', 'BUY', 'ACME'],
       ['ibkr:a25.csv:16', 'BUY', 'BETA'],
       ['ibkr:a25.csv:20', 'CASH', undefined],
-      ['ibkr:a25.csv:32', 'INTEREST', undefined],
+      ['ibkr:a25.csv:32', 'INTEREST', 'INTERACTIVE BROKERS'],
       ['ibkr:a25.csv:11', 'CASH', undefined],
       ['ibkr:a26.csv:10', 'SELL', 'ACME'],
       ['ibkr:a26.csv:12', 'SELL', 'BETA'],
@@ -103,7 +103,9 @@ describe('IBKR reader, two consecutive annual statements', () => {
       ['ibkr:a26.csv:24', 'DIVIDEND', 'ACME'],
       ['ibkr:a26.csv:27', 'DIVIDEND', 'BETA'],
       ['ibkr:a26.csv:17', 'SPLIT', 'GAMMA'],
-      ['ibkr:a26.csv:34', 'FEE', undefined],
+      ['ibkr:a26.csv:35', 'FEE', undefined],
+      ['ibkr:a26.csv:36', 'INTEREST', 'INTERACTIVE BROKERS'],
+      ['ibkr:a26.csv:37', 'INTEREST', 'INTERACTIVE BROKERS'],
       ['ibkr:a26.csv:7', 'FEE', undefined],
     ]);
   });
@@ -141,7 +143,12 @@ describe('IBKR reader, two consecutive annual statements', () => {
       kind: 'etf',
     });
     expect(eventOf(out, 'ibkr:a26.csv:10').instrument?.kind).toBe('share');
-    expect(out.instruments.map((i) => i.symbol).sort()).toEqual(['ACME', 'BETA', 'GAMMA']);
+    expect(out.instruments.map((i) => i.symbol).sort()).toEqual([
+      'ACME',
+      'BETA',
+      'GAMMA',
+      'INTERACTIVE BROKERS',
+    ]);
   });
 
   it('nets a dividend reversal and repost, and the same for the tax', () => {
@@ -167,8 +174,16 @@ describe('IBKR reader, two consecutive annual statements', () => {
   });
 
   it('reads interest and fees: credit interest is INTEREST, charges are FEE', () => {
-    expect(eventOf(out, 'ibkr:a25.csv:32').net).toEqual({ amount: '0.5', currency: 'USD' });
-    expect(eventOf(out, 'ibkr:a26.csv:34').fees).toEqual({ amount: '1.2', currency: 'USD' });
+    const early = eventOf(out, 'ibkr:a25.csv:32');
+    expect(early.gross).toEqual({ amount: '0.5', currency: 'USD' });
+    expect(early.interestKind).toBe('broker-cash');
+    expect(early.taxWithheld).toBeUndefined();
+    expect(early.instrument).toEqual({
+      symbol: 'INTERACTIVE BROKERS',
+      name: 'Interactive Brokers',
+      kind: 'other',
+    });
+    expect(eventOf(out, 'ibkr:a26.csv:35').fees).toEqual({ amount: '1.2', currency: 'USD' });
     expect(eventOf(out, 'ibkr:a26.csv:7').fees).toEqual({ amount: '4.5', currency: 'USD' });
   });
 });
@@ -233,6 +248,92 @@ describe('IBKR reader, trades', () => {
       9,
       'Comm/Fee',
     ]);
+  });
+});
+
+describe('IBKR reader, interest', () => {
+  const out = read(both);
+
+  it('reads credit interest with the tax withheld on it, and lending income without', () => {
+    expect(blocking(out)).toEqual([]);
+    const credit = eventOf(out, 'ibkr:a26.csv:36');
+    expect(credit.type).toBe('INTEREST');
+    expect(credit.time).toBe('2026-03-31');
+    expect(credit.gross).toEqual({ amount: '0.5', currency: 'USD' });
+    expect(credit.taxWithheld).toEqual({ amount: '0.1', currency: 'USD' });
+    expect(credit.interestKind).toBe('broker-cash');
+    const lending = eventOf(out, 'ibkr:a26.csv:37');
+    expect(lending.gross).toEqual({ amount: '0.25', currency: 'USD' });
+    expect(lending.taxWithheld).toBeUndefined();
+    expect(lending.interestKind).toBe('securities-lending');
+  });
+
+  it('does not treat the interest withholding as a dividend tax', () => {
+    const dividends = out.events.filter((e) => e.type === 'DIVIDEND');
+    expect(dividends.map((e) => e.taxWithheld?.amount)).toEqual(['0.54', '0']);
+  });
+
+  it('sums several credit rows and their tax of one currency and date into one event', () => {
+    const text = activity2026
+      .replace(
+        'Interest,Data,USD,2026-03-31,USD Credit Interest for Mar-2026,0.5',
+        'Interest,Data,USD,2026-03-31,USD Credit Interest for Mar-2026,0.5\nInterest,Data,USD,2026-03-31,USD Credit Interest for Mar-2026,0.3',
+      )
+      .replace(
+        'Withholding Tax,Data,USD,2026-03-31,Withholding @ 20% on Credit Interest for Mar-2026,-0.1,',
+        'Withholding Tax,Data,USD,2026-03-31,Withholding @ 20% on Credit Interest for Mar-2026,-0.1,\nWithholding Tax,Data,USD,2026-03-31,Withholding @ 20% on Credit Interest for Mar-2026,-0.06,',
+      );
+    const o = read(both.slice(0, 1).concat([['a26.csv', text]]));
+    expect(blocking(o)).toEqual([]);
+    const credit = o.events.filter((e) => e.type === 'INTEREST' && e.time === '2026-03-31');
+    expect(credit.map((e) => [e.id, e.gross, e.taxWithheld])).toEqual([
+      [
+        'ibkr:a26.csv:37', // one more withholding row above shifts the interest rows by one
+        { amount: '0.8', currency: 'USD' },
+        { amount: '0.16', currency: 'USD' },
+      ],
+    ]);
+  });
+
+  it('stops on interest tax without interest of the same currency and date', () => {
+    const text = edit2026('Credit Interest for Mar-2026,0.5', null);
+    const o = read(both.slice(0, 1).concat([['a26.csv', text]]));
+    expect(blocking(o).map((i) => [i.code, i.source?.row, i.params])).toEqual([
+      ['ibkr-interest-tax-unmatched', 33, { date: '2026-03-31', currency: 'USD', amount: '-0.1' }],
+    ]);
+  });
+
+  it('stops on interest tax that sums positive', () => {
+    const text = activity2026.replace('Mar-2026,-0.1,', 'Mar-2026,0.1,');
+    const o = read(both.slice(0, 1).concat([['a26.csv', text]]));
+    expect(blocking(o).map((i) => [i.code, i.source?.row, i.params['column'], i.params['value']])).toEqual([
+      ['invalid-value', 33, 'Amount', '0.1'],
+    ]);
+  });
+
+  it('stops on negative credit or lending interest, and gives no event for exactly zero', () => {
+    const negative = edit2026(
+      'Credit Interest for Mar-2026,0.5',
+      'Interest,Data,USD,2026-03-31,USD Credit Interest for Mar-2026,-0.5',
+    );
+    expect(
+      blocking(read(both.slice(0, 1).concat([['a26.csv', negative]]))).map((i) => [
+        i.code,
+        i.params['column'],
+      ]),
+    ).toContainEqual(['invalid-value', 'Amount']);
+    const zero = edit2026(
+      '(SYEP)',
+      'Interest,Data,USD,2026-04-30,USD IBKR Managed Securities (SYEP) Interest for Apr-2026,0',
+    );
+    const o = read(both.slice(0, 1).concat([['a26.csv', zero]]));
+    expect(blocking(o)).toEqual([]);
+    expect(o.events.filter((e) => e.type === 'INTEREST' && e.time === '2026-04-30')).toEqual([]);
+  });
+
+  it('keeps interest of other years as events (the engine ignores them)', () => {
+    const o = read([['a25.csv', activity2025]], 2025);
+    expect(o.events.filter((e) => e.type === 'INTEREST').map((e) => e.time)).toEqual(['2025-12-31']);
   });
 });
 
@@ -347,7 +448,7 @@ describe('IBKR reader, corporate actions and sections', () => {
       blocking(out)
         .filter((i) => i.code === 'ibkr-section-not-supported')
         .map((i) => [i.source?.row, i.params['section']]),
-    ).toEqual([[40, 'Transfers']]);
+    ).toEqual([[43, 'Transfers']]);
   });
 
   it('ignores the informational sections even when they have odd rows', () => {
