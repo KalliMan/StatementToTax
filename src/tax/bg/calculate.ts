@@ -116,7 +116,7 @@ function prepare(events: BrokerEvent[], taxYear: number): { events: Prepared[]; 
     if (event.type === 'INTEREST' && date >= firstDay) {
       issues.push(issue('blocking', 'interest-not-supported', {}, event.source));
     }
-    for (const field of missingFields(event)) {
+    for (const field of missingFields(event, date >= firstDay)) {
       issues.push(issue('blocking', 'missing-field', { field }, event.source));
     }
     if (issues.length === before) valid.push(p);
@@ -124,8 +124,11 @@ function prepare(events: BrokerEvent[], taxYear: number): { events: Prepared[]; 
   return { events: valid, issues };
 }
 
-/** Fields that are required for the event type but absent or malformed. */
-function missingFields(e: BrokerEvent): string[] {
+/**
+ * Fields that are required for the event type but absent or malformed. A sale before the tax year only reduces the
+ * holding (its quantity is all the engine uses), so it needs no price.
+ */
+function missingFields(e: BrokerEvent, inTaxYear: boolean): string[] {
   const missing: string[] = [];
   const needInstrument = (): void => {
     if (!e.instrument || e.instrument.symbol.trim() === '') missing.push('instrument');
@@ -138,7 +141,9 @@ function missingFields(e: BrokerEvent): string[] {
     case 'SELL':
       needInstrument();
       if (!isPositive(e.quantity)) missing.push('quantity');
-      if (e.gross === undefined && e.price === undefined) missing.push('price');
+      if (e.gross === undefined && e.price === undefined && (e.type === 'BUY' || inTaxYear)) {
+        missing.push('price');
+      }
       optionalMoney('gross');
       optionalMoney('price');
       optionalMoney('fees');

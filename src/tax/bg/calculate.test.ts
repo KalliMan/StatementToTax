@@ -416,6 +416,36 @@ describe('calculate: warnings and holdings', () => {
     expect(r.sales).toEqual([]);
     expect(r.appendix8Part1[0]?.quantity).toBe('1');
   });
+
+  it('lets a sale before the tax year have no price: only its quantity reduces the holding', () => {
+    const r = ok(
+      run([
+        ev('Q3', 'BUY', '2025-12-01', { instrument: X, quantity: '5', price: usd('100'), gross: usd('500') }),
+        ev('Q4', 'SELL', '2025-12-20', { instrument: X, quantity: '2' }),
+      ]),
+    );
+    expect(r.sales).toEqual([]);
+    expect(r.issues).toEqual([]);
+    expect(r.appendix8Part1[0]?.quantity).toBe('3');
+  });
+
+  it('still blocks a sale in the tax year without a price (missing-field)', () => {
+    const noPrice = ev('Q5', 'SELL', '2026-01-12', { instrument: X, quantity: '1' });
+    const r = run([
+      ev('Q6', 'BUY', '2025-12-01', { instrument: X, quantity: '5', price: usd('100'), gross: usd('500') }),
+      noPrice,
+    ]);
+    expect(r.status).toBe('blocked');
+    expect(r.issues).toEqual([
+      { severity: 'blocking', code: 'missing-field', source: noPrice.source, params: { field: 'price' } },
+    ]);
+  });
+
+  it('still needs a price on a purchase before the tax year', () => {
+    const r = run([ev('Q7', 'BUY', '2025-12-01', { instrument: X, quantity: '5' })]);
+    expect(r.status).toBe('blocked');
+    expect(r.issues.map((i) => i.params)).toEqual([{ field: 'price' }]);
+  });
 });
 
 describe('requiredRates', () => {

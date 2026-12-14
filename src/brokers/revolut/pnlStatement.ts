@@ -111,7 +111,7 @@ export function parsePnlStatement(file: DetectedFile): PnlParseResult {
   type Section = { title: string; columns: readonly string[]; header: string[] | null; skip: boolean };
   let section: Section | null = null;
 
-  for (const row of parseCsv(file.text)) {
+  for (const row of parseCsv(file.text ?? '')) {
     const title = sectionTitle(row);
     if (title !== null) {
       const columns = title === SELLS_TITLE ? SELLS_COLUMNS : OTHER_INCOME_COLUMNS;

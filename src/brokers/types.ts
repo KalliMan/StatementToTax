@@ -11,7 +11,6 @@ export interface DecodedFile {
 export interface DetectedFile extends DecodedFile {
   brokerId: string;
   kind: string;
-  text: string;
 }
 
 export interface ReadContext {

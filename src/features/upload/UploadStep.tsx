@@ -54,7 +54,7 @@ export function UploadStep() {
               type="file"
               className="visually-hidden"
               multiple
-              accept=".csv,text/csv"
+              accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
               onChange={onChoose}
             />
           </label>

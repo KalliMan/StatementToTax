@@ -33,9 +33,9 @@ export const en: Messages = {
       'Purchases of {instrument} are in different currencies ({currencies}). This version does not mix currencies in one holding. Check the files.',
     'event-after-tax-year': 'An event dated {date} is after the end of the tax year and was skipped.',
     'file-is-pdf':
-      'The file {file} is a PDF. Download the statement as CSV (Revolut: Invest → More → Documents → Stocks → Account statement → CSV, period "All time").',
+      'The file {file} is a PDF. PDF files cannot be read. Download the CSV or Excel file described in step 1 for your broker.',
     'file-not-recognized':
-      "The file {file} was not recognised. Only CSV files in the format of the supported brokers' statements, as UTF-8 text, are supported. Download the statement again and do not edit it.",
+      "The file {file} was not recognised. Only CSV files (UTF-8 text) and Excel files (.xlsx) in the format of the supported brokers' statements are supported. Download the statement again and do not edit it.",
     'file-duplicate': 'The file {file} was uploaded more than once. The repeat was skipped.',
     'header-mismatch':
       'The header row of the file {file} does not match the expected format (missing: {missing}; unexpected: {unexpected}). Download the statement from the broker again and do not edit it.',
@@ -55,6 +55,20 @@ export const en: Messages = {
       'Dividend of {symbol} on {date}: the net amount in the account statement ({statementNet}) differs from the one in "Profit and loss" ({pnlNet}). Check the files and download them again.',
     'revolut-tax-correction':
       'A dividend tax correction for {symbol} of {amount} has no opposite row that cancels it. The calculation was stopped so that you do not get a wrong amount. Check the row and handle the case by hand, ideally with an accountant.',
+    'etrade-gl-collapsed':
+      'The file {file} is the collapsed Gains & Losses. Download it with Download Expanded.',
+    'etrade-gl-missing':
+      'The Benefit History shows sales in the tax year, but the Gains & Losses (expanded) for that year is missing. The sale amounts are taken from it.',
+    'etrade-benefit-history-missing':
+      'A Gains & Losses file was uploaded without a Benefit History. The Benefit History is needed too: every acquisition of shares comes from it.',
+    'etrade-multiple-benefit-histories': 'Two Benefit History files were uploaded. Keep only the newest one.',
+    'etrade-sales-mismatch':
+      'For {symbol}, the Benefit History shows {history} shares sold in the year, but Gains & Losses shows {gains}. Check that the files are for the same account and year.',
+    'etrade-vest-price-missing':
+      'The price on the vest day is missing for grant {grant} of {date}. Also upload the Gains & Losses (expanded) of a year in which shares from this vest were sold.',
+    'etrade-other-shares':
+      '{quantity} shares of {symbol} from {date} are not from a plan (ESPP or RSU) and are not read from the file. Enter them by hand with their acquisition cost.',
+    'etrade-sheet-ignored': 'The sheet "{sheet}" in the file was not recognised and was not read.',
     'country-conflict':
       'Different countries are given for {symbol}: {countries}. Check your manual entries and files and keep one country.',
     'instrument-conflict':
@@ -123,7 +137,17 @@ export const en: Messages = {
         'Do not open or edit the files before uploading them.',
       ],
     },
-    etrade: { name: 'E*Trade', files: 'Gains & Losses, expanded (Excel)' },
+    etrade: {
+      name: 'E*Trade',
+      files: 'Benefit History and Gains & Losses, expanded (Excel)',
+      howTo: [
+        'Sign in to E*Trade (Morgan Stanley at Work) → Stock Plan → My Account → Benefit History → Download → Download Expanded.',
+        'Then My Account → Gains & Losses → choose the tax year → Download → Download Expanded. If you sold shares in earlier years, download those files too: they give the price on the day the shares were acquired (vest).',
+        'Dividends from E*Trade are not in these files. Enter them by hand (Manual entry → dividend) from the monthly statements or the 1042-S form.',
+        'Shares received outside the plans (for example in a merger or share exchange): enter them by hand with their acquisition cost.',
+        'Do not open or edit the files before uploading.',
+      ],
+    },
     manual: { name: 'Manual entry', files: 'DSK funds and other assets without a file' },
   },
   steps: {
@@ -152,7 +176,7 @@ export const en: Messages = {
     dropHere: 'Drop the files here',
     or: 'or',
     choose: 'choose from your computer',
-    formats: 'CSV',
+    formats: 'CSV, XLSX',
     remove: 'Remove',
     rows: '{count} rows',
     status: {
@@ -461,5 +485,8 @@ export const en: Messages = {
   fileKinds: {
     'account-statement': 'Account statement',
     'pnl-statement': 'Profit and loss',
+    'benefit-history': 'Benefit History',
+    'gains-losses': 'Gains & Losses (expanded)',
+    'gains-losses-collapsed': 'Gains & Losses (collapsed)',
   },
 };

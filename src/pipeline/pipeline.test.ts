@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import statementText from '../brokers/revolut/fixtures/account-statement.csv?raw';
 import pnlUsdText from '../brokers/revolut/fixtures/pnl-usd.csv?raw';
+import {
+  GL_2025_FILE,
+  GL_2026_FILE,
+  HISTORY_FILE,
+  benefitHistoryBytes,
+  gl2025Bytes,
+  gl2026Bytes,
+} from '../brokers/etrade/fixtures';
 import type { ManualEntry } from '../brokers/manual';
 import type { BrokerEvent } from '../core/events';
 import { checkBrokerLimit, compute, detectFiles, enrich, instrumentsNeedingCountry, prepare } from './index';
@@ -29,6 +37,62 @@ describe('prepare', () => {
     ]);
     expect(prepared.issues.filter((i) => i.severity === 'blocking')).toEqual([]);
     expect(prepared.events).toHaveLength(8);
+  });
+});
+
+const etradeFiles = [
+  { name: HISTORY_FILE, bytes: benefitHistoryBytes() },
+  { name: GL_2026_FILE, bytes: gl2026Bytes() },
+  { name: GL_2025_FILE, bytes: gl2025Bytes() },
+];
+
+describe('E*Trade files through the pipeline', () => {
+  it('recognises the three Excel files and finds no blocking issue', () => {
+    const prepared = prepare(etradeFiles, 2026);
+    expect(prepared.files).toEqual([
+      { name: HISTORY_FILE, status: 'recognized', brokerId: 'etrade', kind: 'benefit-history', rows: 15 },
+      { name: GL_2026_FILE, status: 'recognized', brokerId: 'etrade', kind: 'gains-losses', rows: 3 },
+      { name: GL_2025_FILE, status: 'recognized', brokerId: 'etrade', kind: 'gains-losses', rows: 1 },
+    ]);
+    expect(prepared.issues.filter((i) => i.severity === 'blocking')).toEqual([]);
+    expect(prepared.issues.map((i) => i.code)).toEqual(['etrade-other-shares']);
+  });
+
+  it('asks for the country, then gives two sales in Appendix 5 and one holding of 35 in Appendix 8 Part I', async () => {
+    const prepared = prepare(etradeFiles, 2026);
+    expect(await compute(prepared, { countries: {} })).toEqual({
+      status: 'needs-input',
+      missingCountries: [{ symbol: 'ACME' }],
+    });
+
+    const outcome = await compute(prepared, { countries: { ACME: 'US' } });
+    if (outcome.status !== 'ok') throw new Error(`expected ok, got ${JSON.stringify(outcome)}`);
+    const { result } = outcome;
+    expect(result.sales.map((sale) => [sale.date, sale.quantity])).toEqual([
+      ['2026-03-02', '4'],
+      ['2026-05-04', '6'],
+    ]);
+    expect(result.appendix8Part1).toHaveLength(1);
+    expect(result.appendix8Part1[0]).toMatchObject({
+      instrument: { symbol: 'ACME', kind: 'share' },
+      country: 'US',
+      quantity: '35',
+    });
+    expect(result.openQuestionsUsed.map((q) => q.id)).toContain('employee-share-cost');
+  });
+
+  it('stops with the reader issue when the Gains & Losses file is missing', async () => {
+    const outcome = await compute(prepare(etradeFiles.slice(0, 1), 2026), { countries: { ACME: 'US' } });
+    expect(outcome.status).toBe('blocked');
+    if (outcome.status === 'blocked')
+      expect(outcome.issues.map((i) => i.code)).toContain('etrade-gl-missing');
+  });
+
+  it('does not take an .xlsx file for a Revolut file, and refuses a zip that is not a workbook', () => {
+    const { reports } = detectFiles([
+      { name: 'not-a-workbook.xlsx', bytes: new Uint8Array([0x50, 0x4b, 0x03, 0x04, 1, 2, 3]) },
+    ]);
+    expect(reports).toEqual([{ name: 'not-a-workbook.xlsx', status: 'unrecognized' }]);
   });
 });
 

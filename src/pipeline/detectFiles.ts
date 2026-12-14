@@ -74,22 +74,21 @@ export function detectFiles(files: InputFile[]): {
     }
 
     const decoded: DecodedFile = { name: file.name, bytes: file.bytes, text: decodeUtf8(file.bytes) };
+    // Every module looks at the bytes (an .xlsx is not text); a module that reads text returns null when it is null.
     let found: { brokerId: string; kind: string } | null = null;
-    if (decoded.text !== null) {
-      for (const module of brokerModules) {
-        const kind = module.detect(decoded);
-        if (kind !== null) {
-          found = { brokerId: module.id, kind };
-          break;
-        }
+    for (const module of brokerModules) {
+      const kind = module.detect(decoded);
+      if (kind !== null) {
+        found = { brokerId: module.id, kind };
+        break;
       }
     }
-    if (found === null || decoded.text === null) {
+    if (found === null) {
       reports.push({ name: file.name, status: 'unrecognized' });
       issues.push(fileIssue('file-not-recognized', 'blocking', file.name));
       continue;
     }
-    detected.push({ ...decoded, text: decoded.text, brokerId: found.brokerId, kind: found.kind });
+    detected.push({ ...decoded, brokerId: found.brokerId, kind: found.kind });
     reports.push({ name: file.name, status: 'recognized', brokerId: found.brokerId, kind: found.kind });
   }
 
