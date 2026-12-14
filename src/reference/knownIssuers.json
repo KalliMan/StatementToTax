@@ -1,0 +1,2437 @@
+{
+  "updated": "2026-12-14",
+  "issuers": {
+    "A": {
+      "country": "US",
+      "name": "Agilent Technologies"
+    },
+    "AAPL": {
+      "country": "US",
+      "name": "Apple Inc."
+    },
+    "ABBV": {
+      "country": "US",
+      "name": "AbbVie"
+    },
+    "ABNB": {
+      "country": "US",
+      "name": "Airbnb"
+    },
+    "ABT": {
+      "country": "US",
+      "name": "Abbott Laboratories"
+    },
+    "ACGL": {
+      "country": "BM",
+      "name": "Arch Capital Group"
+    },
+    "ACN": {
+      "country": "IE",
+      "name": "Accenture"
+    },
+    "ADBE": {
+      "country": "US",
+      "name": "Adobe Inc."
+    },
+    "ADI": {
+      "country": "US",
+      "name": "Analog Devices"
+    },
+    "ADM": {
+      "country": "US",
+      "name": "Archer Daniels Midland"
+    },
+    "ADP": {
+      "country": "US",
+      "name": "Automatic Data Processing"
+    },
+    "ADSK": {
+      "country": "US",
+      "name": "Autodesk"
+    },
+    "AEE": {
+      "country": "US",
+      "name": "Ameren"
+    },
+    "AEP": {
+      "country": "US",
+      "name": "American Electric Power"
+    },
+    "AFL": {
+      "country": "US",
+      "name": "Aflac"
+    },
+    "AGG": {
+      "country": "US",
+      "name": "iShares Core US Aggregate Bond ETF"
+    },
+    "AIG": {
+      "country": "US",
+      "name": "American International Group"
+    },
+    "AIZ": {
+      "country": "US",
+      "name": "Assurant"
+    },
+    "AJG": {
+      "country": "US",
+      "name": "Arthur J. Gallagher & Co."
+    },
+    "AKAM": {
+      "country": "US",
+      "name": "Akamai Technologies"
+    },
+    "ALAB": {
+      "country": "US",
+      "name": "Astera Labs"
+    },
+    "ALB": {
+      "country": "US",
+      "name": "Albemarle Corporation"
+    },
+    "ALGN": {
+      "country": "US",
+      "name": "Align Technology"
+    },
+    "ALL": {
+      "country": "US",
+      "name": "Allstate"
+    },
+    "ALLE": {
+      "country": "IE",
+      "name": "Allegion"
+    },
+    "ALNY": {
+      "country": "US",
+      "name": "Alnylam Pharmaceuticals"
+    },
+    "AMAT": {
+      "country": "US",
+      "name": "Applied Materials"
+    },
+    "AMCR": {
+      "country": "JE",
+      "name": "Amcor"
+    },
+    "AMD": {
+      "country": "US",
+      "name": "Advanced Micro Devices"
+    },
+    "AME": {
+      "country": "US",
+      "name": "Ametek"
+    },
+    "AMGN": {
+      "country": "US",
+      "name": "Amgen"
+    },
+    "AMP": {
+      "country": "US",
+      "name": "Ameriprise Financial"
+    },
+    "AMT": {
+      "country": "US",
+      "name": "American Tower"
+    },
+    "AMZN": {
+      "country": "US",
+      "name": "Amazon"
+    },
+    "ANET": {
+      "country": "US",
+      "name": "Arista Networks"
+    },
+    "AON": {
+      "country": "IE",
+      "name": "Aon plc"
+    },
+    "AOS": {
+      "country": "US",
+      "name": "A. O. Smith"
+    },
+    "APA": {
+      "country": "US",
+      "name": "APA Corporation"
+    },
+    "APD": {
+      "country": "US",
+      "name": "Air Products"
+    },
+    "APH": {
+      "country": "US",
+      "name": "Amphenol"
+    },
+    "APO": {
+      "country": "US",
+      "name": "Apollo Global Management"
+    },
+    "APP": {
+      "country": "US",
+      "name": "AppLovin"
+    },
+    "APTV": {
+      "country": "JE",
+      "name": "Aptiv"
+    },
+    "ARE": {
+      "country": "US",
+      "name": "Alexandria Real Estate Equities"
+    },
+    "ARES": {
+      "country": "US",
+      "name": "Ares Management"
+    },
+    "ARKK": {
+      "country": "US",
+      "name": "ARK Innovation ETF"
+    },
+    "ARM": {
+      "country": "GB",
+      "name": "Arm Holdings"
+    },
+    "ASML": {
+      "country": "NL",
+      "name": "ASML Holding"
+    },
+    "ATO": {
+      "country": "US",
+      "name": "Atmos Energy"
+    },
+    "AVGO": {
+      "country": "US",
+      "name": "Broadcom"
+    },
+    "AVY": {
+      "country": "US",
+      "name": "Avery Dennison"
+    },
+    "AWK": {
+      "country": "US",
+      "name": "American Water Works"
+    },
+    "AXON": {
+      "country": "US",
+      "name": "Axon Enterprise"
+    },
+    "AXP": {
+      "country": "US",
+      "name": "American Express"
+    },
+    "AZN": {
+      "country": "GB",
+      "name": "AstraZeneca"
+    },
+    "AZO": {
+      "country": "US",
+      "name": "AutoZone"
+    },
+    "BA": {
+      "country": "US",
+      "name": "Boeing"
+    },
+    "BABA": {
+      "country": "KY",
+      "name": "Alibaba Group Holding"
+    },
+    "BAC": {
+      "country": "US",
+      "name": "Bank of America"
+    },
+    "BALL": {
+      "country": "US",
+      "name": "Ball Corporation"
+    },
+    "BAX": {
+      "country": "US",
+      "name": "Baxter International"
+    },
+    "BBY": {
+      "country": "US",
+      "name": "Best Buy"
+    },
+    "BCS": {
+      "country": "GB",
+      "name": "Barclays"
+    },
+    "BDX": {
+      "country": "US",
+      "name": "Becton Dickinson"
+    },
+    "BE": {
+      "country": "US",
+      "name": "Bloom Energy"
+    },
+    "BEN": {
+      "country": "US",
+      "name": "Franklin Resources"
+    },
+    "BF-B": {
+      "country": "US",
+      "name": "Brown-Forman"
+    },
+    "BG": {
+      "country": "CH",
+      "name": "Bunge Global"
+    },
+    "BHP": {
+      "country": "AU",
+      "name": "BHP Group"
+    },
+    "BIDU": {
+      "country": "KY",
+      "name": "Baidu"
+    },
+    "BIIB": {
+      "country": "US",
+      "name": "Biogen"
+    },
+    "BKNG": {
+      "country": "US",
+      "name": "Booking Holdings"
+    },
+    "BKR": {
+      "country": "US",
+      "name": "Baker Hughes"
+    },
+    "BLK": {
+      "country": "US",
+      "name": "BlackRock"
+    },
+    "BMY": {
+      "country": "US",
+      "name": "Bristol Myers Squibb"
+    },
+    "BND": {
+      "country": "US",
+      "name": "Vanguard Total Bond Market ETF"
+    },
+    "BNY": {
+      "country": "US",
+      "name": "BNY Mellon"
+    },
+    "BP": {
+      "country": "GB",
+      "name": "BP"
+    },
+    "BR": {
+      "country": "US",
+      "name": "Broadridge Financial Solutions"
+    },
+    "BRK-B": {
+      "country": "US",
+      "name": "Berkshire Hathaway"
+    },
+    "BRO": {
+      "country": "US",
+      "name": "Brown & Brown"
+    },
+    "BSX": {
+      "country": "US",
+      "name": "Boston Scientific"
+    },
+    "BTI": {
+      "country": "GB",
+      "name": "British American Tobacco"
+    },
+    "BUD": {
+      "country": "BE",
+      "name": "Anheuser-Busch InBev"
+    },
+    "BX": {
+      "country": "US",
+      "name": "Blackstone Inc."
+    },
+    "BXP": {
+      "country": "US",
+      "name": "BXP, Inc."
+    },
+    "C": {
+      "country": "US",
+      "name": "Citigroup"
+    },
+    "CAH": {
+      "country": "US",
+      "name": "Cardinal Health"
+    },
+    "CARR": {
+      "country": "US",
+      "name": "Carrier Global"
+    },
+    "CASY": {
+      "country": "US",
+      "name": "Casey's"
+    },
+    "CAT": {
+      "country": "US",
+      "name": "Caterpillar Inc."
+    },
+    "CB": {
+      "country": "CH",
+      "name": "Chubb Limited"
+    },
+    "CBOE": {
+      "country": "US",
+      "name": "Cboe Global Markets"
+    },
+    "CBRE": {
+      "country": "US",
+      "name": "CBRE Group"
+    },
+    "CCEP": {
+      "country": "GB",
+      "name": "Coca-Cola Europacific Partners"
+    },
+    "CCI": {
+      "country": "US",
+      "name": "Crown Castle"
+    },
+    "CCL": {
+      "country": "PA",
+      "name": "Carnival Corporation"
+    },
+    "CDNS": {
+      "country": "US",
+      "name": "Cadence Design Systems"
+    },
+    "CDW": {
+      "country": "US",
+      "name": "CDW Corporation"
+    },
+    "CEG": {
+      "country": "US",
+      "name": "Constellation Energy"
+    },
+    "CF": {
+      "country": "US",
+      "name": "CF Industries"
+    },
+    "CFG": {
+      "country": "US",
+      "name": "Citizens Financial Group"
+    },
+    "CHD": {
+      "country": "US",
+      "name": "Church & Dwight"
+    },
+    "CHRW": {
+      "country": "US",
+      "name": "C.H. Robinson"
+    },
+    "CHTR": {
+      "country": "US",
+      "name": "Charter Communications"
+    },
+    "CI": {
+      "country": "US",
+      "name": "Cigna"
+    },
+    "CIEN": {
+      "country": "US",
+      "name": "Ciena"
+    },
+    "CINF": {
+      "country": "US",
+      "name": "Cincinnati Financial"
+    },
+    "CL": {
+      "country": "US",
+      "name": "Colgate-Palmolive"
+    },
+    "CLX": {
+      "country": "US",
+      "name": "Clorox"
+    },
+    "CMCSA": {
+      "country": "US",
+      "name": "Comcast"
+    },
+    "CME": {
+      "country": "US",
+      "name": "CME Group"
+    },
+    "CMG": {
+      "country": "US",
+      "name": "Chipotle Mexican Grill"
+    },
+    "CMI": {
+      "country": "US",
+      "name": "Cummins"
+    },
+    "CMS": {
+      "country": "US",
+      "name": "CMS Energy"
+    },
+    "CNC": {
+      "country": "US",
+      "name": "Centene Corporation"
+    },
+    "CNI": {
+      "country": "CA",
+      "name": "Canadian National Railway"
+    },
+    "CNP": {
+      "country": "US",
+      "name": "CenterPoint Energy"
+    },
+    "COF": {
+      "country": "US",
+      "name": "Capital One"
+    },
+    "COHR": {
+      "country": "US",
+      "name": "Coherent Corp."
+    },
+    "COIN": {
+      "country": "US",
+      "name": "Coinbase"
+    },
+    "COO": {
+      "country": "US",
+      "name": "Cooper Companies (The)"
+    },
+    "COP": {
+      "country": "US",
+      "name": "ConocoPhillips"
+    },
+    "COR": {
+      "country": "US",
+      "name": "Cencora"
+    },
+    "COST": {
+      "country": "US",
+      "name": "Costco"
+    },
+    "CP": {
+      "country": "CA",
+      "name": "Canadian Pacific Kansas City"
+    },
+    "CPAY": {
+      "country": "US",
+      "name": "Corpay"
+    },
+    "CPRT": {
+      "country": "US",
+      "name": "Copart"
+    },
+    "CPT": {
+      "country": "US",
+      "name": "Camden Property Trust"
+    },
+    "CRH": {
+      "country": "IE",
+      "name": "CRH plc"
+    },
+    "CRL": {
+      "country": "US",
+      "name": "Charles River Laboratories"
+    },
+    "CRM": {
+      "country": "US",
+      "name": "Salesforce"
+    },
+    "CRWD": {
+      "country": "US",
+      "name": "CrowdStrike"
+    },
+    "CRWV": {
+      "country": "US",
+      "name": "CoreWeave"
+    },
+    "CSCO": {
+      "country": "US",
+      "name": "Cisco"
+    },
+    "CSGP": {
+      "country": "US",
+      "name": "CoStar Group"
+    },
+    "CSX": {
+      "country": "US",
+      "name": "CSX Corporation"
+    },
+    "CTAS": {
+      "country": "US",
+      "name": "Cintas"
+    },
+    "CTSH": {
+      "country": "US",
+      "name": "Cognizant"
+    },
+    "CVNA": {
+      "country": "US",
+      "name": "Carvana"
+    },
+    "CVS": {
+      "country": "US",
+      "name": "CVS Health"
+    },
+    "CVX": {
+      "country": "US",
+      "name": "Chevron Corporation"
+    },
+    "D": {
+      "country": "US",
+      "name": "Dominion Energy"
+    },
+    "DAL": {
+      "country": "US",
+      "name": "Delta Air Lines"
+    },
+    "DASH": {
+      "country": "US",
+      "name": "DoorDash"
+    },
+    "DD": {
+      "country": "US",
+      "name": "DuPont"
+    },
+    "DDOG": {
+      "country": "US",
+      "name": "Datadog"
+    },
+    "DE": {
+      "country": "US",
+      "name": "Deere & Company"
+    },
+    "DECK": {
+      "country": "US",
+      "name": "Deckers Brands"
+    },
+    "DELL": {
+      "country": "US",
+      "name": "Dell Technologies"
+    },
+    "DEO": {
+      "country": "GB",
+      "name": "Diageo"
+    },
+    "DG": {
+      "country": "US",
+      "name": "Dollar General"
+    },
+    "DGX": {
+      "country": "US",
+      "name": "Quest Diagnostics"
+    },
+    "DHI": {
+      "country": "US",
+      "name": "D. R. Horton"
+    },
+    "DHR": {
+      "country": "US",
+      "name": "Danaher Corporation"
+    },
+    "DIA": {
+      "country": "US",
+      "name": "SPDR Dow Jones Industrial Average ETF Trust"
+    },
+    "DIS": {
+      "country": "US",
+      "name": "Walt Disney Company (The)"
+    },
+    "DLR": {
+      "country": "US",
+      "name": "Digital Realty"
+    },
+    "DLTR": {
+      "country": "US",
+      "name": "Dollar Tree"
+    },
+    "DOC": {
+      "country": "US",
+      "name": "Healthpeak Properties"
+    },
+    "DOV": {
+      "country": "US",
+      "name": "Dover Corporation"
+    },
+    "DOW": {
+      "country": "US",
+      "name": "Dow Inc."
+    },
+    "DPZ": {
+      "country": "US",
+      "name": "Domino's"
+    },
+    "DRI": {
+      "country": "US",
+      "name": "Darden Restaurants"
+    },
+    "DTE": {
+      "country": "US",
+      "name": "DTE Energy"
+    },
+    "DUK": {
+      "country": "US",
+      "name": "Duke Energy"
+    },
+    "DVA": {
+      "country": "US",
+      "name": "DaVita"
+    },
+    "DVN": {
+      "country": "US",
+      "name": "Devon Energy"
+    },
+    "DXCM": {
+      "country": "US",
+      "name": "Dexcom"
+    },
+    "E": {
+      "country": "IT",
+      "name": "Eni"
+    },
+    "EBAY": {
+      "country": "US",
+      "name": "eBay Inc."
+    },
+    "ECHO": {
+      "country": "US",
+      "name": "EchoStar"
+    },
+    "ECL": {
+      "country": "US",
+      "name": "Ecolab"
+    },
+    "ED": {
+      "country": "US",
+      "name": "Consolidated Edison"
+    },
+    "EEM": {
+      "country": "US",
+      "name": "iShares MSCI Emerging Markets ETF"
+    },
+    "EFA": {
+      "country": "US",
+      "name": "iShares MSCI EAFE ETF"
+    },
+    "EFX": {
+      "country": "US",
+      "name": "Equifax"
+    },
+    "EG": {
+      "country": "BM",
+      "name": "Everest Group"
+    },
+    "EIX": {
+      "country": "US",
+      "name": "Edison International"
+    },
+    "EL": {
+      "country": "US",
+      "name": "Estee Lauder Companies"
+    },
+    "ELV": {
+      "country": "US",
+      "name": "Elevance Health"
+    },
+    "EME": {
+      "country": "US",
+      "name": "Emcor"
+    },
+    "EMR": {
+      "country": "US",
+      "name": "Emerson Electric"
+    },
+    "ENB": {
+      "country": "CA",
+      "name": "Enbridge"
+    },
+    "EOG": {
+      "country": "US",
+      "name": "EOG Resources"
+    },
+    "EQIX": {
+      "country": "US",
+      "name": "Equinix"
+    },
+    "EQNR": {
+      "country": "NO",
+      "name": "Equinor"
+    },
+    "EQT": {
+      "country": "US",
+      "name": "EQT Corporation"
+    },
+    "ERIC": {
+      "country": "SE",
+      "name": "Ericsson"
+    },
+    "ERIE": {
+      "country": "US",
+      "name": "Erie Indemnity"
+    },
+    "ES": {
+      "country": "US",
+      "name": "Eversource Energy"
+    },
+    "ESS": {
+      "country": "US",
+      "name": "Essex Property Trust"
+    },
+    "ETN": {
+      "country": "IE",
+      "name": "Eaton Corporation"
+    },
+    "ETR": {
+      "country": "US",
+      "name": "Entergy"
+    },
+    "EVRG": {
+      "country": "US",
+      "name": "Evergy"
+    },
+    "EW": {
+      "country": "US",
+      "name": "Edwards Lifesciences"
+    },
+    "EXC": {
+      "country": "US",
+      "name": "Exelon"
+    },
+    "EXE": {
+      "country": "US",
+      "name": "Expand Energy"
+    },
+    "EXPD": {
+      "country": "US",
+      "name": "Expeditors International"
+    },
+    "EXPE": {
+      "country": "US",
+      "name": "Expedia Group"
+    },
+    "EXR": {
+      "country": "US",
+      "name": "Extra Space Storage"
+    },
+    "F": {
+      "country": "US",
+      "name": "Ford Motor Company"
+    },
+    "FANG": {
+      "country": "US",
+      "name": "Diamondback Energy"
+    },
+    "FAST": {
+      "country": "US",
+      "name": "Fastenal"
+    },
+    "FCX": {
+      "country": "US",
+      "name": "Freeport-McMoRan"
+    },
+    "FDS": {
+      "country": "US",
+      "name": "FactSet"
+    },
+    "FDX": {
+      "country": "US",
+      "name": "FedEx"
+    },
+    "FDXF": {
+      "country": "US",
+      "name": "FedEx Freight"
+    },
+    "FE": {
+      "country": "US",
+      "name": "FirstEnergy"
+    },
+    "FER": {
+      "country": "NL",
+      "name": "Ferrovial"
+    },
+    "FERG": {
+      "country": "US",
+      "name": "Ferguson Enterprises"
+    },
+    "FFIV": {
+      "country": "US",
+      "name": "F5, Inc."
+    },
+    "FICO": {
+      "country": "US",
+      "name": "Fair Isaac"
+    },
+    "FIS": {
+      "country": "US",
+      "name": "Fidelity National Information Services"
+    },
+    "FISV": {
+      "country": "US",
+      "name": "Fiserv"
+    },
+    "FITB": {
+      "country": "US",
+      "name": "Fifth Third Bancorp"
+    },
+    "FIX": {
+      "country": "US",
+      "name": "Comfort Systems USA"
+    },
+    "FLEX": {
+      "country": "SG",
+      "name": "Flex Ltd."
+    },
+    "FOX": {
+      "country": "US",
+      "name": "Fox Corporation"
+    },
+    "FOXA": {
+      "country": "US",
+      "name": "Fox Corporation"
+    },
+    "FRT": {
+      "country": "US",
+      "name": "Federal Realty Investment Trust"
+    },
+    "FSLR": {
+      "country": "US",
+      "name": "First Solar"
+    },
+    "FTNT": {
+      "country": "US",
+      "name": "Fortinet"
+    },
+    "FTV": {
+      "country": "US",
+      "name": "Fortive"
+    },
+    "GD": {
+      "country": "US",
+      "name": "General Dynamics"
+    },
+    "GDDY": {
+      "country": "US",
+      "name": "GoDaddy"
+    },
+    "GE": {
+      "country": "US",
+      "name": "GE Aerospace"
+    },
+    "GEHC": {
+      "country": "US",
+      "name": "GE HealthCare"
+    },
+    "GEN": {
+      "country": "US",
+      "name": "Gen Digital"
+    },
+    "GEV": {
+      "country": "US",
+      "name": "GE Vernova"
+    },
+    "GILD": {
+      "country": "US",
+      "name": "Gilead Sciences"
+    },
+    "GIS": {
+      "country": "US",
+      "name": "General Mills"
+    },
+    "GL": {
+      "country": "US",
+      "name": "Globe Life"
+    },
+    "GLD": {
+      "country": "US",
+      "name": "SPDR Gold Shares"
+    },
+    "GLW": {
+      "country": "US",
+      "name": "Corning Inc."
+    },
+    "GM": {
+      "country": "US",
+      "name": "General Motors"
+    },
+    "GNRC": {
+      "country": "US",
+      "name": "Generac"
+    },
+    "GOOG": {
+      "country": "US",
+      "name": "Alphabet Inc."
+    },
+    "GOOGL": {
+      "country": "US",
+      "name": "Alphabet Inc."
+    },
+    "GPC": {
+      "country": "US",
+      "name": "Genuine Parts Company"
+    },
+    "GPN": {
+      "country": "US",
+      "name": "Global Payments"
+    },
+    "GRMN": {
+      "country": "CH",
+      "name": "Garmin"
+    },
+    "GS": {
+      "country": "US",
+      "name": "Goldman Sachs"
+    },
+    "GSK": {
+      "country": "GB",
+      "name": "GSK"
+    },
+    "GWW": {
+      "country": "US",
+      "name": "W. W. Grainger"
+    },
+    "HAL": {
+      "country": "US",
+      "name": "Halliburton"
+    },
+    "HAS": {
+      "country": "US",
+      "name": "Hasbro"
+    },
+    "HBAN": {
+      "country": "US",
+      "name": "Huntington Bancshares"
+    },
+    "HCA": {
+      "country": "US",
+      "name": "HCA Healthcare"
+    },
+    "HD": {
+      "country": "US",
+      "name": "Home Depot (The)"
+    },
+    "HDB": {
+      "country": "IN",
+      "name": "HDFC Bank"
+    },
+    "HIG": {
+      "country": "US",
+      "name": "Hartford (The)"
+    },
+    "HII": {
+      "country": "US",
+      "name": "Huntington Ingalls Industries"
+    },
+    "HLT": {
+      "country": "US",
+      "name": "Hilton Worldwide"
+    },
+    "HON": {
+      "country": "US",
+      "name": "Honeywell Technologies"
+    },
+    "HONA": {
+      "country": "US",
+      "name": "Honeywell Aerospace"
+    },
+    "HOOD": {
+      "country": "US",
+      "name": "Robinhood Markets"
+    },
+    "HPE": {
+      "country": "US",
+      "name": "Hewlett Packard Enterprise"
+    },
+    "HPQ": {
+      "country": "US",
+      "name": "HP Inc."
+    },
+    "HRL": {
+      "country": "US",
+      "name": "Hormel Foods"
+    },
+    "HSBC": {
+      "country": "GB",
+      "name": "HSBC Holdings"
+    },
+    "HSIC": {
+      "country": "US",
+      "name": "Henry Schein"
+    },
+    "HST": {
+      "country": "US",
+      "name": "Host Hotels & Resorts"
+    },
+    "HSY": {
+      "country": "US",
+      "name": "Hershey Company (The)"
+    },
+    "HUBB": {
+      "country": "US",
+      "name": "Hubbell Incorporated"
+    },
+    "HUM": {
+      "country": "US",
+      "name": "Humana"
+    },
+    "HWM": {
+      "country": "US",
+      "name": "Howmet Aerospace"
+    },
+    "IBKR": {
+      "country": "US",
+      "name": "Interactive Brokers"
+    },
+    "IBM": {
+      "country": "US",
+      "name": "IBM"
+    },
+    "ICE": {
+      "country": "US",
+      "name": "Intercontinental Exchange"
+    },
+    "IDXX": {
+      "country": "US",
+      "name": "Idexx Laboratories"
+    },
+    "IEF": {
+      "country": "US",
+      "name": "iShares 7-10 Year Treasury Bond ETF"
+    },
+    "IEFA": {
+      "country": "US",
+      "name": "iShares Core MSCI EAFE ETF"
+    },
+    "IEMG": {
+      "country": "US",
+      "name": "iShares Core MSCI Emerging Markets ETF"
+    },
+    "IEX": {
+      "country": "US",
+      "name": "IDEX Corporation"
+    },
+    "IFF": {
+      "country": "US",
+      "name": "International Flavors & Fragrances"
+    },
+    "ILMN": {
+      "country": "US",
+      "name": "Illumina, Inc."
+    },
+    "INCY": {
+      "country": "US",
+      "name": "Incyte"
+    },
+    "INFY": {
+      "country": "IN",
+      "name": "Infosys"
+    },
+    "ING": {
+      "country": "NL",
+      "name": "ING Groep"
+    },
+    "INTC": {
+      "country": "US",
+      "name": "Intel"
+    },
+    "INTU": {
+      "country": "US",
+      "name": "Intuit"
+    },
+    "INVH": {
+      "country": "US",
+      "name": "Invitation Homes"
+    },
+    "IP": {
+      "country": "US",
+      "name": "International Paper"
+    },
+    "IQV": {
+      "country": "US",
+      "name": "IQVIA"
+    },
+    "IR": {
+      "country": "US",
+      "name": "Ingersoll Rand"
+    },
+    "IRM": {
+      "country": "US",
+      "name": "Iron Mountain"
+    },
+    "ISRG": {
+      "country": "US",
+      "name": "Intuitive Surgical"
+    },
+    "IT": {
+      "country": "US",
+      "name": "Gartner"
+    },
+    "ITUB": {
+      "country": "BR",
+      "name": "Itau Unibanco"
+    },
+    "ITW": {
+      "country": "US",
+      "name": "Illinois Tool Works"
+    },
+    "IVV": {
+      "country": "US",
+      "name": "iShares Core S&P 500 ETF"
+    },
+    "IVZ": {
+      "country": "BM",
+      "name": "Invesco"
+    },
+    "IWM": {
+      "country": "US",
+      "name": "iShares Russell 2000 ETF"
+    },
+    "J": {
+      "country": "US",
+      "name": "Jacobs Solutions"
+    },
+    "JBHT": {
+      "country": "US",
+      "name": "J.B. Hunt"
+    },
+    "JBL": {
+      "country": "US",
+      "name": "Jabil"
+    },
+    "JCI": {
+      "country": "IE",
+      "name": "Johnson Controls"
+    },
+    "JD": {
+      "country": "KY",
+      "name": "JD.com"
+    },
+    "JEPI": {
+      "country": "US",
+      "name": "JPMorgan Equity Premium Income ETF"
+    },
+    "JEPQ": {
+      "country": "US",
+      "name": "JPMorgan Nasdaq Equity Premium Income ETF"
+    },
+    "JKHY": {
+      "country": "US",
+      "name": "Jack Henry & Associates"
+    },
+    "JNJ": {
+      "country": "US",
+      "name": "Johnson & Johnson"
+    },
+    "JPM": {
+      "country": "US",
+      "name": "JPMorgan Chase"
+    },
+    "KDP": {
+      "country": "US",
+      "name": "Keurig Dr Pepper"
+    },
+    "KEY": {
+      "country": "US",
+      "name": "KeyCorp"
+    },
+    "KEYS": {
+      "country": "US",
+      "name": "Keysight Technologies"
+    },
+    "KHC": {
+      "country": "US",
+      "name": "Kraft Heinz"
+    },
+    "KIM": {
+      "country": "US",
+      "name": "Kimco Realty"
+    },
+    "KKR": {
+      "country": "US",
+      "name": "KKR & Co."
+    },
+    "KLAC": {
+      "country": "US",
+      "name": "KLA Corporation"
+    },
+    "KMB": {
+      "country": "US",
+      "name": "Kimberly-Clark"
+    },
+    "KMI": {
+      "country": "US",
+      "name": "Kinder Morgan"
+    },
+    "KO": {
+      "country": "US",
+      "name": "Coca-Cola Company (The)"
+    },
+    "KR": {
+      "country": "US",
+      "name": "Kroger"
+    },
+    "L": {
+      "country": "US",
+      "name": "Loews Corporation"
+    },
+    "LDOS": {
+      "country": "US",
+      "name": "Leidos"
+    },
+    "LEN": {
+      "country": "US",
+      "name": "Lennar"
+    },
+    "LH": {
+      "country": "US",
+      "name": "Labcorp"
+    },
+    "LHX": {
+      "country": "US",
+      "name": "L3Harris"
+    },
+    "LII": {
+      "country": "US",
+      "name": "Lennox International"
+    },
+    "LIN": {
+      "country": "IE",
+      "name": "Linde plc"
+    },
+    "LITE": {
+      "country": "US",
+      "name": "Lumentum"
+    },
+    "LLY": {
+      "country": "US",
+      "name": "Lilly (Eli)"
+    },
+    "LMT": {
+      "country": "US",
+      "name": "Lockheed Martin"
+    },
+    "LNT": {
+      "country": "US",
+      "name": "Alliant Energy"
+    },
+    "LOW": {
+      "country": "US",
+      "name": "Lowe's"
+    },
+    "LQD": {
+      "country": "US",
+      "name": "iShares iBoxx USD Investment Grade Corporate Bond ETF"
+    },
+    "LRCX": {
+      "country": "US",
+      "name": "Lam Research"
+    },
+    "LULU": {
+      "country": "US",
+      "name": "Lululemon Athletica"
+    },
+    "LUV": {
+      "country": "US",
+      "name": "Southwest Airlines"
+    },
+    "LVS": {
+      "country": "US",
+      "name": "Las Vegas Sands"
+    },
+    "LYB": {
+      "country": "NL",
+      "name": "LyondellBasell"
+    },
+    "LYG": {
+      "country": "GB",
+      "name": "Lloyds Banking Group"
+    },
+    "LYV": {
+      "country": "US",
+      "name": "Live Nation Entertainment"
+    },
+    "MA": {
+      "country": "US",
+      "name": "Mastercard"
+    },
+    "MAA": {
+      "country": "US",
+      "name": "Mid-America Apartment Communities"
+    },
+    "MAR": {
+      "country": "US",
+      "name": "Marriott International"
+    },
+    "MAS": {
+      "country": "US",
+      "name": "Masco"
+    },
+    "MCD": {
+      "country": "US",
+      "name": "McDonald's"
+    },
+    "MCHP": {
+      "country": "US",
+      "name": "Microchip Technology"
+    },
+    "MCK": {
+      "country": "US",
+      "name": "McKesson"
+    },
+    "MCO": {
+      "country": "US",
+      "name": "Moody's Corporation"
+    },
+    "MDLZ": {
+      "country": "US",
+      "name": "Mondelez International"
+    },
+    "MDT": {
+      "country": "IE",
+      "name": "Medtronic"
+    },
+    "MELI": {
+      "country": "US",
+      "name": "Mercado Libre"
+    },
+    "MET": {
+      "country": "US",
+      "name": "MetLife"
+    },
+    "META": {
+      "country": "US",
+      "name": "Meta Platforms"
+    },
+    "MFC": {
+      "country": "CA",
+      "name": "Manulife Financial"
+    },
+    "MGM": {
+      "country": "US",
+      "name": "MGM Resorts"
+    },
+    "MKC": {
+      "country": "US",
+      "name": "McCormick & Company"
+    },
+    "MLM": {
+      "country": "US",
+      "name": "Martin Marietta Materials"
+    },
+    "MMM": {
+      "country": "US",
+      "name": "3M"
+    },
+    "MNST": {
+      "country": "US",
+      "name": "Monster Beverage"
+    },
+    "MO": {
+      "country": "US",
+      "name": "Altria"
+    },
+    "MOS": {
+      "country": "US",
+      "name": "Mosaic Company (The)"
+    },
+    "MPC": {
+      "country": "US",
+      "name": "Marathon Petroleum"
+    },
+    "MPWR": {
+      "country": "US",
+      "name": "Monolithic Power Systems"
+    },
+    "MRK": {
+      "country": "US",
+      "name": "Merck & Co."
+    },
+    "MRNA": {
+      "country": "US",
+      "name": "Moderna"
+    },
+    "MRSH": {
+      "country": "US",
+      "name": "Marsh McLennan"
+    },
+    "MRVL": {
+      "country": "US",
+      "name": "Marvell Technology"
+    },
+    "MS": {
+      "country": "US",
+      "name": "Morgan Stanley"
+    },
+    "MSCI": {
+      "country": "US",
+      "name": "MSCI"
+    },
+    "MSFT": {
+      "country": "US",
+      "name": "Microsoft"
+    },
+    "MSI": {
+      "country": "US",
+      "name": "Motorola Solutions"
+    },
+    "MSTR": {
+      "country": "US",
+      "name": "MicroStrategy"
+    },
+    "MTB": {
+      "country": "US",
+      "name": "M&T Bank"
+    },
+    "MTD": {
+      "country": "US",
+      "name": "Mettler Toledo"
+    },
+    "MU": {
+      "country": "US",
+      "name": "Micron Technology"
+    },
+    "NBIS": {
+      "country": "NL",
+      "name": "Nebius Group"
+    },
+    "NCLH": {
+      "country": "BM",
+      "name": "Norwegian Cruise Line Holdings"
+    },
+    "NDAQ": {
+      "country": "US",
+      "name": "Nasdaq, Inc."
+    },
+    "NDSN": {
+      "country": "US",
+      "name": "Nordson Corporation"
+    },
+    "NEE": {
+      "country": "US",
+      "name": "NextEra Energy"
+    },
+    "NEM": {
+      "country": "US",
+      "name": "Newmont"
+    },
+    "NFLX": {
+      "country": "US",
+      "name": "Netflix"
+    },
+    "NI": {
+      "country": "US",
+      "name": "NiSource"
+    },
+    "NIO": {
+      "country": "KY",
+      "name": "NIO"
+    },
+    "NKE": {
+      "country": "US",
+      "name": "Nike, Inc."
+    },
+    "NOC": {
+      "country": "US",
+      "name": "Northrop Grumman"
+    },
+    "NOK": {
+      "country": "FI",
+      "name": "Nokia"
+    },
+    "NOW": {
+      "country": "US",
+      "name": "ServiceNow"
+    },
+    "NRG": {
+      "country": "US",
+      "name": "NRG Energy"
+    },
+    "NSC": {
+      "country": "US",
+      "name": "Norfolk Southern"
+    },
+    "NTAP": {
+      "country": "US",
+      "name": "NetApp"
+    },
+    "NTRS": {
+      "country": "US",
+      "name": "Northern Trust"
+    },
+    "NU": {
+      "country": "KY",
+      "name": "Nu Holdings"
+    },
+    "NUE": {
+      "country": "US",
+      "name": "Nucor"
+    },
+    "NVDA": {
+      "country": "US",
+      "name": "Nvidia"
+    },
+    "NVO": {
+      "country": "DK",
+      "name": "Novo Nordisk"
+    },
+    "NVR": {
+      "country": "US",
+      "name": "NVR, Inc."
+    },
+    "NVS": {
+      "country": "CH",
+      "name": "Novartis"
+    },
+    "NWG": {
+      "country": "GB",
+      "name": "NatWest Group"
+    },
+    "NWS": {
+      "country": "US",
+      "name": "News Corp"
+    },
+    "NWSA": {
+      "country": "US",
+      "name": "News Corp"
+    },
+    "NXPI": {
+      "country": "NL",
+      "name": "NXP Semiconductors"
+    },
+    "O": {
+      "country": "US",
+      "name": "Realty Income"
+    },
+    "ODFL": {
+      "country": "US",
+      "name": "Old Dominion"
+    },
+    "OKE": {
+      "country": "US",
+      "name": "Oneok"
+    },
+    "OKTA": {
+      "country": "US",
+      "name": "Okta, Inc."
+    },
+    "OMC": {
+      "country": "US",
+      "name": "Omnicom Group"
+    },
+    "ON": {
+      "country": "US",
+      "name": "ON Semiconductor"
+    },
+    "ORCL": {
+      "country": "US",
+      "name": "Oracle Corporation"
+    },
+    "ORLY": {
+      "country": "US",
+      "name": "O'Reilly Automotive"
+    },
+    "OTIS": {
+      "country": "US",
+      "name": "Otis Worldwide"
+    },
+    "OXY": {
+      "country": "US",
+      "name": "Occidental Petroleum"
+    },
+    "P": {
+      "country": "US",
+      "name": "Everpure"
+    },
+    "PANW": {
+      "country": "US",
+      "name": "Palo Alto Networks"
+    },
+    "PAYX": {
+      "country": "US",
+      "name": "Paychex"
+    },
+    "PBR": {
+      "country": "BR",
+      "name": "Petrobras"
+    },
+    "PCAR": {
+      "country": "US",
+      "name": "Paccar"
+    },
+    "PCG": {
+      "country": "US",
+      "name": "PG&E Corporation"
+    },
+    "PDD": {
+      "country": "KY",
+      "name": "PDD Holdings"
+    },
+    "PEG": {
+      "country": "US",
+      "name": "Public Service Enterprise Group"
+    },
+    "PEP": {
+      "country": "US",
+      "name": "PepsiCo"
+    },
+    "PFE": {
+      "country": "US",
+      "name": "Pfizer"
+    },
+    "PFG": {
+      "country": "US",
+      "name": "Principal Financial Group"
+    },
+    "PG": {
+      "country": "US",
+      "name": "Procter & Gamble"
+    },
+    "PGR": {
+      "country": "US",
+      "name": "Progressive Corporation"
+    },
+    "PH": {
+      "country": "US",
+      "name": "Parker Hannifin"
+    },
+    "PHG": {
+      "country": "NL",
+      "name": "Koninklijke Philips"
+    },
+    "PHM": {
+      "country": "US",
+      "name": "PulteGroup"
+    },
+    "PKG": {
+      "country": "US",
+      "name": "Packaging Corporation of America"
+    },
+    "PLD": {
+      "country": "US",
+      "name": "Prologis"
+    },
+    "PLTR": {
+      "country": "US",
+      "name": "Palantir Technologies"
+    },
+    "PM": {
+      "country": "US",
+      "name": "Philip Morris International"
+    },
+    "PNC": {
+      "country": "US",
+      "name": "PNC Financial Services"
+    },
+    "PNR": {
+      "country": "IE",
+      "name": "Pentair"
+    },
+    "PNW": {
+      "country": "US",
+      "name": "Pinnacle West Capital"
+    },
+    "PODD": {
+      "country": "US",
+      "name": "Insulet Corporation"
+    },
+    "PPG": {
+      "country": "US",
+      "name": "PPG Industries"
+    },
+    "PPL": {
+      "country": "US",
+      "name": "PPL Corporation"
+    },
+    "PRU": {
+      "country": "US",
+      "name": "Prudential Financial"
+    },
+    "PSA": {
+      "country": "US",
+      "name": "Public Storage"
+    },
+    "PSX": {
+      "country": "US",
+      "name": "Phillips 66"
+    },
+    "PTC": {
+      "country": "US",
+      "name": "PTC Inc."
+    },
+    "PWR": {
+      "country": "US",
+      "name": "Quanta Services"
+    },
+    "PYPL": {
+      "country": "US",
+      "name": "PayPal"
+    },
+    "Q": {
+      "country": "US",
+      "name": "Qnity Electronics"
+    },
+    "QCOM": {
+      "country": "US",
+      "name": "Qualcomm"
+    },
+    "QQQ": {
+      "country": "US",
+      "name": "Invesco QQQ Trust"
+    },
+    "RACE": {
+      "country": "NL",
+      "name": "Ferrari"
+    },
+    "RCL": {
+      "country": "LR",
+      "name": "Royal Caribbean Group"
+    },
+    "RDDT": {
+      "country": "US",
+      "name": "Reddit"
+    },
+    "REG": {
+      "country": "US",
+      "name": "Regency Centers"
+    },
+    "REGN": {
+      "country": "US",
+      "name": "Regeneron Pharmaceuticals"
+    },
+    "RF": {
+      "country": "US",
+      "name": "Regions Financial Corporation"
+    },
+    "RIO": {
+      "country": "GB",
+      "name": "Rio Tinto"
+    },
+    "RJF": {
+      "country": "US",
+      "name": "Raymond James Financial"
+    },
+    "RKLB": {
+      "country": "US",
+      "name": "Rocket Lab"
+    },
+    "RKT": {
+      "country": "US",
+      "name": "Rocket Companies"
+    },
+    "RL": {
+      "country": "US",
+      "name": "Ralph Lauren Corporation"
+    },
+    "RMD": {
+      "country": "US",
+      "name": "ResMed"
+    },
+    "ROK": {
+      "country": "US",
+      "name": "Rockwell Automation"
+    },
+    "ROL": {
+      "country": "US",
+      "name": "Rollins, Inc."
+    },
+    "ROP": {
+      "country": "US",
+      "name": "Roper Technologies"
+    },
+    "ROST": {
+      "country": "US",
+      "name": "Ross Stores"
+    },
+    "RSG": {
+      "country": "US",
+      "name": "Republic Services"
+    },
+    "RTX": {
+      "country": "US",
+      "name": "RTX Corporation"
+    },
+    "RVTY": {
+      "country": "US",
+      "name": "Revvity"
+    },
+    "RY": {
+      "country": "CA",
+      "name": "Royal Bank of Canada"
+    },
+    "SAP": {
+      "country": "DE",
+      "name": "SAP"
+    },
+    "SBAC": {
+      "country": "US",
+      "name": "SBA Communications"
+    },
+    "SBUX": {
+      "country": "US",
+      "name": "Starbucks"
+    },
+    "SCHD": {
+      "country": "US",
+      "name": "Schwab US Dividend Equity ETF"
+    },
+    "SCHW": {
+      "country": "US",
+      "name": "Charles Schwab Corporation"
+    },
+    "SE": {
+      "country": "KY",
+      "name": "Sea Limited"
+    },
+    "SHEL": {
+      "country": "GB",
+      "name": "Shell"
+    },
+    "SHOP": {
+      "country": "CA",
+      "name": "Shopify"
+    },
+    "SHW": {
+      "country": "US",
+      "name": "Sherwin-Williams"
+    },
+    "SJM": {
+      "country": "US",
+      "name": "J.M. Smucker Company (The)"
+    },
+    "SKYD": {
+      "country": "US",
+      "name": "Skydance"
+    },
+    "SLB": {
+      "country": "CW",
+      "name": "Schlumberger"
+    },
+    "SLV": {
+      "country": "US",
+      "name": "iShares Silver Trust"
+    },
+    "SMCI": {
+      "country": "US",
+      "name": "Supermicro"
+    },
+    "SMH": {
+      "country": "US",
+      "name": "VanEck Semiconductor ETF"
+    },
+    "SN": {
+      "country": "KY",
+      "name": "SharkNinja"
+    },
+    "SNA": {
+      "country": "US",
+      "name": "Snap-on"
+    },
+    "SNDK": {
+      "country": "US",
+      "name": "Sandisk"
+    },
+    "SNPS": {
+      "country": "US",
+      "name": "Synopsys"
+    },
+    "SNY": {
+      "country": "FR",
+      "name": "Sanofi"
+    },
+    "SO": {
+      "country": "US",
+      "name": "Southern Company"
+    },
+    "SOLV": {
+      "country": "US",
+      "name": "Solventum"
+    },
+    "SONY": {
+      "country": "JP",
+      "name": "Sony Group"
+    },
+    "SOXX": {
+      "country": "US",
+      "name": "iShares Semiconductor ETF"
+    },
+    "SPCX": {
+      "country": "US",
+      "name": "SpaceX"
+    },
+    "SPG": {
+      "country": "US",
+      "name": "Simon Property Group"
+    },
+    "SPGI": {
+      "country": "US",
+      "name": "S&P Global"
+    },
+    "SPOT": {
+      "country": "LU",
+      "name": "Spotify Technology"
+    },
+    "SPY": {
+      "country": "US",
+      "name": "SPDR S&P 500 ETF Trust"
+    },
+    "SRE": {
+      "country": "US",
+      "name": "Sempra"
+    },
+    "STE": {
+      "country": "IE",
+      "name": "Steris"
+    },
+    "STLA": {
+      "country": "NL",
+      "name": "Stellantis"
+    },
+    "STLD": {
+      "country": "US",
+      "name": "Steel Dynamics"
+    },
+    "STT": {
+      "country": "US",
+      "name": "State Street Corporation"
+    },
+    "STX": {
+      "country": "IE",
+      "name": "Seagate Technology"
+    },
+    "STZ": {
+      "country": "US",
+      "name": "Constellation Brands"
+    },
+    "SU": {
+      "country": "CA",
+      "name": "Suncor Energy"
+    },
+    "SW": {
+      "country": "IE",
+      "name": "Smurfit Westrock"
+    },
+    "SWK": {
+      "country": "US",
+      "name": "Stanley Black & Decker"
+    },
+    "SWKS": {
+      "country": "US",
+      "name": "Skyworks Solutions"
+    },
+    "SYF": {
+      "country": "US",
+      "name": "Synchrony Financial"
+    },
+    "SYK": {
+      "country": "US",
+      "name": "Stryker Corporation"
+    },
+    "SYY": {
+      "country": "US",
+      "name": "Sysco"
+    },
+    "T": {
+      "country": "US",
+      "name": "AT&T"
+    },
+    "TD": {
+      "country": "CA",
+      "name": "Toronto-Dominion Bank"
+    },
+    "TDG": {
+      "country": "US",
+      "name": "TransDigm Group"
+    },
+    "TDY": {
+      "country": "US",
+      "name": "Teledyne Technologies"
+    },
+    "TEL": {
+      "country": "IE",
+      "name": "TE Connectivity"
+    },
+    "TER": {
+      "country": "US",
+      "name": "Teradyne"
+    },
+    "TFC": {
+      "country": "US",
+      "name": "Truist Financial"
+    },
+    "TGT": {
+      "country": "US",
+      "name": "Target Corporation"
+    },
+    "TJX": {
+      "country": "US",
+      "name": "TJX Companies"
+    },
+    "TKO": {
+      "country": "US",
+      "name": "TKO Group Holdings"
+    },
+    "TLT": {
+      "country": "US",
+      "name": "iShares 20+ Year Treasury Bond ETF"
+    },
+    "TM": {
+      "country": "JP",
+      "name": "Toyota Motor"
+    },
+    "TMO": {
+      "country": "US",
+      "name": "Thermo Fisher Scientific"
+    },
+    "TMUS": {
+      "country": "US",
+      "name": "T-Mobile US"
+    },
+    "TPL": {
+      "country": "US",
+      "name": "Texas Pacific Land Corporation"
+    },
+    "TPR": {
+      "country": "US",
+      "name": "Tapestry, Inc."
+    },
+    "TRGP": {
+      "country": "US",
+      "name": "Targa Resources"
+    },
+    "TRI": {
+      "country": "CA",
+      "name": "Thomson Reuters"
+    },
+    "TRMB": {
+      "country": "US",
+      "name": "Trimble Inc."
+    },
+    "TROW": {
+      "country": "US",
+      "name": "T. Rowe Price"
+    },
+    "TRV": {
+      "country": "US",
+      "name": "Travelers Companies (The)"
+    },
+    "TSCO": {
+      "country": "US",
+      "name": "Tractor Supply"
+    },
+    "TSLA": {
+      "country": "US",
+      "name": "Tesla, Inc."
+    },
+    "TSM": {
+      "country": "TW",
+      "name": "Taiwan Semiconductor Manufacturing"
+    },
+    "TSN": {
+      "country": "US",
+      "name": "Tyson Foods"
+    },
+    "TT": {
+      "country": "IE",
+      "name": "Trane Technologies"
+    },
+    "TTE": {
+      "country": "FR",
+      "name": "TotalEnergies"
+    },
+    "TTWO": {
+      "country": "US",
+      "name": "Take-Two Interactive"
+    },
+    "TWLO": {
+      "country": "US",
+      "name": "Twilio"
+    },
+    "TXN": {
+      "country": "US",
+      "name": "Texas Instruments"
+    },
+    "TXT": {
+      "country": "US",
+      "name": "Textron"
+    },
+    "TYL": {
+      "country": "US",
+      "name": "Tyler Technologies"
+    },
+    "UAL": {
+      "country": "US",
+      "name": "United Airlines Holdings"
+    },
+    "UBER": {
+      "country": "US",
+      "name": "Uber"
+    },
+    "UBS": {
+      "country": "CH",
+      "name": "UBS Group"
+    },
+    "UDR": {
+      "country": "US",
+      "name": "UDR, Inc."
+    },
+    "UHS": {
+      "country": "US",
+      "name": "Universal Health Services"
+    },
+    "UL": {
+      "country": "GB",
+      "name": "Unilever"
+    },
+    "ULTA": {
+      "country": "US",
+      "name": "Ulta Beauty"
+    },
+    "UNH": {
+      "country": "US",
+      "name": "UnitedHealth Group"
+    },
+    "UNP": {
+      "country": "US",
+      "name": "Union Pacific Corporation"
+    },
+    "UPS": {
+      "country": "US",
+      "name": "United Parcel Service"
+    },
+    "URI": {
+      "country": "US",
+      "name": "United Rentals"
+    },
+    "USB": {
+      "country": "US",
+      "name": "U.S. Bancorp"
+    },
+    "V": {
+      "country": "US",
+      "name": "Visa Inc."
+    },
+    "VALE": {
+      "country": "BR",
+      "name": "Vale"
+    },
+    "VEA": {
+      "country": "US",
+      "name": "Vanguard FTSE Developed Markets ETF"
+    },
+    "VEEV": {
+      "country": "US",
+      "name": "Veeva Systems"
+    },
+    "VICI": {
+      "country": "US",
+      "name": "Vici Properties"
+    },
+    "VIG": {
+      "country": "US",
+      "name": "Vanguard Dividend Appreciation ETF"
+    },
+    "VLO": {
+      "country": "US",
+      "name": "Valero Energy"
+    },
+    "VLTO": {
+      "country": "US",
+      "name": "Veralto"
+    },
+    "VMC": {
+      "country": "US",
+      "name": "Vulcan Materials Company"
+    },
+    "VMRK": {
+      "country": "US",
+      "name": "Vivmark Residential"
+    },
+    "VNQ": {
+      "country": "US",
+      "name": "Vanguard Real Estate ETF"
+    },
+    "VOO": {
+      "country": "US",
+      "name": "Vanguard S&P 500 ETF"
+    },
+    "VRSK": {
+      "country": "US",
+      "name": "Verisk Analytics"
+    },
+    "VRSN": {
+      "country": "US",
+      "name": "Verisign"
+    },
+    "VRT": {
+      "country": "US",
+      "name": "Vertiv"
+    },
+    "VRTX": {
+      "country": "US",
+      "name": "Vertex Pharmaceuticals"
+    },
+    "VST": {
+      "country": "US",
+      "name": "Vistra Corp"
+    },
+    "VT": {
+      "country": "US",
+      "name": "Vanguard Total World Stock ETF"
+    },
+    "VTI": {
+      "country": "US",
+      "name": "Vanguard Total Stock Market ETF"
+    },
+    "VTR": {
+      "country": "US",
+      "name": "Ventas"
+    },
+    "VTRS": {
+      "country": "US",
+      "name": "Viatris"
+    },
+    "VTV": {
+      "country": "US",
+      "name": "Vanguard Value ETF"
+    },
+    "VUG": {
+      "country": "US",
+      "name": "Vanguard Growth ETF"
+    },
+    "VWO": {
+      "country": "US",
+      "name": "Vanguard FTSE Emerging Markets ETF"
+    },
+    "VXUS": {
+      "country": "US",
+      "name": "Vanguard Total International Stock ETF"
+    },
+    "VYLR": {
+      "country": "US",
+      "name": "Vylor"
+    },
+    "VYM": {
+      "country": "US",
+      "name": "Vanguard High Dividend Yield ETF"
+    },
+    "VZ": {
+      "country": "US",
+      "name": "Verizon"
+    },
+    "WAB": {
+      "country": "US",
+      "name": "Wabtec"
+    },
+    "WAT": {
+      "country": "US",
+      "name": "Waters Corporation"
+    },
+    "WDAY": {
+      "country": "US",
+      "name": "Workday, Inc."
+    },
+    "WDC": {
+      "country": "US",
+      "name": "Western Digital"
+    },
+    "WEC": {
+      "country": "US",
+      "name": "WEC Energy Group"
+    },
+    "WELL": {
+      "country": "US",
+      "name": "Welltower"
+    },
+    "WFC": {
+      "country": "US",
+      "name": "Wells Fargo"
+    },
+    "WM": {
+      "country": "US",
+      "name": "Waste Management"
+    },
+    "WMB": {
+      "country": "US",
+      "name": "Williams Companies"
+    },
+    "WMT": {
+      "country": "US",
+      "name": "Walmart"
+    },
+    "WRB": {
+      "country": "US",
+      "name": "W. R. Berkley Corporation"
+    },
+    "WSM": {
+      "country": "US",
+      "name": "Williams-Sonoma, Inc."
+    },
+    "WST": {
+      "country": "US",
+      "name": "West Pharmaceutical Services"
+    },
+    "WTW": {
+      "country": "IE",
+      "name": "Willis Towers Watson"
+    },
+    "WY": {
+      "country": "US",
+      "name": "Weyerhaeuser"
+    },
+    "WYNN": {
+      "country": "US",
+      "name": "Wynn Resorts"
+    },
+    "XEL": {
+      "country": "US",
+      "name": "Xcel Energy"
+    },
+    "XLE": {
+      "country": "US",
+      "name": "Energy Select Sector SPDR Fund"
+    },
+    "XLF": {
+      "country": "US",
+      "name": "Financial Select Sector SPDR Fund"
+    },
+    "XLI": {
+      "country": "US",
+      "name": "Industrial Select Sector SPDR Fund"
+    },
+    "XLK": {
+      "country": "US",
+      "name": "Technology Select Sector SPDR Fund"
+    },
+    "XLU": {
+      "country": "US",
+      "name": "Utilities Select Sector SPDR Fund"
+    },
+    "XLV": {
+      "country": "US",
+      "name": "Health Care Select Sector SPDR Fund"
+    },
+    "XLY": {
+      "country": "US",
+      "name": "Consumer Discretionary Select Sector SPDR Fund"
+    },
+    "XOM": {
+      "country": "US",
+      "name": "ExxonMobil"
+    },
+    "XYL": {
+      "country": "US",
+      "name": "Xylem Inc."
+    },
+    "XYZ": {
+      "country": "US",
+      "name": "Block, Inc."
+    },
+    "YUM": {
+      "country": "US",
+      "name": "Yum! Brands"
+    },
+    "ZBH": {
+      "country": "US",
+      "name": "Zimmer Biomet"
+    },
+    "ZBRA": {
+      "country": "US",
+      "name": "Zebra Technologies"
+    },
+    "ZTS": {
+      "country": "US",
+      "name": "Zoetis"
+    }
+  }
+}

@@ -61,7 +61,7 @@ describe('E*Trade files through the pipeline', () => {
 
   it('passes the issuer table on, so the missing country comes with a suggestion', async () => {
     const prepared = prepare(etradeFiles, 2026);
-    const table = { source: 'SEC EDGAR', fetched: '2026-01-01', countries: { ACME: 'IE' } };
+    const table = { source: 'SEC EDGAR', fetched: '2026-01-01', countries: { ACME: 'IE' }, known: {} };
     expect(await compute(prepared, { countries: {} }, undefined, table)).toEqual({
       status: 'needs-input',
       missingCountries: [{ symbol: 'ACME', suggestion: { country: 'IE', source: 'sec' } }],
@@ -450,7 +450,7 @@ describe('instrumentsNeedingCountry', () => {
   });
 
   it('suggests a country from the SEC table or the ISIN, and still lists the instrument', () => {
-    const table = { source: 'SEC EDGAR', fetched: '2026-01-01', countries: { ACME: 'IE' } };
+    const table = { source: 'SEC EDGAR', fetched: '2026-01-01', countries: { ACME: 'IE' }, known: {} };
     const events = [
       event('e1', 'BUY', '2026-01-05', {
         instrument: { symbol: 'ACME', isin: 'US0000000001' },
@@ -484,7 +484,7 @@ describe('instrumentsNeedingCountry', () => {
   });
 
   it('does not list an instrument whose country a file gives, whatever the table says', () => {
-    const table = { source: 'SEC EDGAR', fetched: '2026-01-01', countries: { ACME: 'IE' } };
+    const table = { source: 'SEC EDGAR', fetched: '2026-01-01', countries: { ACME: 'IE' }, known: {} };
     const events = [
       event('e1', 'BUY', '2026-01-05', {
         instrument: { symbol: 'ACME', country: 'US' },

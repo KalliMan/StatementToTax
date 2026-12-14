@@ -5,6 +5,7 @@ const table: IssuerTable = {
   source: 'SEC EDGAR',
   fetched: '2026-01-01',
   countries: { ACME: 'IE', 'ACME-B': 'NL', BADC: 'ZZ', ADRX: 'CH' },
+  known: { ACME: 'GB', LISTED: 'DE', 'LISTED-B': 'FR', BADL: 'ZZ' },
 };
 
 describe('suggestCountry', () => {
@@ -56,6 +57,20 @@ describe('suggestCountry', () => {
     expect(suggestCountry({ symbol: 'ACME' }, undefined)).toBeUndefined();
     expect(suggestCountry({ symbol: 'ACME' }, table)).toEqual({ country: 'IE', source: 'sec' });
   });
+
+  it('uses the list of well-known companies after the SEC table and before the ISIN', () => {
+    // ACME is in both tables: the SEC table wins.
+    expect(suggestCountry({ symbol: 'ACME' }, table)).toEqual({ country: 'IE', source: 'sec' });
+    expect(suggestCountry({ symbol: 'LISTED', isin: 'US0000000001' }, table)).toEqual({
+      country: 'DE',
+      source: 'list',
+    });
+    expect(suggestCountry({ symbol: 'listed.b' }, table)).toEqual({ country: 'FR', source: 'list' });
+    expect(suggestCountry({ symbol: 'BADL', isin: 'IT0000000001' }, table)).toEqual({
+      country: 'IT',
+      source: 'isin',
+    });
+  });
 });
 
 describe('loadIssuerCountries', () => {
@@ -63,6 +78,7 @@ describe('loadIssuerCountries', () => {
     const loaded = await loadIssuerCountries();
     expect(loaded.source).toBe('SEC EDGAR');
     expect(typeof loaded.fetched).toBe('string');
+    expect(Object.keys(loaded.known).length).toBeGreaterThan(550);
     for (const [ticker, country] of Object.entries(loaded.countries)) {
       expect(ticker).toBe(ticker.toUpperCase());
       expect(country).toMatch(/^[A-Z]{2}$/);
