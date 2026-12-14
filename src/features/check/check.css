@@ -99,7 +99,14 @@
   color: var(--color-muted);
 }
 
+.holdings-country {
+  /* room for the country picker; the table scrolls inside its box on a narrow screen */
+  min-width: 200px;
+}
+
 .holdings-country-source {
+  display: block;
+  margin-top: 2px;
   color: var(--color-muted);
   font-size: 13px;
 }

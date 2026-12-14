@@ -57,7 +57,7 @@ describe('country suggestions on the Check step', () => {
     expect(groups).toHaveLength(2);
     expect(within(list).getByText(bg.countries.common)).toBeInTheDocument();
     expect(within(list).getByText(bg.countries.all)).toBeInTheDocument();
-    expect(within(groups[0]!).getAllByRole('option')).toHaveLength(10);
+    expect(within(groups[0]!).getAllByRole('option')).toHaveLength(11);
     expect(within(groups[0]!).getAllByRole('option')[0]).toHaveTextContent(countryName('US', 'bg'));
     await user.keyboard('{Escape}');
     expect(msft).toHaveValue('');

@@ -1,25 +1,18 @@
 import { useMemo } from 'react';
+import { CountryPicker } from '../../components/CountryPicker';
 import { useLanguageContext } from '../../contexts/language/useLanguageContext';
 import { useWizardContext } from '../../contexts/wizard/useWizardContext';
 import { format } from '../../i18n/format';
-import { countryName } from '../../lib/countries';
 import { formatQuantity } from '../../lib/formatNumber';
 import type { HoldingRow } from '../../tax/bg/results';
 import { holdingsAtYearEnd, yearsText } from './holdingsAtYearEnd';
 
+const COUNTRY_CODE = /^[A-Z]{2}$/;
+
 /** The shares held on 31 December, as Appendix 8 Part I will list them, so that a missing purchase is noticed. */
-export function YearEndHoldings({
-  rows,
-  year,
-  chosenSymbols,
-}: {
-  rows: readonly HoldingRow[];
-  year: number;
-  /** Symbols whose country the user chose in the form above; the others come from the files. */
-  chosenSymbols: ReadonlySet<string>;
-}) {
+export function YearEndHoldings({ rows, year }: { rows: readonly HoldingRow[]; year: number }) {
   const { lang, m } = useLanguageContext();
-  const { goToStep } = useWizardContext();
+  const { state, goToStep, setCountry } = useWizardContext();
   const holdings = useMemo(() => holdingsAtYearEnd(rows), [rows]);
   const t = m.check;
 
@@ -51,11 +44,17 @@ export function YearEndHoldings({
                   </td>
                   <td className="holdings-number">{formatQuantity(holding.quantity, lang)}</td>
                   <td>{yearsText(holding)}</td>
-                  <td>
-                    {countryName(holding.country, lang)}
+                  <td className="holdings-country">
+                    <CountryPicker
+                      id={`holdings-country-${holding.key.replace(/[^A-Za-z0-9_-]/g, '_')}`}
+                      value={holding.country}
+                      ariaLabel={`${t.holdingsColumns.country}: ${holding.symbol}`}
+                      onChange={(code) => setCountry(holding.symbol, code)}
+                    />
                     <span className="holdings-country-source">
-                      {' '}
-                      {chosenSymbols.has(holding.symbol.toUpperCase()) ? t.countryChosen : t.countryFromFiles}
+                      {COUNTRY_CODE.test(state.answers.countries[holding.symbol.toUpperCase()] ?? '')
+                        ? t.countryChosen
+                        : t.countryFromFiles}
                     </span>
                   </td>
                 </tr>

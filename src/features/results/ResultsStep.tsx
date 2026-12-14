@@ -58,7 +58,7 @@ export function ResultsStep() {
 
   return (
     <section className={`results${dockOpen ? ' has-dock' : ''}`} aria-label={m.steps.results}>
-      <ChosenCountries questions={countryQuestions} />
+      <ChosenCountries questions={countryQuestions} rows={result.appendix8Part1} />
       {sections.length > 0 ? (
         <div className="view-switch" role="group" aria-label={m.declaration.viewLabel}>
           {views.map(({ id, label }) => (

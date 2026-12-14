@@ -37,8 +37,13 @@ export function useCalculation() {
 
   // Without an outcome the calculation is running or about to start (the effect below starts it).
   const calculating = prepared !== null && outcome === null && error === null;
-  // While a country answer is being applied, the form stays on screen (so the next select keeps its place).
-  const shown = outcome ?? (calculating && lastOutcome?.status === 'needs-input' ? lastOutcome : null);
+  // While a country answer is being applied, the form or the holdings table stays on screen (so the picker the
+  // user just used keeps its place).
+  const shown =
+    outcome ??
+    (calculating && (lastOutcome?.status === 'needs-input' || lastOutcome?.status === 'ok')
+      ? lastOutcome
+      : null);
   // The country questions stay on screen, with their answers, also when everything is answered and while an
   // answer is being applied.
   const current = outcome ?? (calculating ? lastOutcome : null);

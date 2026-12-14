@@ -5,6 +5,7 @@ import { useWizardContext } from '../../contexts/wizard/useWizardContext';
 import { canAdvance } from '../../contexts/wizard/WizardReducer';
 import { format } from '../../i18n/format';
 import { CountryForm } from './CountryForm';
+import { holdingsAtYearEnd } from './holdingsAtYearEnd';
 import { YearEndHoldings } from './YearEndHoldings';
 import { useCalculation } from './useCalculation';
 import './check.css';
@@ -13,6 +14,13 @@ export function CheckStep() {
   const { m } = useLanguageContext();
   const { state, goToStep } = useWizardContext();
   const { calculating, error, outcome, countryQuestions } = useCalculation();
+  // Under "ok" the holdings table has a picker for every share it lists; the form keeps only the questions that
+  // have no row there (for example a dividend-only payer), so no share is asked twice.
+  const inTable =
+    outcome?.status === 'ok'
+      ? new Set(holdingsAtYearEnd(outcome.result.appendix8Part1).map((h) => h.symbol.toUpperCase()))
+      : new Set<string>();
+  const formQuestions = countryQuestions.filter((q) => !inTable.has(q.symbol.toUpperCase()));
 
   return (
     <section className="check" aria-labelledby="check-title">
@@ -38,16 +46,12 @@ export function CheckStep() {
           </>
         ) : null}
 
-        {countryQuestions.length > 0 ? <CountryForm questions={countryQuestions} /> : null}
+        {formQuestions.length > 0 ? <CountryForm questions={formQuestions} /> : null}
 
         {outcome?.status === 'ok' ? (
           <>
             <p className="check-ok">{m.check.allGood}</p>
-            <YearEndHoldings
-              rows={outcome.result.appendix8Part1}
-              year={outcome.result.taxYear}
-              chosenSymbols={new Set(countryQuestions.map((q) => q.symbol.toUpperCase()))}
-            />
+            <YearEndHoldings rows={outcome.result.appendix8Part1} year={outcome.result.taxYear} />
             {outcome.issues.length > 0 ? (
               <>
                 <h3 className="check-subtitle">{m.check.warningsTitle}</h3>
