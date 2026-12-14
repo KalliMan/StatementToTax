@@ -1,0 +1,222 @@
+<!doctype html>
+<!--
+  Source of public/og-image.png (1200 x 630, the link preview) and public/apple-touch-icon.png (180 x 180).
+  To regenerate: open this file from the repo (it loads Inter from node_modules) in a browser at 1200 x 630 and
+  screenshot #og; screenshot #icon for the touch icon. Numbers on the form card are made up.
+-->
+<html lang="bg">
+  <head>
+    <meta charset="UTF-8" />
+    <style>
+      @font-face {
+        font-family: Inter;
+        font-weight: 400;
+        src: url(../node_modules/@fontsource/inter/files/inter-cyrillic-400-normal.woff2);
+        unicode-range: U+0400-04FF;
+      }
+      @font-face {
+        font-family: Inter;
+        font-weight: 600;
+        src: url(../node_modules/@fontsource/inter/files/inter-cyrillic-600-normal.woff2);
+        unicode-range: U+0400-04FF;
+      }
+      @font-face {
+        font-family: Inter;
+        font-weight: 700;
+        src: url(../node_modules/@fontsource/inter/files/inter-cyrillic-700-normal.woff2);
+        unicode-range: U+0400-04FF;
+      }
+      @font-face {
+        font-family: Inter;
+        font-weight: 400;
+        src: url(../node_modules/@fontsource/inter/files/inter-latin-400-normal.woff2);
+      }
+      @font-face {
+        font-family: Inter;
+        font-weight: 600;
+        src: url(../node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2);
+      }
+      @font-face {
+        font-family: Inter;
+        font-weight: 700;
+        src: url(../node_modules/@fontsource/inter/files/inter-latin-700-normal.woff2);
+      }
+      @font-face {
+        font-family: Plex;
+        font-weight: 500;
+        src: url(../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2);
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      body {
+        font-family: Inter, sans-serif;
+        color: #16181d;
+      }
+      #og {
+        width: 1200px;
+        height: 630px;
+        background: #f6f6f3;
+        display: flex;
+        padding: 64px;
+        gap: 48px;
+        position: relative;
+        overflow: hidden;
+      }
+      #og::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 14px;
+        background: #0f5c5a;
+      }
+      .left {
+        flex: 1.25;
+        display: flex;
+        flex-direction: column;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        font-weight: 700;
+        font-size: 30px;
+      }
+      .logo {
+        width: 60px;
+        height: 60px;
+        border-radius: 15px;
+        background: #0f5c5a;
+        color: #fff;
+        display: grid;
+        place-items: center;
+        font-size: 21px;
+        font-weight: 700;
+      }
+      h1 {
+        margin-top: 36px;
+        font-size: 48px;
+        line-height: 1.12;
+        font-weight: 700;
+        letter-spacing: -0.5px;
+      }
+      h1 span {
+        color: #0f5c5a;
+      }
+      .sub {
+        margin-top: 20px;
+        font-size: 24px;
+        color: #3d4350;
+        line-height: 1.35;
+      }
+      .chips {
+        margin-top: auto;
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .chip {
+        font-size: 18px;
+        font-weight: 600;
+        padding: 9px 16px;
+        border-radius: 999px;
+        background: #e3efee;
+        color: #0f5c5a;
+      }
+      .right {
+        flex: 0.85;
+        display: flex;
+        align-items: center;
+      }
+      .form {
+        width: 100%;
+        background: #fff;
+        border-radius: 16px;
+        box-shadow: 0 10px 40px rgba(22, 24, 29, 0.12);
+        overflow: hidden;
+      }
+      .form-head {
+        background: #1f3b63;
+        color: #fff;
+        padding: 20px 24px;
+        font-size: 22px;
+        font-weight: 600;
+      }
+      .form-head small {
+        display: block;
+        font-size: 16px;
+        font-weight: 400;
+        opacity: 0.8;
+        margin-top: 4px;
+      }
+      .row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 18px 24px;
+        border-top: 1px solid #ececea;
+        font-size: 19px;
+      }
+      .row b {
+        font-family: Plex, monospace;
+        font-weight: 500;
+        font-size: 20px;
+      }
+      .tick {
+        color: #0f5c5a;
+        font-weight: 700;
+        margin-left: 10px;
+      }
+      #icon {
+        width: 180px;
+        height: 180px;
+        background: #0f5c5a;
+        color: #fff;
+        display: grid;
+        place-items: center;
+        font-size: 62px;
+        font-weight: 700;
+        margin-top: 20px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="og">
+      <div class="left">
+        <div class="brand">
+          <div class="logo">S→T</div>
+          StatementToTax
+        </div>
+        <h1>От брокерското извлечение до <span>данъчната декларация</span></h1>
+        <p class="sub">Приложение 5 и 8 на ГДД за акции, ETF и дивиденти от Revolut и E*Trade</p>
+        <div class="chips">
+          <span class="chip">Безплатно</span><span class="chip">Отворен код</span
+          ><span class="chip">Файловете остават у вас</span>
+        </div>
+      </div>
+      <div class="right">
+        <div class="form">
+          <div class="form-head">
+            Приложение № 5, Таблица 2<small>код 508 · пример с измислени данни</small>
+          </div>
+          <div class="row">
+            Продажна цена<span><b>12 480,00</b><span class="tick">✓</span></span>
+          </div>
+          <div class="row">
+            Цена на придобиване<span><b>10 915,35</b><span class="tick">✓</span></span>
+          </div>
+          <div class="row">
+            Печалба<span><b>1 564,65</b><span class="tick">✓</span></span>
+          </div>
+          <div class="row">
+            Загуба<span><b>0,00</b><span class="tick">✓</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="icon">S→T</div>
+  </body>
+</html>
