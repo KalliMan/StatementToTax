@@ -69,6 +69,42 @@ export const en: Messages = {
     'etrade-other-shares':
       '{quantity} shares of {symbol} from {date} are not from a plan (ESPP or RSU) and are not read from the file. Enter them by hand with their acquisition cost.',
     'etrade-sheet-ignored': 'The sheet "{sheet}" in the file was not recognised and was not read.',
+    't212-unknown-column':
+      'The file {file} has a column "{column}" with values that is not read. It may hold a fee or a tax, so the calculation is stopped. If Trading 212 changed its format, tell us.',
+    't212-dividend-not-supported':
+      'The row "{kind}" is not an ordinary dividend and it is not clear how it is declared in Appendix 8. The calculation is stopped. Enter this case by hand with the help of an accountant.',
+    't212-mixed-fee-currencies':
+      'The fees of the row are in different currencies ({currencies}). They cannot be added without the broker rate, which is never used. The calculation is stopped; enter this trade by hand.',
+    't212-dividend-tax-currency':
+      'The tax withheld for {symbol} is in another currency than the dividend. They cannot be added without the broker rate, which is never used. The calculation is stopped; enter this dividend by hand.',
+    't212-dividend-mismatch':
+      'For {symbol}, the gross dividend ({gross}) minus the tax ({tax}) does not match the amount received ({total}). The calculation is stopped so that you do not get a wrong amount. Check the row in the file.',
+    't212-split-unpaired':
+      'The share-count change (split) row of {symbol} has no pair (close and open) or is not in a known form. The calculation is stopped; check the file.',
+    't212-history-may-be-partial':
+      'The Trading 212 files start on {date} with an operation other than a deposit. Earlier history is probably missing. Also download the files of the previous years, otherwise Appendix 8, Part I may miss shares bought earlier.',
+    'ibkr-section-not-supported':
+      'The statement has a section "{section}" that is not read. The calculation is stopped so that nothing is missed. If the section holds trades or income, enter them by hand.',
+    'ibkr-asset-not-supported':
+      'The row is for an asset of type "{category}" (not ordinary shares or ETFs) and is not supported. The calculation is stopped; enter this case by hand with the help of an accountant.',
+    'ibkr-trade-code':
+      'The trade has the code "{code}" (for example option exercise, liquidation or correction), which is not supported. The calculation is stopped; enter this trade by hand.',
+    'ibkr-dividend-not-supported':
+      'The row "{description}" is not an ordinary cash dividend (for example a payment in lieu or a return of capital). The calculation is stopped; enter this case by hand.',
+    'ibkr-dividend-negative':
+      'The dividends of {symbol} on this date add up to a negative amount ({amount}), probably a correction from another period. The calculation is stopped; check the statements.',
+    'ibkr-tax-unmatched':
+      'The tax withheld for {symbol} on {date} ({amount}) has no dividend on the same date. The calculation is stopped so that you do not get a wrong tax credit. Check the statements.',
+    'ibkr-corporate-action':
+      'The corporate action "{description}" is not a plain split and is not supported. The calculation is stopped; enter the affected shares by hand.',
+    'ibkr-positions-mismatch':
+      'According to the statement {statement}, you hold a different number of {symbol} than the trades in the files give ({expected}). A statement of an earlier year is probably missing. Upload the statements of all years since the account was opened.',
+    'ibkr-overlapping-statements':
+      'The periods of two statements overlap ({first} and {second}). The calculation is stopped so that trades are not counted twice. Upload statements for separate periods.',
+    'ibkr-statement-gap':
+      'There is a period without data between the statements: from {from} to {to}. The trades in it are missing. Also download the statement for that period.',
+    'ibkr-statement-ends-early':
+      'The last Interactive Brokers statement ends on {date}, before the end of the tax year. Trades after that date are not included.',
     'history-start-applied':
       'The {broker} rows before {date} were not read ({count} rows) because you chose a start of the history. Shares acquired before this date and still held: add them from "Manual entry → Purchase", otherwise they will not be in Appendix 8, Part I.',
     'revolut-statement-may-be-partial':
@@ -154,6 +190,26 @@ export const en: Messages = {
         'Do not open or edit the files before uploading.',
       ],
     },
+    trading212: {
+      name: 'Trading 212',
+      files: 'Account history (CSV)',
+      howTo: [
+        'In the Trading 212 app or website open History → the download (Export) button.',
+        'Select all kinds of operations (orders, dividends, transactions, interest) and a period of up to 12 months. Trading 212 does not allow a longer period, so download one file for each year since the account was opened.',
+        'Upload all the files at once. Repeated rows are counted once.',
+        'Do not open or edit the files before uploading.',
+      ],
+    },
+    ibkr: {
+      name: 'Interactive Brokers',
+      files: 'Activity Statement (CSV), one per year',
+      howTo: [
+        'Log in to the IBKR portal → Performance & Reports → Statements → Activity.',
+        'Choose the period Annual and the format CSV. Download one file for each year since the account was opened, including the tax year.',
+        'Flex Query and PDF files are not read. An Activity Statement in CSV format is needed.',
+        'Do not open or edit the files before uploading.',
+      ],
+    },
     manual: { name: 'Manual entry', files: 'DSK funds and other assets without a file' },
   },
   steps: {
@@ -182,10 +238,11 @@ export const en: Messages = {
     selected: '✓ Selected',
     select: 'Select',
     soon: 'Soon',
-    comingBrokers: 'Coming soon: Trading 212, Interactive Brokers',
     otherBroker: 'Another broker?',
     tellUs: 'Tell us',
     limitReached: 'You have reached the limit of {limit} broker(s).',
+    demo: 'Demo',
+    demoHint: 'Not yet checked with real files',
   },
   historyStart: {
     title: 'Start of the history (optional)',
@@ -196,6 +253,9 @@ export const en: Messages = {
   },
   upload: {
     howToTitle: 'How to download the files from {broker}',
+    demoTitle: '{broker}: demo version',
+    demoText:
+      "Reading {broker} files is built from the format description and has only been checked with invented sample files, not real statements. Compare the result with the broker's statement before you enter it in the return. If something does not match or the calculation stops, tell us (without sending us the file).",
     historyTitle: 'The whole history is needed',
     historyText:
       'Appendix 8, Part I declares every share you hold on 31 December, including those bought in earlier years. So upload the statements for the whole period, from the first purchase. Shares from closed accounts or from brokers without a file: add them with "Manual entry → Purchase".',

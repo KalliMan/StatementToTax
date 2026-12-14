@@ -6,6 +6,8 @@
 export const brokerCards = [
   { id: 'revolut', available: true },
   { id: 'etrade', available: true },
+  { id: 'trading212', available: true },
+  { id: 'ibkr', available: true },
   { id: 'manual', available: true },
 ] as const;
 

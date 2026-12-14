@@ -56,6 +56,17 @@
   font-weight: 700;
 }
 
+.broker-card-demo {
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fff4d6;
+  color: #7a5200;
+  font-size: 12px;
+  font-weight: 600;
+  vertical-align: middle;
+}
+
 .broker-card-files {
   font-size: 14px;
 }

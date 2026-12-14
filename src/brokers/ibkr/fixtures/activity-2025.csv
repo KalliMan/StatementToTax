@@ -1,0 +1,38 @@
+Statement,Header,Field Name,Field Value
+Statement,Data,BrokerName,Interactive Brokers (Example)
+Statement,Data,Period,"January 1, 2025 - December 31, 2025"
+Account Information,Header,Field Name,Field Value
+Account Information,Data,Base Currency,USD
+Net Asset Value,Header,Asset Class,Prior Total,Current Total
+Net Asset Value,Data,Cash,0,1000
+Cash Report,Header,Currency Summary,Currency,Total
+Cash Report,Data,Starting Cash,USD,0
+Deposits & Withdrawals,Header,Currency,Settle Date,Description,Amount
+Deposits & Withdrawals,Data,USD,2025-03-03,Electronic Fund Transfer,6000
+Deposits & Withdrawals,Data,Total,,,6000
+Trades,Header,DataDiscriminator,Asset Category,Currency,Symbol,Date/Time,Quantity,T. Price,C. Price,Proceeds,Comm/Fee,Basis,Realized P/L,MTM P/L,Code
+Trades,Data,Order,Stocks,USD,ACME,"2025-03-04, 10:00:00",10,100,101,-1000,-1,1001,0,10,O
+Trades,Data,Trade,Stocks,USD,ACME,"2025-03-04, 10:00:00",10,100,101,-1000,-1,1001,0,10,O
+Trades,Data,Order,Stocks,USD,BETA,"2025-06-10, 15:30:00","1,000",2,2.1,-2000,-2,2002,0,100,O
+Trades,SubTotal,,Stocks,USD,,,1010,,,-3000,-3,3003,0,110,
+Trades,Total,,Stocks,,,,,,,-3000,-3,3003,0,110,
+Trades,Header,DataDiscriminator,Asset Category,Currency,Symbol,Date/Time,Quantity,T. Price,,Proceeds,Comm in USD,,,MTM in USD,Code
+Trades,Data,Order,Forex,USD,EUR.USD,"2025-03-03, 09:00:00",1000,1.1,,-1100,-2,,,0,
+Open Positions,Header,DataDiscriminator,Asset Category,Currency,Symbol,Quantity,Mult,Cost Price,Cost Basis,Close Price,Value,Unrealized P/L,Code
+Open Positions,Data,Summary,Stocks,USD,ACME,10,1,100,1000,101,1010,10,
+Open Positions,Data,Summary,Stocks,USD,BETA,"1,000",1,2,2000,2.1,2100,100,
+Open Positions,Total,,Stocks,USD,,,,,3000,,3110,110,
+Dividends,Header,Currency,Date,Description,Amount
+Dividends,Data,USD,2025-06-15,ACME(US0000000001) Cash Dividend USD 0.50 per Share (Ordinary Dividend),5
+Dividends,Data,Total,,,5
+Withholding Tax,Header,Currency,Date,Description,Amount,Code
+Withholding Tax,Data,USD,2025-06-15,ACME(US0000000001) Cash Dividend USD 0.50 per Share - US Tax,-0.75,
+Withholding Tax,Data,Total,,,-0.75,
+Interest,Header,Currency,Date,Description,Amount
+Interest,Data,USD,2025-12-31,USD Credit Interest for Dec-2025,0.5
+Interest,Data,Total,,,0.5
+Financial Instrument Information,Header,Asset Category,Symbol,Description,Conid,Security ID,Underlying,Listing Exch,Multiplier,Type,Code
+Financial Instrument Information,Data,Stocks,ACME,ACME CORP,1,US0000000001,,NYSE,1,COMMON,
+Financial Instrument Information,Data,Stocks,BETA,BETA ETF,2,IE0000000002,,LSEETF,1,ETF,
+Codes,Header,Code,Meaning
+Codes,Data,O,Opening Trade

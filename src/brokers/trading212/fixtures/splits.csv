@@ -1,0 +1,5 @@
+Action,Time,ISIN,Ticker,Name,No. of shares,Price / share,Currency (Price / share),Total,Currency (Total),ID
+Deposit,2026-05-01 09:00:00,,,,,,,1000.00,EUR,dep-3
+Market buy,2026-05-02 10:00:00,US0000000003,GAMMA,Gamma Inc,2.0000000000,50.00,USD,85.00,EUR,EOF0000000010
+Stock split close,2026-06-01 06:00:10,US0000000003,GAMMA,Gamma Inc,2.0000000000,,,,,
+Stock split open,2026-06-01 06:00:10,US0000000003,GAMMA,Gamma Inc,8.0000000000,,,,,

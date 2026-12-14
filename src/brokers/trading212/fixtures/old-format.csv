@@ -1,0 +1,3 @@
+Action,Time,ISIN,Ticker,Name,No. of shares,Price / share,Currency (Price / share),Exchange rate,Result (EUR),Total (EUR),Withholding tax,Currency (Withholding tax),Charge amount (EUR),Notes,ID,Currency conversion fee (EUR),Stamp duty reserve tax (EUR)
+Deposit,2025-01-02 09:00:00,,,,,,,,,300.00,,,,,dep-9,,
+Market buy,2025-01-03 09:00:00,GB0000000004,ACME,Acme Plc,10.0000000000,150.50,GBX,Not available,,18.00,,,,,EOF0000000020,0.05,0.09

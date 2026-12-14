@@ -139,6 +139,8 @@ stop the run) → enrich (ISIN, country, Sofia date) → tax module → results 
 4. E*Trade reader (Gains & Losses Expanded xlsx; Benefit History), checked against the maintainer's files. Target
    early March 2027.
 5. Manual entry form for holdings without a file (for example DSK funds).
+6. Trading 212 reader (history CSV) and Interactive Brokers reader (Activity Statement CSV), see
+   `docs/plans/step-11-trading212-ibkr-readers.md`. To be checked against real exports locally by the maintainer.
 
 ## Reference material (the maintainer's private Claude artifacts)
 

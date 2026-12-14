@@ -41,7 +41,14 @@ export function BrokerPickStep() {
               disabled={disabled}
               onClick={() => toggleBroker(card.id)}
             >
-              <span className="broker-card-name">{m.brokers[card.id].name}</span>
+              <span className="broker-card-name">
+                {m.brokers[card.id].name}
+                {config.demoBrokers.includes(card.id) ? (
+                  <span className="broker-card-demo" title={m.brokerPick.demoHint}>
+                    {m.brokerPick.demo}
+                  </span>
+                ) : null}
+              </span>
               <span className="broker-card-files">{m.brokers[card.id].files}</span>
               <span className="broker-card-status">
                 {!card.available
@@ -65,8 +72,6 @@ export function BrokerPickStep() {
       </div>
 
       <p className="broker-more">
-        {m.brokerPick.comingBrokers}
-        <br />
         {m.brokerPick.otherBroker}{' '}
         <a href={ISSUES_URL} target="_blank" rel="noopener noreferrer">
           {m.brokerPick.tellUs}

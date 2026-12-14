@@ -1,0 +1,7 @@
+Action,Time,ISIN,Ticker,Name,No. of shares,Price / share,Currency (Price / share),Exchange rate,Result,Currency (Result),Total,Currency (Total),Withholding tax,Currency (Withholding tax),Notes,ID,Currency conversion fee,Currency (Currency conversion fee),Transaction fee,Currency (Transaction fee)
+Deposit,2026-01-05 09:00:00,,,,,,,,,,500.00,EUR,,,Bank Transfer,dep-2,,,,
+Market sell,2026-02-03 15:30:00.456,US0000000001,ACME,Acme Corp,1.0000000000,120.00,USD,1.20,10.00,EUR,99.80,EUR,,,,EOF0000000004,0.20,EUR,,
+Dividend (Dividends paid by US corporations),2026-02-10 10:00:00,US0000000001,ACME,Acme Corp,1.5000000000,0.50,USD,Not available,,,0.64,USD,0.11,USD,,,,,,
+Dividend (Ordinary),2026-03-12 10:00:00,IE0000000002,BETA,Beta ETF,10.0000000000,0.30,EUR,Not available,,,3.00,EUR,,,,,,,,
+Interest on cash,2026-03-31 03:00:00,,,,,,,,,,0.12,EUR,,,,,,,,
+Limit sell,2026-04-14 09:00:00,IE0000000002,BETA,Beta ETF,4.0000000000,25.00,EUR,Not available,,EUR,99.50,EUR,,,,EOF0000000005,,,0.50,EUR
