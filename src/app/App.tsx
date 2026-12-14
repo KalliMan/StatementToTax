@@ -3,6 +3,7 @@ import { useLanguageContext } from '../contexts/language/useLanguageContext';
 import { useWizardContext } from '../contexts/wizard/useWizardContext';
 import { BrokerPickStep } from '../features/brokerPick/BrokerPickStep';
 import { CheckStep } from '../features/check/CheckStep';
+import { ExampleBanner } from '../features/example/ExampleBanner';
 import { ResultsStep } from '../features/results/ResultsStep';
 import { UploadStep } from '../features/upload/UploadStep';
 import { Footer } from './layout/Footer';
@@ -24,6 +25,7 @@ export default function App() {
           </div>
           <StepNav />
           <div className="card">
+            {state.example && state.step >= 2 ? <ExampleBanner /> : null}
             {state.step === 1 ? <BrokerPickStep /> : null}
             {state.step === 2 ? <UploadStep /> : null}
             {state.step === 3 ? <CheckStep /> : null}

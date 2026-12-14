@@ -34,6 +34,21 @@ describe('buildBeforeStart', () => {
     expect(item(result, 'euro')?.params).toEqual({ year: '2026' });
   });
 
+  it('points three items at a picture of the form', () => {
+    const withPictures = build(result)
+      .filter((i) => i.illustration)
+      .map((i) => [i.id, i.illustration]);
+    expect(withPictures).toEqual([
+      ['rowsPart3', 'mainPart3'],
+      ['app5Part2', 'app5Part2'],
+      ['proof', 'mainRow18'],
+    ]);
+    expect(item(result, 'rowsPart3')?.illustrationRows).toEqual(['5', '8']);
+    expect(item(result, 'app5Part2')?.params).toEqual({ row7: '37.96' });
+    const noSales: OkCalcResult = { ...result, sales: [] };
+    expect(item(noSales, 'rowsPart3')?.illustrationRows).toEqual(['8']);
+  });
+
   it('uses the words of the interface language', () => {
     const items = build(result, en);
     expect(items.find((i) => i.id === 'markAppendices')?.params.list).toBe('No. 5 and No. 8');

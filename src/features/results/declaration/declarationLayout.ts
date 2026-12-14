@@ -73,13 +73,25 @@ const numberedColumns = (labelPrefix: string, count: number): DeclColumn[] =>
     labelKey: `${labelPrefix}c${index + 1}`,
   }));
 
-function app5Table(result: OkCalcResult, block: ResultBlock | undefined): DeclTable {
-  if (!block) throw new Error('Appendix 5 has no row');
+/** Rows 4 to 7 of Appendix 5, Table 2, as the NAP portal works them out. One computation for the table and the pictures. */
+export function table2Totals(result: OkCalcResult): {
+  profit: Dec;
+  loss: Dec;
+  row5: Dec;
+  row6: Dec;
+  row7: Dec;
+} {
   const profit = dec(result.appendix5.profit.value);
   const loss = dec(result.appendix5.loss.value);
   const row5 = Dec.max(profit.minus(loss), new Dec(0));
   const row6 = round2(row5.times('0.10'));
   const row7 = row5.minus(row6);
+  return { profit, loss, row5, row6, row7 };
+}
+
+function app5Table(result: OkCalcResult, block: ResultBlock | undefined): DeclTable {
+  if (!block) throw new Error('Appendix 5 has no row');
+  const { profit, loss, row5, row6, row7 } = table2Totals(result);
   return {
     id: 'app5t2',
     titleKeys: ['app5.part1', 'app5.table2'],

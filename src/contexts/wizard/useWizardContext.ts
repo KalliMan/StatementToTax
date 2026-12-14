@@ -25,6 +25,10 @@ export function useWizardContext() {
     [dispatch],
   );
   const addFiles = useCallback((files: UploadedFile[]) => dispatch({ type: 'ADD_FILES', files }), [dispatch]);
+  const loadExample = useCallback(
+    (files: UploadedFile[]) => dispatch({ type: 'LOAD_EXAMPLE', files }),
+    [dispatch],
+  );
   const removeFile = useCallback((id: string) => dispatch({ type: 'REMOVE_FILE', id }), [dispatch]);
   const addManualEntry = useCallback(
     (entry: ManualEntry) => dispatch({ type: 'ADD_MANUAL_ENTRY', entry }),
@@ -75,6 +79,7 @@ export function useWizardContext() {
       goToStep,
       toggleBroker,
       addFiles,
+      loadExample,
       removeFile,
       addManualEntry,
       updateManualEntry,
@@ -94,6 +99,7 @@ export function useWizardContext() {
       goToStep,
       toggleBroker,
       addFiles,
+      loadExample,
       removeFile,
       addManualEntry,
       updateManualEntry,

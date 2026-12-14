@@ -57,6 +57,27 @@ describe('BeforeYouStart', () => {
     expect(checkbox).not.toBeChecked();
   });
 
+  it('opens and closes the picture of the form under an item', async () => {
+    const user = userEvent.setup();
+    renderResults();
+    await screen.findByText(bg.beforeStart.title);
+
+    const [toggle] = screen.getAllByRole('button', { name: bg.illustrations.show });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByText(bg.illustrations.caption)).not.toBeInTheDocument();
+
+    await user.click(toggle!);
+    expect(screen.getByText(bg.illustrations.caption)).toBeInTheDocument();
+    expect(screen.getAllByText('Х')).toHaveLength(2);
+    expect(screen.getByRole('button', { name: bg.illustrations.hide })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+
+    await user.click(screen.getByRole('button', { name: bg.illustrations.hide }));
+    expect(screen.queryByText(bg.illustrations.caption)).not.toBeInTheDocument();
+  });
+
   it('is shown in the field view too, and not when there is nothing to declare', async () => {
     const user = userEvent.setup();
     const view = renderResults();

@@ -168,6 +168,25 @@ describe('App', () => {
     expect(nextButton()).toBeEnabled();
   });
 
+  it('runs the made-up example from step 1 to the results, with a banner, and leaves it', async () => {
+    const user = userEvent.setup();
+    renderApp();
+
+    await user.click(screen.getByRole('button', { name: bg.example.start }));
+
+    expect(await screen.findByText(bg.example.banner)).toBeInTheDocument();
+    expect(await screen.findByText(bg.check.allGood)).toBeInTheDocument();
+    expect(screen.queryByText(bg.check.countriesTitle)).not.toBeInTheDocument();
+    await user.click(nextButton());
+    expect(await screen.findByRole('button', { name: bg.declaration.viewForm })).toBeInTheDocument();
+    expect(screen.getByText(bg.example.banner)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: bg.example.leave }));
+    expect(screen.getByRole('heading', { level: 2, name: bg.brokerPick.title })).toBeInTheDocument();
+    expect(screen.queryByText(bg.example.banner)).not.toBeInTheDocument();
+    expect(nextButton()).toBeDisabled();
+  });
+
   it('refuses a PDF with the clear message and keeps Next disabled', async () => {
     const user = userEvent.setup({ applyAccept: false });
     renderApp();

@@ -1,0 +1,79 @@
+.illus {
+  margin: 8px 0 0;
+  padding: 10px 12px;
+  border: 1px solid var(--color-form-header);
+  border-radius: 6px;
+  background: #ffffff;
+  font-size: 12px;
+}
+
+.illus-title {
+  margin: 0 0 4px;
+  font-weight: 700;
+}
+
+.illus-note {
+  margin: 0 0 6px;
+  color: var(--color-muted);
+}
+
+.illus-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.illus-table td {
+  padding: 3px 6px;
+  border: 1px solid var(--color-form-header);
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+
+.illus-table td.illus-n {
+  width: 3em;
+  overflow-wrap: normal;
+  white-space: nowrap;
+  text-align: center;
+  font-family: var(--font-mono);
+}
+
+.illus-table td.illus-box {
+  width: 4.5em;
+  text-align: center;
+  font-weight: 700;
+}
+
+.illus-table td.illus-amount {
+  width: 6.5em;
+  text-align: right;
+  font-family: var(--font-mono);
+}
+
+.illus-table tr.is-dimmed td {
+  color: #8a8f98;
+}
+
+.illus-table tr.is-marked td {
+  background: #fff6e0;
+}
+
+.illus-table tr.is-marked td.illus-box {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+  background: #e6f2ef;
+  color: var(--color-primary-dark);
+}
+
+.illus-box-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+.illus-caption {
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--color-muted);
+}

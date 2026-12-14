@@ -14,6 +14,7 @@ export type WizardAction =
   | { type: 'GO_TO_STEP'; step: WizardStep }
   | { type: 'TOGGLE_BROKER'; brokerId: string }
   | { type: 'ADD_FILES'; files: UploadedFile[] }
+  | { type: 'LOAD_EXAMPLE'; files: UploadedFile[] } // the bundled made-up files; goes to step 3
   | { type: 'REMOVE_FILE'; id: string }
   | { type: 'ADD_MANUAL_ENTRY'; entry: ManualEntry }
   | { type: 'UPDATE_MANUAL_ENTRY'; entry: ManualEntry }

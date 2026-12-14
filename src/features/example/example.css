@@ -1,0 +1,32 @@
+.example-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin: 0 0 20px;
+  padding: 10px 16px;
+  border: 1px solid #e3c36a;
+  border-radius: 10px;
+  background: #fff6e0;
+  color: #5c3b00;
+}
+
+.example-banner-text {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.example-start {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 20px 0 0;
+}
+
+.example-start-hint {
+  font-size: 13px;
+  color: var(--color-muted);
+}

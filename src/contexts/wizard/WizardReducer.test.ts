@@ -193,6 +193,30 @@ describe('wizardReducer: results', () => {
     expect(state).toMatchObject({ selectedFieldId: 'app5.loss', sectionId: 'app8p1' });
   });
 
+  it('loads the example: step 3, Revolut, the files, and the example flag', () => {
+    const files = [{ id: 'a', name: 'example.csv', bytes: new Uint8Array([1]) }];
+    const state = wizardReducer(
+      { ...initialWizardState, brokers: ['manual'], step: 1 },
+      { type: 'LOAD_EXAMPLE', files },
+    );
+    expect(state).toMatchObject({
+      step: 3,
+      maxReachedStep: 3,
+      brokers: ['revolut'],
+      files,
+      example: true,
+      outcome: null,
+      prepared: null,
+    });
+  });
+
+  it('forgets the example when a real file is added or on reset', () => {
+    const file = { id: 'b', name: 'mine.csv', bytes: new Uint8Array([2]) };
+    const example = wizardReducer(initialWizardState, { type: 'LOAD_EXAMPLE', files: [] });
+    expect(wizardReducer(example, { type: 'ADD_FILES', files: [file] }).example).toBe(false);
+    expect(wizardReducer(example, { type: 'RESET' })).toEqual(initialWizardState);
+  });
+
   it('clears the selected field with null', () => {
     const state = run(
       initialWizardState,

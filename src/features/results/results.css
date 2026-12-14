@@ -399,3 +399,23 @@
   color: var(--color-muted);
   text-decoration: line-through;
 }
+
+.before-start-illustration {
+  margin: 4px 0 0 28px;
+}
+
+.before-start-toggle {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-primary-dark);
+  font: inherit;
+  font-size: 13px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.before-start-toggle:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
