@@ -25,19 +25,15 @@ Source: the official 2025 main form (образец 2001, Част III "Прил
 ## 3. Files
 
 Create:
+
 1. `src/features/results/beforeYouStart.ts` — pure builder.
 2. `src/features/results/beforeYouStart.test.ts`
 3. `src/features/results/BeforeYouStart.tsx` — the panel.
 
-Change:
-4. `src/i18n/bg.ts`, `src/i18n/en.ts` — new `beforeStart` block; remove `declaration.mainFormNote`,
-   `declaration.listJoin` and `declaration.appendixNo` only if nothing else uses them (move `listJoin` and
-   `appendixNo` into `beforeStart` if needed).
-5. `src/features/results/declaration/DeclarationView.tsx` — drop the main-form note line.
-6. `src/features/results/ResultsStep.tsx` — render `<BeforeYouStart>` above both views (not when nothing is
-   visible).
-7. `src/features/results/results.css` — panel styles (reuse existing tokens; checkbox rows; works at 375px).
-8. Tests that looked for `mainFormNote` (`DeclarationView.test.tsx`) — look for the checklist item instead.
+Change: 4. `src/i18n/bg.ts`, `src/i18n/en.ts` — new `beforeStart` block; remove `declaration.mainFormNote`,
+`declaration.listJoin` and `declaration.appendixNo` only if nothing else uses them (move `listJoin` and
+`appendixNo` into `beforeStart` if needed). 5. `src/features/results/declaration/DeclarationView.tsx` — drop the main-form note line. 6. `src/features/results/ResultsStep.tsx` — render `<BeforeYouStart>` above both views (not when nothing is
+visible). 7. `src/features/results/results.css` — panel styles (reuse existing tokens; checkbox rows; works at 375px). 8. Tests that looked for `mainFormNote` (`DeclarationView.test.tsx`) — look for the checklist item instead.
 
 ## 4. Patterns to copy
 
@@ -67,18 +63,18 @@ export function buildBeforeStart(
 Items, in this order, with their condition (A5 = section `app5` visible; P1 = `app8p1` visible; P3 = `app8p3`
 visible; A8 = P1 or P3):
 
-| id | when | params |
-|---|---|---|
-| `period` | always | `year` = taxYear, `next` = taxYear + 1 |
-| `markAppendices` | always | `list`: "№ 5" if A5, "№ 8" if A8, joined with `listJoin` (" и ") |
-| `rowsPart3` | always | `rows`: "ред 5" if A5, "ред 8" if A8, joined with `listJoin` |
-| `otherIncome` | always | — |
-| `app5Part2` | A5 | — |
-| `noApp9` | P3 | — |
-| `proof` | P3 and some row's `foreignTax` > 0 | — |
-| `app8Tax` | P3 and total `taxDue` > 0 | `amount` = Σ taxDue (2 dp), `next` |
-| `app8NoTax` | P3 and total `taxDue` = 0 | — |
-| `euro` | always | `year` |
+| id               | when                               | params                                                           |
+| ---------------- | ---------------------------------- | ---------------------------------------------------------------- |
+| `period`         | always                             | `year` = taxYear, `next` = taxYear + 1                           |
+| `markAppendices` | always                             | `list`: "№ 5" if A5, "№ 8" if A8, joined with `listJoin` (" и ") |
+| `rowsPart3`      | always                             | `rows`: "ред 5" if A5, "ред 8" if A8, joined with `listJoin`     |
+| `otherIncome`    | always                             | —                                                                |
+| `app5Part2`      | A5                                 | —                                                                |
+| `noApp9`         | P3                                 | —                                                                |
+| `proof`          | P3 and some row's `foreignTax` > 0 | —                                                                |
+| `app8Tax`        | P3 and total `taxDue` > 0          | `amount` = Σ taxDue (2 dp), `next`                               |
+| `app8NoTax`      | P3 and total `taxDue` = 0          | —                                                                |
+| `euro`           | always                             | `year`                                                           |
 
 i18n (`bg.ts`; `en.ts` with the same keys in English):
 
@@ -124,7 +120,7 @@ Component `BeforeYouStart({ result, sections })`: `<details className="before-st
 
 - `beforeYouStart.test.ts` with `fixtureResult()` (has a sale, holdings and one dividend with foreign tax
   covering the Bulgarian tax): ids are `period, markAppendices, rowsPart3, otherIncome, app5Part2, noApp9,
-  proof, app8NoTax, euro`; `markAppendices.params.list` is "№ 5 и № 8"; `rowsPart3.params.rows` is
+proof, app8NoTax, euro`; `markAppendices.params.list` is "№ 5 и № 8"; `rowsPart3.params.rows` is
   "ред 5 и ред 8". With sections lacking `app5`: no `app5Part2`, list "№ 8". With a result whose total
   `taxDue` is "1.23": `app8Tax` with amount "1.23" instead of `app8NoTax`. With no `app8p3`: none of
   `noApp9`, `proof`, `app8Tax`, `app8NoTax`.

@@ -32,12 +32,12 @@ Source of the layout: the official 2025 form archive from nra.bg ("Годишн�
    `allowedCredit` (min of foreign tax and Bulgarian tax), column 12 is `taxDue`. Columns 7 and 8 are blank
    for code 8141. This **fixes the field view too**: it gains a `bgTax` field and the labels change (see
    Contracts). This is a label fix, not a change to any number.
-4. **Totals the portal works out itself** are shown as *computed* cells (grey, no Copy button, title text
+4. **Totals the portal works out itself** are shown as _computed_ cells (grey, no Copy button, title text
    `m.declaration.portalComputes`):
    - Приложение № 5, Таблица 2, rows 4 to 7 (sum, positive difference, 10% expenses, taxable income).
    - Приложение № 8, Част III, the row "Обща сума на окончателния данък по чл. 38, ал. 1 …" (sum of column 12).
-   They are computed in a pure function with `Dec` (never `number`); row 6 = 10% of row 5 rounded to 2 decimals
-   half up; row 7 = row 5 − row 6.
+     They are computed in a pure function with `Dec` (never `number`); row 6 = 10% of row 5 rounded to 2 decimals
+     half up; row 7 = row 5 − row 6.
 5. **Amounts are in euro.** The 2025 form says "В лева" in Part I column 6 and nothing in Приложение № 5. For
    tax year 2026 the heading is shown as "В евро" with a footnote `m.declaration.euroNote`. No other wording
    of the form is changed.
@@ -54,6 +54,7 @@ Source of the layout: the official 2025 form archive from nra.bg ("Годишн�
 ## 3. Files
 
 Change:
+
 1. `src/features/results/resultSections.ts` — add the `bgTax` field to Part III blocks; add `visibleSections()`.
 2. `src/features/results/explain.ts` — handle `bgTax` like `allowedCredit`.
 3. `src/i18n/bg.ts`, `src/i18n/en.ts` — relabel Part III fields, add `bgTax`, `nothingToDeclare`, and the new
@@ -62,14 +63,8 @@ Change:
 5. `src/features/results/results.css` — view switch styles only.
 6. `src/features/results/resultSections.test.ts`, `explain.test.ts` — updated for `bgTax` and visibility.
 
-Create (sub-folder of the results feature):
-7. `src/features/results/declaration/declarationLayout.ts` — pure builder of the pages, tables and computed
-   cells.
-8. `src/features/results/declaration/declarationLayout.test.ts`
-9. `src/features/results/declaration/DeclarationView.tsx` — renders all pages.
-10. `src/features/results/declaration/DeclarationTable.tsx` — renders one table and its cells.
-11. `src/features/results/declaration/declaration.css`
-12. `src/features/results/declaration/DeclarationView.test.tsx`
+Create (sub-folder of the results feature): 7. `src/features/results/declaration/declarationLayout.ts` — pure builder of the pages, tables and computed
+cells. 8. `src/features/results/declaration/declarationLayout.test.ts` 9. `src/features/results/declaration/DeclarationView.tsx` — renders all pages. 10. `src/features/results/declaration/DeclarationTable.tsx` — renders one table and its cells. 11. `src/features/results/declaration/declaration.css` 12. `src/features/results/declaration/DeclarationView.test.tsx`
 
 ## 4. Patterns to copy
 
@@ -101,24 +96,24 @@ lookup and the CSV export.
 
 `results.fields` changes (Bulgarian, verbatim from the 2025 form where it has a heading):
 
-| key | text |
-|---|---|
-| salePrice | Общ размер на продажните цени при продажба или замяна на финансови активи |
-| acquisitionCost | Общ размер на цените на придобиване на финансовите активи от к. 3 |
-| profit | Реализирани през годината печалби |
-| loss | Реализирани през годината загуби |
-| acquisitionDate | Дата и година на придобиване |
-| costOriginal | Обща цена на придобиване в съответната валута |
-| costEur | Обща цена на придобиване в евро |
-| gross | Брутен размер на дохода, включително платения данък |
-| bgTax (new) | Допустим размер на данъчния кредит |
-| allowedCredit | Размер на признатия данъчен кредит |
-| taxDue | Дължим данък, подлежащ на внасяне по реда на чл. 67, ал. 4 от ЗДДФЛ |
+| key             | text                                                                      |
+| --------------- | ------------------------------------------------------------------------- |
+| salePrice       | Общ размер на продажните цени при продажба или замяна на финансови активи |
+| acquisitionCost | Общ размер на цените на придобиване на финансовите активи от к. 3         |
+| profit          | Реализирани през годината печалби                                         |
+| loss            | Реализирани през годината загуби                                          |
+| acquisitionDate | Дата и година на придобиване                                              |
+| costOriginal    | Обща цена на придобиване в съответната валута                             |
+| costEur         | Обща цена на придобиване в евро                                           |
+| gross           | Брутен размер на дохода, включително платения данък                       |
+| bgTax (new)     | Допустим размер на данъчния кредит                                        |
+| allowedCredit   | Размер на признатия данъчен кредит                                        |
+| taxDue          | Дължим данък, подлежащ на внасяне по реда на чл. 67, ал. 4 от ЗДДФЛ       |
 
 Other `results.fields` keys stay. New `results.nothingToDeclare`: "От тези файлове няма нищо за деклариране
 за {year} г.".
 
-New block `declaration` (keys exactly as below; text Bulgarian verbatim from the form unless marked *ours*):
+New block `declaration` (keys exactly as below; text Bulgarian verbatim from the form unless marked _ours_):
 
 ```ts
 declaration: {
@@ -193,30 +188,30 @@ import type { Messages } from '../../../i18n/bg';
 export type DeclTextKey = string; // a dotted path into m.declaration, e.g. 'app5.row4' (resolved by a helper)
 
 export type DeclCell =
-  | { kind: 'field'; fieldId: string }                  // copyable; id from buildSections
-  | { kind: 'computed'; value: string }                 // decimal string, 2 dp; shown, not copied
-  | { kind: 'fixed'; text: string }                     // printed on the form: row numbers, '508', '5082', '509'
+  | { kind: 'field'; fieldId: string } // copyable; id from buildSections
+  | { kind: 'computed'; value: string } // decimal string, 2 dp; shown, not copied
+  | { kind: 'fixed'; text: string } // printed on the form: row numbers, '508', '5082', '509'
   | { kind: 'label'; textKey: DeclTextKey; span: number } // row text that spans `span` columns
-  | { kind: 'blank' };                                   // empty on the form
+  | { kind: 'blank' }; // empty on the form
 
 export interface DeclColumn {
-  number: string;          // the form's column number shown under the heading: '1'..'12', or '' for №
+  number: string; // the form's column number shown under the heading: '1'..'12', or '' for №
   labelKey: DeclTextKey;
 }
 
 export interface DeclRow {
   id: string;
-  cells: DeclCell[];       // cells' spans add up to columns.length
-  variant?: 'total';       // bold row (app5 rows 4–7, app8 Part III total)
+  cells: DeclCell[]; // cells' spans add up to columns.length
+  variant?: 'total'; // bold row (app5 rows 4–7, app8 Part III total)
 }
 
 export interface DeclTable {
   id: 'app5t2' | 'app8p1' | 'app8p3';
-  titleKeys: DeclTextKey[];      // e.g. ['app5.part1', 'app5.table2']
+  titleKeys: DeclTextKey[]; // e.g. ['app5.part1', 'app5.table2']
   groupHeader?: { labelKey: DeclTextKey; fromColumn: number; span: number }; // app8p1 'Обща цена…' over c5–c6
   columns: DeclColumn[];
   rows: DeclRow[];
-  footnoteKeys: DeclTextKey[];   // e.g. ['euroNote'] or ['app8.proofNote']
+  footnoteKeys: DeclTextKey[]; // e.g. ['euroNote'] or ['app8.proofNote']
 }
 
 export interface DeclPage {
@@ -225,7 +220,7 @@ export interface DeclPage {
   appendixNumber: '5' | '8';
   titleKey: DeclTextKey;
   subtitleKey: DeclTextKey;
-  noteKey?: DeclTextKey;         // app8: 'app8.notInBase'
+  noteKey?: DeclTextKey; // app8: 'app8.notInBase'
   tables: DeclTable[];
 }
 
@@ -251,10 +246,10 @@ Tables:
 - **app8p1** — columns: `n('')`, `c1('1')`, `c2('2')`, `c3('3')`, `c4('4')`, `c5('5')`, `c6('6')`;
   `groupHeader { labelKey 'app8.part1Cols.cost', fromColumn 5, span 2 }` (0-based index of c5).
   One row per Part I block: `[fixed n, field kind, field country, field quantity, field acquisitionDate,
-  field costOriginal, field costEur]`. Footnote `euroNote`.
+field costOriginal, field costEur]`. Footnote `euroNote`.
 - **app8p3** — columns `c1('1')`…`c12('12')`. One row per Part III block: `[fixed n, field payer, field
-  country, field incomeCode, field methodCode, field gross, blank, blank, field foreignTax, field bgTax,
-  field allowedCredit, field taxDue]`. Then total: `[label app8.part3Total span 11, computed Σ taxDue]`.
+country, field incomeCode, field methodCode, field gross, blank, blank, field foreignTax, field bgTax,
+field allowedCredit, field taxDue]`. Then total: `[label app8.part3Total span 11, computed Σ taxDue]`.
   Footnote `app8.proofNote`.
 
 Pages: `app5` with table app5t2 (only if app5 is visible); `app8` with app8p1 and/or app8p3 (only those

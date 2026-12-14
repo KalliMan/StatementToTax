@@ -42,6 +42,7 @@ made-up files described here. Do not copy anything from `C:\Projects\Pro\Stateme
 ## 3. Files
 
 Create:
+
 1. `src/features/example/exampleFiles.ts` — builds the two `UploadedFile`s from the bundled CSVs.
 2. `src/features/example/data/example-account-statement.csv`
 3. `src/features/example/data/example-pnl.csv`
@@ -53,17 +54,10 @@ Create:
 9. `src/features/results/illustrations/illustrations.css`
 10. `src/features/results/illustrations/FormIllustration.test.tsx`
 
-Change:
-11. `src/contexts/wizard/WizardActionTypes.ts`, `WizardReducer.ts`, `WizardContextProvider.tsx`,
-    `useWizardContext.ts`, `WizardReducer.test.ts` — `example` flag and `LOAD_EXAMPLE` action.
-12. `src/features/brokerPick/BrokerPickStep.tsx` — the example button.
-13. `src/app/App.tsx` (or wherever steps 2–4 are rendered) — `ExampleBanner` above steps 2–4 when `example`.
-14. `src/features/results/beforeStartItems.ts` — items get an optional `illustration` and, for `app5Part2`, the
-    row-7 value as a param; tests updated.
-15. `src/features/results/BeforeYouStart.tsx` — toggle and illustration under an item.
-16. `src/features/results/declaration/declarationLayout.ts` — export the Table 2 totals helper used for row 7
-    (if it is not exported already) so the illustration and the table use one computation.
-17. `src/i18n/bg.ts`, `src/i18n/en.ts` — `illustrations` and `example` blocks.
+Change: 11. `src/contexts/wizard/WizardActionTypes.ts`, `WizardReducer.ts`, `WizardContextProvider.tsx`,
+`useWizardContext.ts`, `WizardReducer.test.ts` — `example` flag and `LOAD_EXAMPLE` action. 12. `src/features/brokerPick/BrokerPickStep.tsx` — the example button. 13. `src/app/App.tsx` (or wherever steps 2–4 are rendered) — `ExampleBanner` above steps 2–4 when `example`. 14. `src/features/results/beforeStartItems.ts` — items get an optional `illustration` and, for `app5Part2`, the
+row-7 value as a param; tests updated. 15. `src/features/results/BeforeYouStart.tsx` — toggle and illustration under an item. 16. `src/features/results/declaration/declarationLayout.ts` — export the Table 2 totals helper used for row 7
+(if it is not exported already) so the illustration and the table use one computation. 17. `src/i18n/bg.ts`, `src/i18n/en.ts` — `illustrations` and `example` blocks.
 
 ## 4. Patterns to copy
 
@@ -78,19 +72,20 @@ Change:
 
 `example-account-statement.csv` (same header as `src/brokers/revolut/fixtures/account-statement.csv`):
 
-| Date (UTC) | Ticker | Type | Quantity | Price per share | Total Amount | Currency | FX Rate |
-|---|---|---|---|---|---|---|---|
-| 2025-03-10T15:00:00.000Z | | CASH TOP-UP | | | USD 7000 | USD | 1.08 |
-| 2025-03-10T15:30:00.000Z | AAPL | BUY - MARKET | 10 | USD 170.00 | USD 1700.00 | USD | 1.08 |
-| 2025-05-05T15:30:00.000Z | MSFT | BUY - MARKET | 4 | USD 400.00 | USD 1600.00 | USD | 1.12 |
-| 2025-06-02T15:30:00.000Z | KO | BUY - MARKET | 20 | USD 60.00 | USD 1200.00 | USD | 1.14 |
-| 2025-08-04T15:30:00.000Z | UL | BUY - MARKET | 25 | USD 60.00 | USD 1500.00 | USD | 1.16 |
-| 2026-02-16T15:30:00.000Z | AAPL | SELL - MARKET | 4 | USD 230.00 | USD 920.00 | USD | 1.18 |
-| 2026-03-10T15:30:00.000Z | KO | SELL - MARKET | 5 | USD 55.00 | USD 275.00 | USD | 1.17 |
-| 2026-06-11T14:00:00.000Z | MSFT | DIVIDEND | | | USD 3.28 | USD | 1.16 |
-| 2026-09-03T14:00:00.000Z | UL | DIVIDEND | | | USD 12.40 | USD | 1.17 |
+| Date (UTC)               | Ticker | Type          | Quantity | Price per share | Total Amount | Currency | FX Rate |
+| ------------------------ | ------ | ------------- | -------- | --------------- | ------------ | -------- | ------- |
+| 2025-03-10T15:00:00.000Z |        | CASH TOP-UP   |          |                 | USD 7000     | USD      | 1.08    |
+| 2025-03-10T15:30:00.000Z | AAPL   | BUY - MARKET  | 10       | USD 170.00      | USD 1700.00  | USD      | 1.08    |
+| 2025-05-05T15:30:00.000Z | MSFT   | BUY - MARKET  | 4        | USD 400.00      | USD 1600.00  | USD      | 1.12    |
+| 2025-06-02T15:30:00.000Z | KO     | BUY - MARKET  | 20       | USD 60.00       | USD 1200.00  | USD      | 1.14    |
+| 2025-08-04T15:30:00.000Z | UL     | BUY - MARKET  | 25       | USD 60.00       | USD 1500.00  | USD      | 1.16    |
+| 2026-02-16T15:30:00.000Z | AAPL   | SELL - MARKET | 4        | USD 230.00      | USD 920.00   | USD      | 1.18    |
+| 2026-03-10T15:30:00.000Z | KO     | SELL - MARKET | 5        | USD 55.00       | USD 275.00   | USD      | 1.17    |
+| 2026-06-11T14:00:00.000Z | MSFT   | DIVIDEND      |          |                 | USD 3.28     | USD      | 1.16    |
+| 2026-09-03T14:00:00.000Z | UL     | DIVIDEND      |          |                 | USD 12.40    | USD      | 1.17    |
 
 `example-pnl.csv` (same layout as `pnl-usd.csv`, USD):
+
 - Income from Sells: `2025-03-10,2026-02-16,AAPL,Apple Inc,US0378331005,US,4,680.00,920.00,240.00,USD` and
   `2025-06-02,2026-03-10,KO,Coca-Cola Co,US1912161007,US,5,300.00,275.00,-25.00,USD`.
 - Other income & fees: `2026-06-11,MSFT,Microsoft Corp dividend,US5949181045,US,3.64,0.36 USD,3.28 USD,USD` and
@@ -128,6 +123,7 @@ export interface BeforeStartItem {
   illustration?: 'mainPart3' | 'mainRow18' | 'app5Part2';
 }
 ```
+
 `rowsPart3` → `mainPart3`; `proof` → `mainRow18`; `app5Part2` → `app5Part2` with `params.row7` = the row-7
 value (2-dp decimal string). `FormIllustration` props: `{ kind; rows?: ('5' | '8')[]; row7?: string }`.
 
