@@ -5,6 +5,7 @@ import statementText from '../brokers/revolut/fixtures/account-statement.csv?raw
 import { bg } from '../i18n/bg';
 import { format } from '../i18n/format';
 import { countryName } from '../lib/countries';
+import { chooseCountry } from '../test/chooseCountry';
 import App from './App';
 import { AppProviders } from './AppProviders';
 
@@ -44,14 +45,16 @@ describe('country suggestions on the Check step', () => {
     const msft = within(form).getByLabelText(/MSFT/);
     expect(aapl).toHaveValue('');
 
-    // The common countries come first, then all of them.
-    const groups = within(aapl).getAllByRole('group');
-    expect(groups.map((group) => group.getAttribute('label'))).toEqual([
-      bg.countries.common,
-      bg.countries.all,
-    ]);
+    // Opening the list shows the common countries first, then all of them.
+    await user.click(aapl);
+    const list = screen.getByRole('listbox');
+    const groups = within(list).getAllByRole('group');
+    expect(groups).toHaveLength(2);
+    expect(within(list).getByText(bg.countries.common)).toBeInTheDocument();
+    expect(within(list).getByText(bg.countries.all)).toBeInTheDocument();
     expect(within(groups[0]!).getAllByRole('option')).toHaveLength(10);
-    expect(within(groups[0]!).getAllByRole('option')[0]).toHaveValue('US');
+    expect(within(groups[0]!).getAllByRole('option')[0]).toHaveTextContent(countryName('US', 'bg'));
+    await user.keyboard('{Escape}');
     expect(msft).toHaveValue('');
 
     const line = (country: string) =>
@@ -64,7 +67,7 @@ describe('country suggestions on the Check step', () => {
     expect(nextButton()).toBeDisabled();
 
     // The user chooses one row by hand; accepting leaves that choice alone.
-    await user.selectOptions(msft, 'DE');
+    await chooseCountry(user, msft, 'DE');
     await user.click(within(form).getByRole('button', { name: bg.check.acceptSuggestions }));
 
     expect(await screen.findByText(bg.check.allGood)).toBeInTheDocument();

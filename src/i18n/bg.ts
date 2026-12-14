@@ -211,8 +211,15 @@ export const bg = {
     allGood: 'Всички редове са разбрани. Можете да продължите към резултата.',
     warningsTitle: 'Забележки',
   },
-  countries: { common: 'Най-често', all: 'Всички държави' },
+  countries: {
+    common: 'Най-често',
+    all: 'Всички държави',
+    clear: 'Изчисти',
+    noMatch: 'Няма съвпадение',
+  },
   results: {
+    countriesChosen: 'Държави, избрани от вас',
+    changeCountries: 'Промени',
     sectionsTitle: 'Попълнете в портала на НАП',
     sections: {
       app5: 'Приложение 5 · Таблица 2',

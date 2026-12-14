@@ -64,3 +64,43 @@ export function countryOptionGroups(lang: Language): { common: CountryOption[]; 
     all: countriesSortedByName(lang),
   };
 }
+
+/** Lower case, accents removed, for matching what the user types (Cyrillic letters are kept as they are). */
+export function normalizeForSearch(text: string): string {
+  return text.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase().trim();
+}
+
+const searchKeyCache = new Map<string, string[]>();
+
+/** What a country is found by: its Bulgarian name, its English name and its ISO code, normalised. */
+export function countrySearchKeys(code: string): string[] {
+  let keys = searchKeyCache.get(code);
+  if (keys === undefined) {
+    keys = [countryName(code, 'bg'), countryName(code, 'en'), code].map(normalizeForSearch);
+    searchKeyCache.set(code, keys);
+  }
+  return keys;
+}
+
+/**
+ * The countries that match what the user typed (a substring of the Bulgarian name, the English name or the ISO
+ * code), best first: an exact ISO code, then the common countries in their fixed order, then the rest by name.
+ * An empty query matches nothing here: the picker shows its groups instead.
+ */
+export function searchCountries(query: string, lang: Language): CountryOption[] {
+  const needle = normalizeForSearch(query);
+  if (needle === '') return [];
+  const common = COMMON_COUNTRY_CODES;
+  const rank = (code: string): number => (code.toLowerCase() === needle ? 0 : common.includes(code) ? 1 : 2);
+  return countriesSortedByName(lang)
+    .filter((country) => countrySearchKeys(country.code).some((key) => key.includes(needle)))
+    .map((country, index) => ({ country, index }))
+    .sort(
+      (a, b) =>
+        rank(a.country.code) - rank(b.country.code) ||
+        (rank(a.country.code) === 1
+          ? common.indexOf(a.country.code) - common.indexOf(b.country.code)
+          : a.index - b.index),
+    )
+    .map(({ country }) => country);
+}

@@ -64,7 +64,7 @@ describe('E*Trade files through the pipeline', () => {
     const table = { source: 'SEC EDGAR', fetched: '2026-01-01', countries: { ACME: 'IE' } };
     expect(await compute(prepared, { countries: {} }, undefined, table)).toEqual({
       status: 'needs-input',
-      missingCountries: [{ symbol: 'ACME', suggestion: { country: 'IE', source: 'sec' } }],
+      countryQuestions: [{ symbol: 'ACME', suggestion: { country: 'IE', source: 'sec' } }],
     });
   });
 
@@ -72,7 +72,7 @@ describe('E*Trade files through the pipeline', () => {
     const prepared = prepare(etradeFiles, 2026);
     expect(await compute(prepared, { countries: {} })).toEqual({
       status: 'needs-input',
-      missingCountries: [{ symbol: 'ACME' }],
+      countryQuestions: [{ symbol: 'ACME' }],
     });
 
     const outcome = await compute(prepared, { countries: { ACME: 'US' } });
@@ -249,11 +249,41 @@ describe('compute', () => {
     const first = await compute(prepared, { countries: {} });
     expect(first).toEqual({
       status: 'needs-input',
-      missingCountries: [{ symbol: 'AAPL' }, { symbol: 'MSFT' }],
+      countryQuestions: [{ symbol: 'AAPL' }, { symbol: 'MSFT' }],
     });
 
     const second = await compute(prepared, { countries: { AAPL: 'US', MSFT: 'US' } });
     expect(second.status).toBe('ok');
+  });
+
+  it('keeps the country questions while they are answered, and lists none for a country a file gives', async () => {
+    const prepared = prepare([{ name: 'account-statement.csv', bytes: encode(withoutDividend) }], 2026);
+    const symbols = (outcome: Awaited<ReturnType<typeof compute>>) =>
+      outcome.status === 'needs-input' || outcome.status === 'ok'
+        ? outcome.countryQuestions.map((q) => q.symbol)
+        : null;
+
+    const none = await compute(prepared, { countries: {} });
+    expect(none.status).toBe('needs-input');
+    expect(symbols(none)).toEqual(['AAPL', 'MSFT']);
+
+    const one = await compute(prepared, { countries: { AAPL: 'US' } });
+    expect(one.status).toBe('needs-input');
+    expect(symbols(one)).toEqual(['AAPL', 'MSFT']);
+
+    const both = await compute(prepared, { countries: { AAPL: 'US', MSFT: 'IE' } });
+    expect(both.status).toBe('ok');
+    expect(symbols(both)).toEqual(['AAPL', 'MSFT']);
+
+    // Changing an answer keeps the same questions.
+    const changed = await compute(prepared, { countries: { AAPL: 'DE', MSFT: 'IE' } });
+    expect(symbols(changed)).toEqual(['AAPL', 'MSFT']);
+  });
+
+  it('has no country questions when every country comes from the files', async () => {
+    const prepared = prepare([statement, pnl], 2026);
+    const outcome = await compute(prepared, { countries: {} });
+    expect(outcome.status === 'ok' ? outcome.countryQuestions : null).toEqual([]);
   });
 
   it('ignores a country answer that is not two capital letters', async () => {

@@ -1,4 +1,4 @@
-import { CountryOptions } from '../../components/CountryOptions';
+import { CountryPicker } from '../../components/CountryPicker';
 import { useLanguageContext } from '../../contexts/language/useLanguageContext';
 import { useWizardContext } from '../../contexts/wizard/useWizardContext';
 import { format } from '../../i18n/format';
@@ -6,14 +6,15 @@ import { countryName } from '../../lib/countries';
 import type { MissingCountry } from '../../pipeline';
 
 /**
- * One country select for every security whose country the files do not give. A suggestion is only shown; it is
- * set when the user clicks "accept", and only for rows that are still empty.
+ * One country select for every security whose country the files do not give. Every row stays, with the chosen
+ * country, and can be changed. A suggestion is only shown; it is set when the user clicks "accept", and only for
+ * rows that are still empty.
  */
-export function CountryForm({ missing }: { missing: MissingCountry[] }) {
+export function CountryForm({ questions }: { questions: MissingCountry[] }) {
   const { lang, m } = useLanguageContext();
   const { state, setCountry } = useWizardContext();
   const answerOf = (item: MissingCountry): string => state.answers.countries[item.symbol.toUpperCase()] ?? '';
-  const pending = missing.filter((item) => item.suggestion !== undefined && answerOf(item) === '');
+  const pending = questions.filter((item) => item.suggestion !== undefined && answerOf(item) === '');
 
   const acceptSuggestions = () => {
     for (const item of pending) {
@@ -31,7 +32,7 @@ export function CountryForm({ missing }: { missing: MissingCountry[] }) {
         </button>
       ) : null}
       <ul className="country-list">
-        {missing.map((item) => {
+        {questions.map((item) => {
           const selectId = `country-${item.symbol}`;
           const label = item.name ? `${item.symbol} · ${item.name}` : item.symbol;
           return (
@@ -39,14 +40,11 @@ export function CountryForm({ missing }: { missing: MissingCountry[] }) {
               <label className="country-label" htmlFor={selectId}>
                 {label}
               </label>
-              <select
+              <CountryPicker
                 id={selectId}
-                className="country-select"
                 value={answerOf(item)}
-                onChange={(event) => setCountry(item.symbol, event.target.value)}
-              >
-                <CountryOptions />
-              </select>
+                onChange={(code) => setCountry(item.symbol, code)}
+              />
               {item.suggestion ? (
                 <p className="country-suggestion">
                   {format(m.check.suggestion, {

@@ -11,7 +11,7 @@ import './check.css';
 export function CheckStep() {
   const { m } = useLanguageContext();
   const { state, goToStep } = useWizardContext();
-  const { calculating, error, outcome } = useCalculation();
+  const { calculating, error, outcome, countryQuestions } = useCalculation();
 
   return (
     <section className="check" aria-labelledby="check-title">
@@ -37,7 +37,7 @@ export function CheckStep() {
           </>
         ) : null}
 
-        {outcome?.status === 'needs-input' ? <CountryForm missing={outcome.missingCountries} /> : null}
+        {countryQuestions.length > 0 ? <CountryForm questions={countryQuestions} /> : null}
 
         {outcome?.status === 'ok' ? (
           <>

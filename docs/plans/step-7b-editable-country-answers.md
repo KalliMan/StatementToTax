@@ -76,3 +76,29 @@ button).
   - Changing one answer works.
   - On the results page, the box lists both, and "Промени" goes to step 3.
 - `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test` and `npm run build` are clean.
+
+## 8. Also: a search box in the country picker
+
+The maintainer (14 Dec 2026): "we also want search box".
+
+- New `src/components/CountryPicker.tsx` replaces the native `<select>` in `CountryForm` and the manual-entry
+  form (and retires `CountryOptions.tsx` if nothing else uses it). Props:
+  `{ id: string; value: string; onChange(code: string): void; ariaLabel?: string; invalid?: boolean }`.
+- It is an ARIA combobox (`role="combobox"` input + `role="listbox"` popup, `aria-activedescendant`), no new
+  dependency.
+  - The input shows the chosen country's name; focusing or typing opens the list.
+  - Filtering: a case- and accent-insensitive substring match on the Bulgarian name, the English name and the
+    ISO code, so "герм", "germ" and "DE" all find Germany. Both names come from `src/lib/countries`.
+  - With an empty query the list shows the "Най-често" group, then "Всички държави" (section 10 of step 7
+    order). With a query it shows one flat list of matches (common ones first), or `m.countries.noMatch`
+    ('Няма съвпадение' / 'No match').
+  - Keys: ArrowUp and ArrowDown move, Enter picks, Escape closes and restores the previous value, Tab closes.
+    Clicking an option picks it. Blur without picking restores the shown name. A clear button (×,
+    `aria-label` = `m.countries.clear`: 'Изчисти' / 'Clear') sets ''.
+  - The list is capped in height and scrolls; it must fit at 375px.
+- Tests in `src/components/CountryPicker.test.tsx`:
+  - Typing "germ" and pressing Enter picks DE.
+  - "герм" finds Germany.
+  - Escape restores the previous value.
+  - The empty query shows the common group first.
+- Update the existing tests that used `selectOptions` on the country selects.

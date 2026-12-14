@@ -7,6 +7,7 @@ import { format } from '../../i18n/format';
 import { downloadText } from '../../lib/download';
 import { DeclarationView } from './declaration/DeclarationView';
 import { BeforeYouStart } from './BeforeYouStart';
+import { ChosenCountries } from './ChosenCountries';
 import { csvDownload } from './exportCsv';
 import { ExplainPanel } from './ExplainPanel';
 import { FormMirror } from './FormMirror';
@@ -22,6 +23,7 @@ export function ResultsStep() {
   const { state, goToStep, reset, selectField } = useWizardContext();
   const [view, setView] = useState<ResultsView>('form');
   const result = state.outcome?.status === 'ok' ? state.outcome.result : null;
+  const countryQuestions = state.outcome?.status === 'ok' ? state.outcome.countryQuestions : [];
   const sections = useMemo(() => (result ? visibleSections(result, buildSections(result)) : []), [result]);
 
   // The declaration view starts with nothing selected, so the explanation dock stays closed until a cell is clicked.
@@ -56,6 +58,7 @@ export function ResultsStep() {
 
   return (
     <section className={`results${dockOpen ? ' has-dock' : ''}`} aria-label={m.steps.results}>
+      <ChosenCountries questions={countryQuestions} />
       {sections.length > 0 ? (
         <div className="view-switch" role="group" aria-label={m.declaration.viewLabel}>
           {views.map(({ id, label }) => (

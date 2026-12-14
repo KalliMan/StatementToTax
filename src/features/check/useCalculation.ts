@@ -39,5 +39,10 @@ export function useCalculation() {
   const calculating = prepared !== null && outcome === null && error === null;
   // While a country answer is being applied, the form stays on screen (so the next select keeps its place).
   const shown = outcome ?? (calculating && lastOutcome?.status === 'needs-input' ? lastOutcome : null);
-  return { calculating, error, outcome: shown };
+  // The country questions stay on screen, with their answers, also when everything is answered and while an
+  // answer is being applied.
+  const current = outcome ?? (calculating ? lastOutcome : null);
+  const countryQuestions =
+    current?.status === 'needs-input' || current?.status === 'ok' ? current.countryQuestions : [];
+  return { calculating, error, outcome: shown, countryQuestions };
 }

@@ -213,8 +213,15 @@ export const en: Messages = {
     allGood: 'Every row was understood. You can continue to the result.',
     warningsTitle: 'Notes',
   },
-  countries: { common: 'Most common', all: 'All countries' },
+  countries: {
+    common: 'Most common',
+    all: 'All countries',
+    clear: 'Clear',
+    noMatch: 'No match',
+  },
   results: {
+    countriesChosen: 'Countries you chose',
+    changeCountries: 'Change',
     sectionsTitle: 'Fill in on the NAP portal',
     sections: {
       app5: 'Appendix 5 · Table 2',
