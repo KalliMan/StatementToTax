@@ -5,18 +5,11 @@ import { useWizardContext } from '../../contexts/wizard/useWizardContext';
 import { canAdvance } from '../../contexts/wizard/WizardReducer';
 import { format } from '../../i18n/format';
 import { useExample } from '../example/useExample';
+import { brokerCards } from './brokerCards';
+import { SiteIntro } from './SiteIntro';
 import './brokerPick.css';
 
 const ISSUES_URL = 'https://github.com/KalliMan/StatementToTax/issues/new';
-
-// Manual entry needs no file, so it has no download steps.
-const brokerCards = [
-  { id: 'revolut', available: true },
-  { id: 'etrade', available: true },
-  { id: 'trading212', available: true },
-  { id: 'ibkr', available: true },
-  { id: 'manual', available: true },
-] as const;
 
 export function BrokerPickStep() {
   const { m } = useLanguageContext();
@@ -28,6 +21,7 @@ export function BrokerPickStep() {
 
   return (
     <section className="broker-pick" aria-labelledby="broker-pick-title">
+      <SiteIntro />
       <h2 id="broker-pick-title" className="step-title">
         {m.brokerPick.title}
       </h2>

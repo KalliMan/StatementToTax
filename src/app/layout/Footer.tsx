@@ -1,6 +1,6 @@
 import { useLanguageContext } from '../../contexts/language/useLanguageContext';
 
-import { REPOSITORY_URL, SAFETY_PAGE_URL } from './links';
+import { GUIDES_PAGE_URL, REPOSITORY_URL, SAFETY_PAGE_URL } from '../../lib/links';
 
 export function Footer() {
   const { m } = useLanguageContext();
@@ -8,7 +8,7 @@ export function Footer() {
   return (
     <footer className="footer">
       <a href={SAFETY_PAGE_URL}>{m.footer.safety}</a>
-      <a href="/nasoki/">{m.footer.guides}</a>
+      <a href={GUIDES_PAGE_URL}>{m.footer.guides}</a>
       <a href={REPOSITORY_URL} target="_blank" rel="noopener noreferrer">
         {m.footer.source}
       </a>
