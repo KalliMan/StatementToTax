@@ -6,7 +6,7 @@ import react from '@vitejs/plugin-react';
 // is added and the CSP allows no host but the site itself. When set, the build adds Cloudflare's beacon, which
 // counts page views without cookies, and the CSP allows exactly the two Cloudflare hosts the beacon needs.
 // The beacon never sees file contents as data: files are read in memory and never put in a request.
-const CLOUDFLARE_ANALYTICS_TOKEN = '';
+const CLOUDFLARE_ANALYTICS_TOKEN: string = 'fa62175da0da4d83b3dd399cadba40e9';
 const CLOUDFLARE_SCRIPT = 'https://static.cloudflareinsights.com';
 const CLOUDFLARE_REPORT = 'https://cloudflareinsights.com';
 

@@ -30,7 +30,8 @@ changing what users see or adding anything that reads their files.
 
 - The JSON-LD block is a data block (`type="application/ld+json"`), so the CSP `script-src 'self'` does not apply.
 - The prerender must not depend on `window` or `document` during render (effects do not run in `renderToString`).
-- No analytics in this step unless the maintainer picks a tool; any tool must be cookie-free and must never see file
+- Analytics: the maintainer picked Cloudflare Web Analytics (cookie-free). It is on only when its site token is set in
+  `vite.config.ts`; the CSP then allows exactly its two hosts. It must never see file
   content.
 
 ## Verification
