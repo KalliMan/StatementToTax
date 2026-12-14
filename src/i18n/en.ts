@@ -225,7 +225,7 @@ export const en: Messages = {
     holdingsTitle: 'Shares on 31.12.{year}',
     holdingsMissing: 'Is something missing? Add the purchase from "Manual entry" in the "Files" step.',
     addMissing: 'Go to the files',
-    countryChosen: '(chosen by you, change it above)',
+    countryChosen: '(chosen by you)',
     countryFromFiles: '(from the files)',
     noHoldings: 'On 31.12.{year} you hold no shares according to the files.',
     holdingsColumns: {

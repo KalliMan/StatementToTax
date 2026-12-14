@@ -431,11 +431,15 @@ describe('enrich', () => {
     });
   });
 
-  it('never lets an answer override a country from a file', () => {
-    const { events } = enrich([buy('A')], [{ symbol: 'A', isin: 'US1', country: 'US' }], {
-      countries: { A: 'DE' },
-    });
-    expect(events[0]?.instrument?.country).toBe('US');
+  it('lets a valid answer override a country from a file, and ignores an invalid one', () => {
+    const instruments = [{ symbol: 'A', isin: 'US1', country: 'US' }];
+    const withAnswer = enrich([buy('A')], instruments, { countries: { A: 'DE' } });
+    expect(withAnswer.events[0]?.instrument?.country).toBe('DE');
+    expect(withAnswer.issues).toEqual([]); // an answer is not a country conflict
+    expect(enrich([buy('A')], instruments, { countries: { A: 'usa' } }).events[0]?.instrument?.country).toBe(
+      'US',
+    );
+    expect(enrich([buy('A')], instruments, { countries: {} }).events[0]?.instrument?.country).toBe('US');
   });
 
   it('fills a missing country from the answers, by upper-case symbol', () => {

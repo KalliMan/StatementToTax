@@ -223,7 +223,7 @@ export const bg = {
     holdingsTitle: 'Акции към 31.12.{year}',
     holdingsMissing: 'Липсва нещо? Добавете покупката от „Ръчно въвеждане“ на стъпка „Файлове“.',
     addMissing: 'Към файловете',
-    countryChosen: '(избрана от вас, променя се по-горе)',
+    countryChosen: '(избрана от вас)',
     countryFromFiles: '(от файловете)',
     noHoldings: 'Към 31.12.{year} не държите акции според файловете.',
     holdingsColumns: {

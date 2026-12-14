@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import statementText from '../brokers/revolut/fixtures/account-statement.csv?raw';
 import pnlUsdText from '../brokers/revolut/fixtures/pnl-usd.csv?raw';
@@ -231,18 +231,23 @@ describe('App', () => {
 
     await chooseCountry(user, await within(form).findByLabelText(/MSFT/), 'US');
 
-    // With every row answered the form is still there, above the "all good" line.
+    // With every row answered, the holdings table has a picker for each share and the form is gone, so no share
+    // is asked twice.
     expect(await screen.findByText(bg.check.allGood)).toBeInTheDocument();
-    expect(screen.getByText(bg.check.countriesTitle)).toBeInTheDocument();
+    expect(screen.queryByText(bg.check.countriesTitle)).not.toBeInTheDocument();
     expect(nextButton()).toBeEnabled();
+    const tablePicker = (symbol: string) =>
+      screen.getByRole('combobox', { name: `${bg.check.holdingsColumns.country}: ${symbol}` });
+    expect(tablePicker('AAPL')).toHaveValue(countryName('US', 'bg'));
+    expect(tablePicker('MSFT')).toHaveValue(countryName('US', 'bg'));
 
-    // A choice can be changed afterwards.
-    await chooseCountry(user, within(form).getByLabelText(/MSFT/), 'IE');
+    // A choice can be changed in the table afterwards.
+    await chooseCountry(user, tablePicker('MSFT'), 'IE');
+    await waitFor(() => expect(tablePicker('MSFT')).toHaveValue(countryName('IE', 'bg')));
     expect(await screen.findByText(bg.check.allGood)).toBeInTheDocument();
-    expect(within(form).getByLabelText(/MSFT/)).toHaveValue(countryName('IE', 'bg'));
-    expect(within(form).getByLabelText(/AAPL/)).toHaveValue(countryName('US', 'bg'));
+    expect(tablePicker('AAPL')).toHaveValue(countryName('US', 'bg'));
 
-    // The results page lists the chosen countries and leads back to the form.
+    // The results page lists the chosen countries and leads back to the check page.
     await user.click(nextButton());
     const box = (await screen.findByText(bg.results.countriesChosen)).closest(
       '.chosen-countries',
@@ -250,8 +255,52 @@ describe('App', () => {
     expect(within(box).getByText(`AAPL · ${countryName('US', 'bg')}`)).toBeInTheDocument();
     expect(within(box).getByText(`MSFT · ${countryName('IE', 'bg')}`)).toBeInTheDocument();
     await user.click(within(box).getByRole('button', { name: bg.results.changeCountries }));
-    expect(await screen.findByText(bg.check.countriesTitle)).toBeInTheDocument();
-    expect(screen.getByLabelText(/MSFT/)).toHaveValue(countryName('IE', 'bg'));
+    expect(await screen.findByText(bg.check.allGood)).toBeInTheDocument();
+    expect(tablePicker('MSFT')).toHaveValue(countryName('IE', 'bg'));
+
+    // Clearing an asked row makes it unanswered again: the form comes back and the next step is closed.
+    await user.click(
+      within(tablePicker('MSFT').closest('td') as HTMLElement).getByRole('button', {
+        name: bg.countries.clear,
+      }),
+    );
+    const form2 = (await screen.findByText(bg.check.countriesTitle)).closest('.country-form') as HTMLElement;
+    expect(within(form2).getByLabelText(/MSFT/)).toHaveValue('');
+    expect(nextButton()).toBeDisabled();
+  });
+
+  it('changes a country that the files gave, in the holdings table, and goes back to the files by clearing it', async () => {
+    const user = userEvent.setup();
+    renderApp();
+    await user.click(screen.getByRole('button', { name: bg.example.start }));
+    expect(await screen.findByText(bg.check.allGood)).toBeInTheDocument();
+    expect(screen.queryByText(bg.check.countriesTitle)).not.toBeInTheDocument();
+
+    const picker = () => screen.getByRole('combobox', { name: `${bg.check.holdingsColumns.country}: AAPL` });
+    const cell = () => picker().closest('td') as HTMLElement;
+    expect(picker()).toHaveValue(countryName('US', 'bg'));
+    expect(within(cell()).getByText(bg.check.countryFromFiles)).toBeInTheDocument();
+
+    await chooseCountry(user, picker(), 'IE');
+    await waitFor(() => expect(picker()).toHaveValue(countryName('IE', 'bg')));
+    expect(await screen.findByText(bg.check.allGood)).toBeInTheDocument();
+    expect(within(cell()).getByText(bg.check.countryChosen)).toBeInTheDocument();
+    expect(nextButton()).toBeEnabled();
+
+    // The result uses the chosen country and lists it as a choice of the user.
+    await user.click(nextButton());
+    const box = (await screen.findByText(bg.results.countriesChosen)).closest(
+      '.chosen-countries',
+    ) as HTMLElement;
+    expect(within(box).getByText(`AAPL · ${countryName('IE', 'bg')}`)).toBeInTheDocument();
+    await user.click(within(box).getByRole('button', { name: bg.results.changeCountries }));
+    expect(await screen.findByText(bg.check.allGood)).toBeInTheDocument();
+
+    // Clearing the picker removes the choice and brings back the country from the files.
+    await user.click(within(cell()).getByRole('button', { name: bg.countries.clear }));
+    await waitFor(() => expect(picker()).toHaveValue(countryName('US', 'bg')));
+    expect(within(cell()).getByText(bg.check.countryFromFiles)).toBeInTheDocument();
+    expect(nextButton()).toBeEnabled();
   });
 
   it('runs the made-up example from step 1 to the results, with a banner, and leaves it', async () => {

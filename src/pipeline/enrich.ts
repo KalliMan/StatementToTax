@@ -14,7 +14,9 @@ function isDecimal(s: string | undefined): s is string {
 
 /**
  * Adds ISIN, name and country that a reader learned from its files to the events of the same symbol, then the
- * user's country answers where a country is still missing. A user's answer never overrides a country from a file.
+ * user's country answers. A valid answer is an explicit, visible choice of the user (in the holdings table or the
+ * country form) and so overrides a country from a file; clearing it goes back to the file's country. The
+ * `country-conflict` check below is only about files disagreeing with each other; an answer is not part of it.
  */
 export function enrich(
   events: BrokerEvent[],
@@ -77,10 +79,8 @@ export function enrich(
       if (instrument.name === undefined && info.name !== undefined) instrument.name = info.name;
       if (instrument.country === undefined && info.country !== undefined) instrument.country = info.country;
     }
-    if (instrument.country === undefined) {
-      const answer = validAnswers.get(symbol);
-      if (answer !== undefined) instrument.country = answer;
-    }
+    const answer = validAnswers.get(symbol);
+    if (answer !== undefined) instrument.country = answer;
     return { ...event, instrument };
   });
   return { events: enriched, issues };
