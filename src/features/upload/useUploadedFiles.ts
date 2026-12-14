@@ -18,7 +18,7 @@ export interface UploadRow {
 export function useUploadedFiles() {
   const { m } = useLanguageContext();
   const { state, addFiles, removeFile, setPrepared } = useWizardContext();
-  const { files, manualEntries, prepared } = state;
+  const { files, manualEntries, historyStart, prepared } = state;
   const [readError, setReadError] = useState<string | null>(null);
 
   // `prepare` is pure and fast; it runs again every time the files or the manual entries change.
@@ -32,9 +32,10 @@ export function useUploadedFiles() {
         files.map((f) => ({ name: f.name, bytes: f.bytes })),
         config.taxYear,
         manualEntries,
+        historyStart,
       ),
     );
-  }, [files, manualEntries, setPrepared]);
+  }, [files, manualEntries, historyStart, setPrepared]);
 
   const add = useCallback(
     async (list: FileList | File[]) => {

@@ -91,6 +91,8 @@ function prepare(events: BrokerEvent[], taxYear: number): { events: Prepared[]; 
   dated.sort(
     (a, b) =>
       compareStrings(a.date, b.date) ||
+      // A split takes effect at the start of its day: before every other event of the same Sofia date.
+      Number(b.event.type === 'SPLIT') - Number(a.event.type === 'SPLIT') ||
       compareStrings(a.event.time, b.event.time) ||
       compareStrings(a.event.source.broker, b.event.source.broker) ||
       compareStrings(a.event.source.file, b.event.source.file) ||
@@ -164,8 +166,12 @@ function missingFields(e: BrokerEvent, inTaxYear: boolean): string[] {
       break;
     case 'SPLIT':
       needInstrument();
-      if (!isPositive(e.quantityBefore)) missing.push('quantityBefore');
-      if (!isPositive(e.quantityAfter)) missing.push('quantityAfter');
+      if (e.splitRatio !== undefined) {
+        if (!isPositive(e.splitRatio.from) || !isPositive(e.splitRatio.to)) missing.push('splitRatio');
+      } else {
+        if (!isPositive(e.quantityBefore)) missing.push('quantityBefore');
+        if (!isPositive(e.quantityAfter)) missing.push('quantityAfter');
+      }
       break;
     default:
       break;
@@ -355,9 +361,26 @@ function walk(prepared: Prepared[], taxYear: number, rates: RateTable, policy: L
       if (gross.quote?.noRateDay || tax.quote?.noRateDay) markUse('no-rate-day', e.id);
     } else if (e.type === 'SPLIT') {
       const key = instrumentKey(instrument as Instrument);
+      const h = holdings.get(key);
+      if (e.splitRatio !== undefined) {
+        // A ratio applies to whatever is held on that day (the split is at the start of its day).
+        if (!h || !h.quantity.greaterThan(0)) {
+          issues.push(
+            issue(
+              'blocking',
+              'split-mismatch',
+              { instrument: instrumentLabel(instrument as Instrument), expected: '> 0', actual: '0' },
+              e.source,
+            ),
+          );
+          continue;
+        }
+        const quantityBefore = h.quantity;
+        applySplit(h, quantityBefore, quantityBefore.times(dec(e.splitRatio.to)).div(dec(e.splitRatio.from)));
+        continue;
+      }
       const before = dec(e.quantityBefore as string);
       const after = dec(e.quantityAfter as string);
-      const h = holdings.get(key);
       if (!h || !h.quantity.equals(before)) {
         issues.push(
           issue(

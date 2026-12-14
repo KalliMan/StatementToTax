@@ -124,6 +124,33 @@ describe('wizardReducer: stale results', () => {
     });
   });
 
+  it('stores a history start per broker and clears the results; null removes it', () => {
+    const set = wizardReducer(withResults, {
+      type: 'SET_HISTORY_START',
+      brokerId: 'etrade',
+      date: '2024-01-15',
+    });
+    expect(set.historyStart).toEqual({ etrade: '2024-01-15' });
+    expect(set).toMatchObject({ outcome: null, entered: {}, selectedFieldId: null, maxReachedStep: 3 });
+    const other = wizardReducer(set, { type: 'SET_HISTORY_START', brokerId: 'other', date: '2023-05-01' });
+    expect(other.historyStart).toEqual({ etrade: '2024-01-15', other: '2023-05-01' });
+    expect(
+      wizardReducer(other, { type: 'SET_HISTORY_START', brokerId: 'etrade', date: null }).historyStart,
+    ).toEqual({
+      other: '2023-05-01',
+    });
+  });
+
+  it('forgets the history start on reset and when the example is loaded', () => {
+    const set = wizardReducer(initialWizardState, {
+      type: 'SET_HISTORY_START',
+      brokerId: 'etrade',
+      date: '2024-01-15',
+    });
+    expect(wizardReducer(set, { type: 'RESET' }).historyStart).toEqual({});
+    expect(wizardReducer(set, { type: 'LOAD_EXAMPLE', files: [] }).historyStart).toEqual({});
+  });
+
   it('clears the results when a manual entry is added, updated, removed or loaded', () => {
     const added = wizardReducer(withResults, { type: 'ADD_MANUAL_ENTRY', entry: entry('m1') });
     expect(added.manualEntries.map((e) => e.id)).toEqual(['m1']);

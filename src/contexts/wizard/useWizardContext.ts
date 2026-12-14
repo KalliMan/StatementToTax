@@ -54,6 +54,10 @@ export function useWizardContext() {
     (symbol: string, country: string) => dispatch({ type: 'SET_COUNTRY', symbol, country }),
     [dispatch],
   );
+  const setHistoryStart = useCallback(
+    (brokerId: string, date: string | null) => dispatch({ type: 'SET_HISTORY_START', brokerId, date }),
+    [dispatch],
+  );
   const calculationStarted = useCallback(() => dispatch({ type: 'CALCULATION_STARTED' }), [dispatch]);
   const calculationFinished = useCallback(
     (outcome: ComputeOutcome) => dispatch({ type: 'CALCULATION_FINISHED', outcome }),
@@ -87,6 +91,7 @@ export function useWizardContext() {
       setManualEntries,
       setPrepared,
       setCountry,
+      setHistoryStart,
       calculationStarted,
       calculationFinished,
       toggleEntered,
@@ -107,6 +112,7 @@ export function useWizardContext() {
       setManualEntries,
       setPrepared,
       setCountry,
+      setHistoryStart,
       calculationStarted,
       calculationFinished,
       toggleEntered,

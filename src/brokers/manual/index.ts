@@ -9,6 +9,7 @@ export type {
   ManualKind,
   ManualLot,
   ManualSale,
+  ManualSplit,
 } from './types';
 export { manualFieldOrder, validateManualEntry } from './validate';
 export type { ManualDraft, ManualFieldError } from './validate';

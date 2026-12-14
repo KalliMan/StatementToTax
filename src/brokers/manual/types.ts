@@ -1,4 +1,4 @@
-export type ManualKind = 'lot' | 'sale' | 'dividend';
+export type ManualKind = 'lot' | 'sale' | 'dividend' | 'split';
 export type ManualInstrumentKind = 'share' | 'etf' | 'fund';
 
 export interface ManualEntryBase {
@@ -31,4 +31,15 @@ export interface ManualDividend extends ManualEntryBase {
   taxWithheld: string;
 }
 
-export type ManualEntry = ManualLot | ManualSale | ManualDividend;
+/** A share split: `from` old shares become `to` new ones. It applies to the holding of the same ticker, without ISIN. */
+export interface ManualSplit {
+  id: string;
+  kind: 'split';
+  label: string; // trimmed, upper-cased when used as symbol
+  date: string; // YYYY-MM-DD
+  from: string; // positive decimal
+  to: string; // positive decimal
+}
+
+/** Code that reads the fields of ManualEntryBase (country, currency, ...) must narrow on `kind` first. */
+export type ManualEntry = ManualLot | ManualSale | ManualDividend | ManualSplit;

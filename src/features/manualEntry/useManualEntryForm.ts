@@ -36,10 +36,15 @@ function emptyDraft(kind: ManualKind): ManualDraft {
     proceeds: '',
     gross: '',
     taxWithheld: '',
+    from: '',
+    to: '',
   };
 }
 
 function draftOf(entry: ManualEntry): ManualDraft {
+  if (entry.kind === 'split') {
+    return { ...emptyDraft('split'), label: entry.label, date: entry.date, from: entry.from, to: entry.to };
+  }
   const draft: ManualDraft = {
     ...emptyDraft(entry.kind),
     label: entry.label,

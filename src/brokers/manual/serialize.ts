@@ -4,7 +4,7 @@ import type { ManualEntry, ManualKind } from './types';
 
 const FORMAT = 'statementtotax-manual';
 const VERSION = 1;
-const KINDS: readonly string[] = ['lot', 'sale', 'dividend'] satisfies ManualKind[];
+const KINDS: readonly string[] = ['lot', 'sale', 'dividend', 'split'] satisfies ManualKind[];
 const STRING_FIELDS = [
   'label',
   'name',
@@ -18,6 +18,8 @@ const STRING_FIELDS = [
   'proceeds',
   'gross',
   'taxWithheld',
+  'from',
+  'to',
 ] as const;
 
 export type ManualLoadError = 'invalidFile' | 'unsupportedVersion' | 'invalidEntry';

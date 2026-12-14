@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import statementText from '../brokers/revolut/fixtures/account-statement.csv?raw';
 import pnlUsdText from '../brokers/revolut/fixtures/pnl-usd.csv?raw';
@@ -87,6 +87,30 @@ describe('App', () => {
     await user.click(screen.getByRole('button', { name: /Revolut/ }));
     expect(screen.getByText(bg.brokers.revolut.howTo[0]!)).toBeInTheDocument();
     expect(screen.getByText(bg.brokers.etrade.howTo[0]!)).toBeInTheDocument();
+  });
+
+  it('offers the history start date for E*Trade only, and refuses a date from the tax year on', async () => {
+    const user = userEvent.setup();
+    renderApp();
+    await user.click(screen.getByRole('button', { name: /Revolut/ }));
+    await user.click(nextButton());
+    expect(screen.queryByLabelText(bg.historyStart.label)).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: bg.nav.back }));
+
+    await user.click(screen.getByRole('button', { name: /E\*Trade/ }));
+    await user.click(nextButton());
+    const field = screen.getByLabelText(bg.historyStart.label);
+    expect(screen.getByText(bg.historyStart.hint)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: bg.historyStart.remove })).not.toBeInTheDocument();
+
+    fireEvent.change(field, { target: { value: '2026-01-01' } });
+    expect(screen.getByRole('alert')).toHaveTextContent(format(bg.historyStart.errorTooLate, { year: 2026 }));
+    expect(field).toHaveAttribute('aria-invalid', 'true');
+
+    fireEvent.change(field, { target: { value: '2025-03-01' } });
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: bg.historyStart.remove }));
+    expect(field).toHaveValue('');
   });
 
   it('walks the whole flow with the Revolut fixtures and copies a value', async () => {
@@ -302,6 +326,32 @@ describe('App', () => {
       expect(screen.getAllByText('410,54').length).toBeGreaterThan(0);
       await user.click(screen.getAllByRole('button', { name: '410,54' })[0]!);
       expect(screen.getByText(/Ръчно въведено, запис 2/)).toBeInTheDocument();
+    });
+
+    it('adds a split with only a ticker, a date and the ratio, and shows it as from → to', async () => {
+      const user = userEvent.setup();
+      renderApp();
+      await chooseManualAndGoToUpload(user);
+
+      await user.click(screen.getByRole('button', { name: t.kinds.split }));
+      expect(screen.queryByLabelText(t.fields.country)).not.toBeInTheDocument();
+      expect(screen.queryByLabelText(t.fields.currency)).not.toBeInTheDocument();
+      expect(screen.getByText(t.splitHint)).toBeInTheDocument();
+
+      await user.type(screen.getByLabelText(t.fields.label), 'ACME');
+      await user.type(screen.getByLabelText(t.fields.date), '2026-03-02');
+      await user.type(screen.getByLabelText(t.fields.splitFrom), '2');
+      await user.type(screen.getByLabelText(t.fields.splitTo), '2');
+      await user.click(screen.getByRole('button', { name: t.add }));
+      expect(screen.getByLabelText(t.fields.splitTo)).toHaveAccessibleDescription(t.errors.splitSame);
+
+      await user.clear(screen.getByLabelText(t.fields.splitTo));
+      await user.type(screen.getByLabelText(t.fields.splitTo), '10');
+      await user.click(screen.getByRole('button', { name: t.add }));
+
+      const row = within(screen.getByRole('table')).getAllByRole('row')[1]!;
+      expect(within(row).getByText(t.kinds.split)).toBeInTheDocument();
+      expect(within(row).getByText('2 → 10')).toBeInTheDocument();
     });
 
     it('edits an entry and removes another', async () => {

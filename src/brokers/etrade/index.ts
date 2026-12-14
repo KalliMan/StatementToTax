@@ -113,7 +113,11 @@ function read(files: DetectedFile[], ctx: ReadContext): ReaderOutput {
     return result();
   }
 
-  const data: BenefitHistoryData = parseBenefitHistory(history.name, sheetsOf(history.bytes) ?? []);
+  const data: BenefitHistoryData = parseBenefitHistory(
+    history.name,
+    sheetsOf(history.bytes) ?? [],
+    ctx.startDate,
+  );
   issues.push(...data.issues);
   for (const sheet of data.ignoredSheets) {
     issues.push(warning('etrade-sheet-ignored', history.name, 0, { sheet }));
@@ -129,6 +133,14 @@ function read(files: DetectedFile[], ctx: ReadContext): ReaderOutput {
     );
   }
   rowCounts[history.name] = data.rowCount;
+  if (ctx.startDate !== undefined && data.skipped > 0) {
+    issues.push({
+      severity: 'warning',
+      code: 'history-start-applied',
+      source: { broker: BROKER, file: '', row: 0 },
+      params: { broker: 'E*Trade', date: ctx.startDate, count: String(data.skipped) },
+    });
+  }
   // A file that could not be read would only add a misleading mismatch to its own issues.
   const readable = !issues.some((i) => i.severity === 'blocking');
 
@@ -236,6 +248,7 @@ function read(files: DetectedFile[], ctx: ReadContext): ReaderOutput {
 export const etrade: BrokerModule = {
   id: BROKER,
   fileKinds: [BENEFIT_HISTORY, GAINS_LOSSES, GAINS_LOSSES_COLLAPSED],
+  supportsStartDate: true,
   detect,
   read,
 };

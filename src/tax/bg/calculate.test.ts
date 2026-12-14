@@ -448,6 +448,58 @@ describe('calculate: warnings and holdings', () => {
   });
 });
 
+describe('calculate: split by ratio', () => {
+  const buy30 = () =>
+    ev('S1', 'BUY', '2026-01-05', { instrument: X, quantity: '30', price: usd('100'), gross: usd('3000') });
+  const sell = (id: string, date: string, quantity: string) =>
+    ev(id, 'SELL', date, { instrument: X, quantity, gross: usd('600') });
+  const ratio = (id: string, date: string, from: string, to: string) =>
+    ev(id, 'SPLIT', date, { instrument: X, splitRatio: { from, to } });
+
+  it('multiplies the held quantity and divides the average cost per share by the ratio', () => {
+    const split = ok(run([buy30(), ratio('S2', '2026-01-08', '1', '10'), sell('S3', '2026-01-12', '50')]));
+    const plain = ok(run([buy30(), sell('S4', '2026-01-12', '5')]));
+    expect(split.sales[0]?.cost.holdingQuantityBefore).toBe('300');
+    expect(split.appendix8Part1[0]?.quantity).toBe('250');
+    // The total cost is unchanged: 50 of 300 shares carry 1/6 of it, as 5 of 30 do.
+    expect(split.sales[0]?.cost.eur).toBe(plain.sales[0]?.cost.eur);
+    expect(
+      new Dec(split.sales[0]?.cost.averageEurPerShareBefore ?? '0')
+        .times(10)
+        .equals(new Dec(plain.sales[0]?.cost.averageEurPerShareBefore ?? '0')),
+    ).toBe(true);
+  });
+
+  it('applies a fractional ratio exactly (3 old shares become 2 new ones)', () => {
+    const r = ok(run([buy30(), ratio('S5', '2026-01-08', '3', '2')]));
+    expect(r.appendix8Part1[0]?.quantity).toBe('20');
+  });
+
+  it('blocks a split when nothing is held (split-mismatch)', () => {
+    const split = ratio('S6', '2026-01-08', '1', '10');
+    const r = run([split]);
+    expect(r.status).toBe('blocked');
+    expect(r.issues).toEqual([
+      {
+        severity: 'blocking',
+        code: 'split-mismatch',
+        source: split.source,
+        params: { instrument: 'XXX (US0000000001)', expected: '> 0', actual: '0' },
+      },
+    ]);
+  });
+
+  it('blocks a ratio that is not positive (missing-field)', () => {
+    const r = run([buy30(), ratio('S7', '2026-01-08', '0', '10')]);
+    expect(r.issues.map((i) => i.params)).toEqual([{ field: 'splitRatio' }]);
+  });
+
+  it('puts a split before a sale on the same day, whatever the order of the events', () => {
+    const r = ok(run([buy30(), sell('S8', '2026-01-08', '50'), ratio('S9', '2026-01-08', '1', '10')]));
+    expect(r.appendix8Part1[0]?.quantity).toBe('250');
+  });
+});
+
 describe('requiredRates', () => {
   it('lists foreign currencies for every year from the first event to the tax year', () => {
     const needs = requiredRates(

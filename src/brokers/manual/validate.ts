@@ -9,11 +9,12 @@ import type {
   ManualKind,
   ManualLot,
   ManualSale,
+  ManualSplit,
 } from './types';
 
 /** Draft values come straight from the form inputs (strings). */
 export type ManualDraft = Partial<
-  Record<keyof ManualLot | keyof ManualSale | keyof ManualDividend, string>
+  Record<keyof ManualLot | keyof ManualSale | keyof ManualDividend | keyof ManualSplit, string>
 > & { kind: ManualKind };
 
 export type ManualFieldError = {
@@ -27,7 +28,8 @@ export type ManualFieldError = {
     | 'invalidDate'
     | 'afterTaxYear'
     | 'unknownCurrency'
-    | 'unknownCountry';
+    | 'unknownCountry'
+    | 'splitSame';
 };
 
 const ISIN = /^[A-Z]{2}[A-Z0-9]{9}[0-9]$/;
@@ -49,6 +51,8 @@ export const manualFieldOrder = [
   'proceeds',
   'gross',
   'taxWithheld',
+  'from',
+  'to',
 ] as const;
 
 function isRealDate(text: string): boolean {
@@ -84,6 +88,8 @@ export function validateManualEntry(
 
   const label = (draft.label ?? '').trim();
   if (label === '') fail('label', 'required');
+
+  if (draft.kind === 'split') return validateSplit(draft, label, taxYear, id, errors);
 
   const name = (draft.name ?? '').trim();
 
@@ -164,4 +170,44 @@ export function validateManualEntry(
         entry: { ...base, kind: 'dividend', gross: amounts.gross!, taxWithheld: amounts.taxWithheld! },
       };
   }
+}
+
+/** A split has only a ticker, a date and the two numbers of the ratio. `errors` already holds the label error, if any. */
+function validateSplit(
+  draft: ManualDraft,
+  label: string,
+  taxYear: number,
+  id: string,
+  errors: ManualFieldError[],
+): { entry: ManualSplit } | { errors: ManualFieldError[] } {
+  const fail = (field: string, key: ManualFieldError['key']): void => {
+    errors.push({ field, key });
+  };
+  const date = (draft.date ?? '').trim();
+  if (date === '') fail('date', 'required');
+  else if (!isRealDate(date)) fail('date', 'invalidDate');
+  else if (date > `${taxYear}-12-31`) fail('date', 'afterTaxYear');
+
+  const positive = (field: 'from' | 'to'): string => {
+    const parsed = parseNumber(draft[field] ?? '');
+    if ('error' in parsed) {
+      fail(field, parsed.error);
+      return '';
+    }
+    if (!dec(parsed.value).gt(0)) {
+      fail(field, 'mustBePositive');
+      return '';
+    }
+    return parsed.value;
+  };
+  const from = positive('from');
+  const to = positive('to');
+  if (from !== '' && to !== '' && dec(from).equals(dec(to))) fail('to', 'splitSame');
+
+  if (errors.length > 0) {
+    const rank = (field: string): number =>
+      manualFieldOrder.indexOf(field as (typeof manualFieldOrder)[number]);
+    return { errors: errors.sort((a, b) => rank(a.field) - rank(b.field)) };
+  }
+  return { entry: { id, kind: 'split', label, date, from, to } };
 }

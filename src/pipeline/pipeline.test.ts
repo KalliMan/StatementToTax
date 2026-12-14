@@ -10,6 +10,7 @@ import {
   gl2026Bytes,
 } from '../brokers/etrade/fixtures';
 import type { ManualEntry } from '../brokers/manual';
+import { Dec, fmt2 } from '../core/decimal';
 import type { BrokerEvent } from '../core/events';
 import { checkBrokerLimit, compute, detectFiles, enrich, instrumentsNeedingCountry, prepare } from './index';
 import type { FileReport } from './index';
@@ -93,6 +94,102 @@ describe('E*Trade files through the pipeline', () => {
       { name: 'not-a-workbook.xlsx', bytes: new Uint8Array([0x50, 0x4b, 0x03, 0x04, 1, 2, 3]) },
     ]);
     expect(reports).toEqual([{ name: 'not-a-workbook.xlsx', status: 'unrecognized' }]);
+  });
+});
+
+describe('E*Trade with a history start date, a manual lot and a manual split', () => {
+  const START = { etrade: '2025-01-01' };
+  const lot: ManualEntry = {
+    id: 'lot-1',
+    kind: 'lot',
+    label: 'ACME',
+    country: 'US',
+    instrumentKind: 'share',
+    date: '2024-12-31',
+    currency: 'USD',
+    quantity: '40',
+    totalCost: '4000',
+  };
+  const split: ManualEntry = {
+    id: 'split-1',
+    kind: 'split',
+    label: 'acme',
+    date: '2025-06-30',
+    from: '1',
+    to: '2',
+  };
+
+  async function run(entries: ManualEntry[]) {
+    const prepared = prepare(etradeFiles, 2026, entries, START);
+    const outcome = await compute(prepared, { countries: {} });
+    if (outcome.status !== 'ok') throw new Error(`expected ok, got ${JSON.stringify(outcome)}`);
+    return { prepared, result: outcome.result };
+  }
+
+  it('skips the old E*Trade rows with one warning, and reads nothing else differently', async () => {
+    const { prepared } = await run([lot, split]);
+    const warnings = prepared.issues.filter((i) => i.code === 'history-start-applied');
+    // The two vests of 2024 and the 2024 row of shares outside the plans.
+    expect(warnings).toMatchObject([
+      { severity: 'warning', params: { broker: 'E*Trade', date: '2025-01-01', count: '3' } },
+    ]);
+    expect(prepared.issues.some((i) => i.code === 'etrade-other-shares')).toBe(false);
+    expect(prepared.events.filter((e) => e.type === 'VEST')).toEqual([]);
+  });
+
+  it('holds 85 shares on 31 December, and the sales use the split-adjusted average cost', async () => {
+    const { result } = await run([lot, split]);
+    // 40 (manual lot) + 10 (ESPP purchase) = 50; the split 1 to 2 gives 100; the sales: 5 (2025), 4 and 6 (2026).
+    expect(result.appendix8Part1).toHaveLength(1);
+    expect(result.appendix8Part1[0]).toMatchObject({
+      country: 'US',
+      quantity: String((40 + 10) * 2 - 5 - 4 - 6),
+    });
+    expect(result.sales.map((sale) => [sale.date, sale.quantity, sale.cost.holdingQuantityBefore])).toEqual([
+      ['2026-03-02', '4', '95'],
+      ['2026-05-04', '6', '91'],
+    ]);
+
+    // The cost of both purchases in euro, from the lots of the holding: the average per share is this over 100.
+    const totalCost = result.appendix8Part1[0]!.lots.reduce(
+      (sum, l) => sum.plus(l.conversions.reduce((s, c) => s.plus(c.eur), new Dec(0))),
+      new Dec(0),
+    );
+    const average = totalCost.div(100);
+    expect(new Dec(result.sales[0]!.cost.averageEurPerShareBefore).equals(average)).toBe(true);
+    expect(result.sales[0]!.cost.eur).toBe(fmt2(average.times(4)));
+    expect(result.sales[1]!.cost.eur).toBe(fmt2(average.times(6)));
+  });
+
+  it('without the split the average is twice as high', async () => {
+    const withSplit = (await run([lot, split])).result;
+    const without = (await run([lot])).result;
+    expect(without.sales.map((sale) => sale.cost.holdingQuantityBefore)).toEqual(['45', '41']);
+    expect(
+      new Dec(without.sales[0]!.cost.averageEurPerShareBefore).equals(
+        new Dec(withSplit.sales[0]!.cost.averageEurPerShareBefore).times(2),
+      ),
+    ).toBe(true);
+  });
+
+  it('is blocked, with the holding message, when the old shares are not entered by hand', async () => {
+    const outcome = await compute(prepare(etradeFiles, 2026, [], START), { countries: { ACME: 'US' } });
+    expect(outcome.status).toBe('blocked');
+    if (outcome.status === 'blocked') expect(outcome.issues.map((i) => i.code)).toContain('holding-negative');
+  });
+
+  it('is blocked by a split of a ticker that is not held on that day', async () => {
+    const early = { ...split, date: '2024-06-01' };
+    const outcome = await compute(prepare(etradeFiles, 2026, [lot, early], START), { countries: {} });
+    expect(outcome.status).toBe('blocked');
+    if (outcome.status === 'blocked') expect(outcome.issues.map((i) => i.code)).toContain('split-mismatch');
+  });
+
+  it('does not give the start date to a broker that does not support it', () => {
+    const plain = prepare([statement, pnl], 2026);
+    const withStart = prepare([statement, pnl], 2026, [], { revolut: '2026-01-01', etrade: '2025-01-01' });
+    expect(withStart.events).toEqual(plain.events);
+    expect(withStart.issues).toEqual(plain.issues);
   });
 });
 
@@ -342,6 +439,15 @@ describe('instrumentsNeedingCountry', () => {
       event('e1', 'DIVIDEND', '2026-03-05', { instrument: { symbol: 'D' }, gross: eur, taxWithheld: eur }),
     ];
     expect(instrumentsNeedingCountry(events, 2026)).toEqual([{ symbol: 'D' }]);
+  });
+
+  it('applies a split ratio before the other events of the same day, so a sale of all new shares leaves none', () => {
+    const events = [
+      event('e1', 'BUY', '2026-01-05', { instrument: { symbol: 'S' }, quantity: '2', gross: eur }),
+      event('e2', 'SELL', '2026-01-06', { instrument: { symbol: 'S' }, quantity: '6', gross: eur }),
+      event('e3', 'SPLIT', '2026-01-06', { instrument: { symbol: 'S' }, splitRatio: { from: '1', to: '3' } }),
+    ];
+    expect(instrumentsNeedingCountry(events, 2026)).toEqual([]);
   });
 
   it('sets the quantity to quantityAfter at a split', () => {

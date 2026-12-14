@@ -1,16 +1,18 @@
 import { useMemo, type FormEvent, type ReactNode } from 'react';
 import type { ManualKind } from '../../brokers/manual';
 import { useLanguageContext } from '../../contexts/language/useLanguageContext';
+import type { bg } from '../../i18n/bg';
 import { countriesSortedByName } from '../../lib/countries';
 import { manualCurrencies } from '../../rates/currencies';
 import type { ManualEntryForm as FormState, ManualField } from './useManualEntryForm';
 
-const kinds: readonly ManualKind[] = ['lot', 'sale', 'dividend'];
+const kinds: readonly ManualKind[] = ['lot', 'sale', 'dividend', 'split'];
 const instrumentKinds = ['share', 'etf', 'fund'] as const;
 const amountFields: Record<ManualKind, readonly ManualField[]> = {
   lot: ['quantity', 'totalCost'],
   sale: ['quantity', 'proceeds'],
   dividend: ['gross', 'taxWithheld'],
+  split: ['from', 'to'],
 };
 
 type ControlProps = {
@@ -19,6 +21,14 @@ type ControlProps = {
   'aria-invalid': true | undefined;
   'aria-describedby': string | undefined;
 };
+
+/** The dictionary key of a field's label (the two numbers of a split are `from` and `to` in the entry). */
+const labelKeyOf = (field: ManualField): keyof (typeof bg)['manualEntry']['fields'] =>
+  field === 'from'
+    ? 'splitFrom'
+    : field === 'to'
+      ? 'splitTo'
+      : (field as keyof (typeof bg)['manualEntry']['fields']);
 
 const inputId = (field: string): string => `manual-${field}`;
 const errorId = (field: string): string => `manual-${field}-error`;
@@ -47,7 +57,7 @@ export function ManualEntryForm({ form }: { form: FormState }) {
     };
     return (
       <div className="manual-field" key={field}>
-        <label htmlFor={inputId(field)}>{t.fields[field as keyof typeof t.fields]}</label>
+        <label htmlFor={inputId(field)}>{t.fields[labelKeyOf(field)]}</label>
         {control(common)}
         {errorKey !== undefined ? (
           <p id={errorId(field)} className="manual-field-error">
@@ -89,35 +99,39 @@ export function ManualEntryForm({ form }: { form: FormState }) {
 
       <div className="manual-grid">
         {text('label')}
-        {text('name')}
-        {text('isin')}
-        {withField('country', (common) => (
-          <select
-            {...common}
-            className="manual-input"
-            onChange={(event) => form.setField('country', event.target.value)}
-          >
-            <option value="">{m.check.chooseCountry}</option>
-            {countries.map((country) => (
-              <option key={country.code} value={country.code}>
-                {country.name}
-              </option>
+        {draft.kind === 'split' ? null : (
+          <>
+            {text('name')}
+            {text('isin')}
+            {withField('country', (common) => (
+              <select
+                {...common}
+                className="manual-input"
+                onChange={(event) => form.setField('country', event.target.value)}
+              >
+                <option value="">{m.check.chooseCountry}</option>
+                {countries.map((country) => (
+                  <option key={country.code} value={country.code}>
+                    {country.name}
+                  </option>
+                ))}
+              </select>
             ))}
-          </select>
-        ))}
-        {withField('instrumentKind', (common) => (
-          <select
-            {...common}
-            className="manual-input"
-            onChange={(event) => form.setField('instrumentKind', event.target.value)}
-          >
-            {instrumentKinds.map((kind) => (
-              <option key={kind} value={kind}>
-                {t.instrumentKinds[kind]}
-              </option>
+            {withField('instrumentKind', (common) => (
+              <select
+                {...common}
+                className="manual-input"
+                onChange={(event) => form.setField('instrumentKind', event.target.value)}
+              >
+                {instrumentKinds.map((kind) => (
+                  <option key={kind} value={kind}>
+                    {t.instrumentKinds[kind]}
+                  </option>
+                ))}
+              </select>
             ))}
-          </select>
-        ))}
+          </>
+        )}
         {withField('date', (common) => (
           <input
             {...common}
@@ -126,24 +140,29 @@ export function ManualEntryForm({ form }: { form: FormState }) {
             onChange={(event) => form.setField('date', event.target.value)}
           />
         ))}
-        {withField('currency', (common) => (
-          <select
-            {...common}
-            className="manual-input"
-            onChange={(event) => form.setField('currency', event.target.value)}
-          >
-            <option value="">{t.chooseCurrency}</option>
-            {manualCurrencies.map((currency) => (
-              <option key={currency} value={currency}>
-                {currency}
-              </option>
+        {draft.kind === 'split' ? null : (
+          <>
+            {withField('currency', (common) => (
+              <select
+                {...common}
+                className="manual-input"
+                onChange={(event) => form.setField('currency', event.target.value)}
+              >
+                <option value="">{t.chooseCurrency}</option>
+                {manualCurrencies.map((currency) => (
+                  <option key={currency} value={currency}>
+                    {currency}
+                  </option>
+                ))}
+              </select>
             ))}
-          </select>
-        ))}
+          </>
+        )}
         {amountFields[draft.kind].map((field) => text(field, { inputMode: 'decimal' }))}
       </div>
 
       {draft.kind === 'lot' ? <p className="manual-hint">{t.vmwareHint}</p> : null}
+      {draft.kind === 'split' ? <p className="manual-hint">{t.splitHint}</p> : null}
 
       <div className="manual-actions">
         <button type="submit" className="button button-primary">

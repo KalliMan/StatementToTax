@@ -69,6 +69,8 @@ export const en: Messages = {
     'etrade-other-shares':
       '{quantity} shares of {symbol} from {date} are not from a plan (ESPP or RSU) and are not read from the file. Enter them by hand with their acquisition cost.',
     'etrade-sheet-ignored': 'The sheet "{sheet}" in the file was not recognised and was not read.',
+    'history-start-applied':
+      'The {broker} rows before {date} were not read ({count} rows) because you chose a start of the history. Check that you entered by hand the shares you held then.',
     'country-conflict':
       'Different countries are given for {symbol}: {countries}. Check your manual entries and files and keep one country.',
     'instrument-conflict':
@@ -169,6 +171,13 @@ export const en: Messages = {
     tellUs: 'Tell us',
     limitReached: 'You have reached the limit of {limit} broker(s).',
     howToTitle: 'How to download the files from {broker}',
+  },
+  historyStart: {
+    title: 'Start of the history (optional)',
+    hint: "If your shares changed their name or company (a merger, a share exchange), the old rows in the file carry today's ticker but the old quantities and prices. Choose the date of the change: older rows will not be read, and the shares you held then should be entered by hand as a purchase at the agreed price.",
+    label: 'Read the rows from the date',
+    remove: 'Remove',
+    errorTooLate: 'The date must be before 1 January {year}.',
   },
   upload: {
     title: 'Upload your files',
@@ -413,7 +422,7 @@ export const en: Messages = {
     open: '+ Enter an asset without a file by hand',
     title: 'Manual entry',
     lead: 'For assets you have no broker file for: for example funds held through DSK, or shares whose acquisition cost you worked out with a tax adviser.',
-    kinds: { lot: 'Purchase', sale: 'Sale', dividend: 'Dividend' },
+    kinds: { lot: 'Purchase', sale: 'Sale', dividend: 'Dividend', split: 'Split' },
     kindSwitchLabel: 'Type of entry',
     fields: {
       label: 'Ticker or short name',
@@ -428,6 +437,8 @@ export const en: Messages = {
       proceeds: 'Sale proceeds, after fees',
       gross: 'Gross dividend',
       taxWithheld: 'Foreign tax withheld',
+      splitFrom: 'Old shares',
+      splitTo: 'New shares',
     },
     chooseCurrency: 'Choose a currency',
     instrumentKinds: {
@@ -458,6 +469,7 @@ export const en: Messages = {
       afterTaxYear: 'The date is after the end of the tax year.',
       unknownCurrency: 'Choose a currency from the list.',
       unknownCountry: 'Choose a country from the list.',
+      splitSame: 'The number of old and new shares cannot be the same.',
     },
     table: {
       caption: 'Entries',
@@ -466,6 +478,8 @@ export const en: Messages = {
       amount: 'Amount',
       actions: 'Actions',
     },
+    splitHint:
+      'Example: for a 1-for-10 split enter 1 and 10. The ticker must be the same as in the broker file, and purchases of these shares entered by hand must have no ISIN.',
     vmwareHint:
       'Broadcom shares from the VMware exchange: enter them as a purchase with the date and cost you settled with a tax adviser.',
   },

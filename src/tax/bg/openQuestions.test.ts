@@ -49,6 +49,7 @@ describe('open questions registry', () => {
       'etrade-vest-price-missing': ['date', 'grant'],
       'etrade-other-shares': ['date', 'quantity', 'symbol'],
       'etrade-sheet-ignored': ['sheet'],
+      'history-start-applied': ['broker', 'count', 'date'],
       'instrument-conflict': ['isins', 'symbol'],
       'country-conflict': ['countries', 'symbol'],
       'broker-limit': ['limit'],

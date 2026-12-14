@@ -36,7 +36,8 @@ const history = (sheets: BuilderSheet[] = benefitHistorySheets) =>
 const gl2026 = (sheet = gl2026Sheet) => detected(GL_2026_FILE, gl2026Bytes(sheet));
 const gl2025 = (sheet = gl2025Sheet) => detected(GL_2025_FILE, gl2025Bytes(sheet));
 
-const read = (files: DetectedFile[], taxYear = 2026): ReaderOutput => etrade.read(files, { taxYear });
+const read = (files: DetectedFile[], taxYear = 2026, startDate?: string): ReaderOutput =>
+  etrade.read(files, startDate === undefined ? { taxYear } : { taxYear, startDate });
 const all = (): ReaderOutput => read([history(), gl2026(), gl2025()]);
 
 const blocking = (out: ReaderOutput): Issue[] => out.issues.filter((i) => i.severity === 'blocking');
@@ -270,6 +271,72 @@ describe('E*Trade: sales after the tax year', () => {
     expect(blocking(out)).toEqual([]);
     expect(eventAt(out, `${ESPP}:5`)).toMatchObject({ type: 'SELL', time: '2027-03-02', quantity: '1' });
     expect(eventAt(out, `${ESPP}:5`).gross).toBeUndefined();
+  });
+});
+
+describe('E*Trade: start of the history', () => {
+  const START = '2025-01-01';
+
+  it('says that it supports a start date', () => {
+    expect(etrade.supportsStartDate).toBe(true);
+  });
+
+  it('skips the rows before it without any other check, and warns once with their number', () => {
+    // Without the 2025 Gains & Losses file the 2024 vests would have no price: skipped rows never ask for one.
+    const out = read([history(), gl2026()], 2026, START);
+    expect(blocking(out)).toEqual([]);
+    expect(out.events.filter((e) => e.type === 'VEST')).toEqual([]);
+    expect(out.events.filter((e) => e.type === 'ESPP_PURCHASE').map((e) => e.time)).toEqual(['2025-01-31']);
+    expect(out.events.filter((e) => e.type === 'SELL').map((e) => e.time)).toEqual([
+      '2025-09-15',
+      '2026-03-02',
+      '2026-05-04',
+    ]);
+    expect(out.issues.filter((i) => i.code === 'etrade-other-shares')).toEqual([]);
+    expect(out.issues.filter((i) => i.code === 'history-start-applied')).toEqual([
+      {
+        severity: 'warning',
+        code: 'history-start-applied',
+        source: { broker: 'etrade', file: '', row: 0 },
+        params: { broker: 'E*Trade', date: START, count: '3' }, // two vests and the other-shares row
+      },
+    ]);
+  });
+
+  it('skips sales before it too, but keeps the ones after it', () => {
+    const out = read([history(), gl2026(), gl2025()], 2026, '2025-10-01');
+    // The ESPP purchase of January 2025, the 2025 sale (September), and the two vests of 2024 are before it.
+    expect(blocking(out)).toEqual([]);
+    expect(out.events.filter((e) => e.type !== 'SELL')).toEqual([]);
+    expect(out.events.filter((e) => e.type === 'SELL').map((e) => e.time)).toEqual([
+      '2026-03-02',
+      '2026-05-04',
+    ]);
+    expect(out.issues.find((i) => i.code === 'history-start-applied')?.params['count']).toBe('5');
+  });
+
+  it('still reports a date that cannot be read', () => {
+    const bad = withRows(restrictedSheet, (rows) => {
+      rows[2] = rows[2]!.map((cell, i) => (i === 6 ? 'soon' : cell));
+      return rows;
+    });
+    const out = read([history([esppSheet, bad]), gl2026(), gl2025()], 2026, START);
+    expect(blocking(out)).toMatchObject([
+      { code: 'invalid-value', params: { column: 'Vest Date', value: 'soon' } },
+    ]);
+  });
+
+  it('gives no warning when no row is before the start date, and changes nothing without one', () => {
+    const none = read([history(), gl2026(), gl2025()], 2026, '2020-01-01');
+    expect(codes(none)).toEqual(['etrade-other-shares']);
+    expect(none.events).toEqual(all().events);
+  });
+
+  it('keeps the sales after the start that belong to a purchase before it', () => {
+    const out = read([history(), gl2026(), gl2025()], 2026, '2026-01-01');
+    // The history sales of 2026 still match Gains & Losses, although their purchases are skipped.
+    expect(blocking(out)).toEqual([]);
+    expect(out.events.filter((e) => e.type === 'SELL').map((e) => e.id)).toEqual([`${GL26}:2`, `${GL26}:3`]);
   });
 });
 

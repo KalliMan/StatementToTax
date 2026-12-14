@@ -34,6 +34,7 @@ export type IssueCode =
   | 'etrade-vest-price-missing'
   | 'etrade-other-shares'
   | 'etrade-sheet-ignored'
+  | 'history-start-applied'
   | 'instrument-conflict'
   | 'country-conflict'
   | 'broker-limit';

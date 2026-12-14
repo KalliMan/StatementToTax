@@ -59,6 +59,7 @@ export interface BenefitHistoryData {
   sales: HistorySale[];
   otherShares: OtherShares[];
   ignoredSheets: string[]; // sheets with a header that is not recognised
+  skipped: number; // rows before the start date, left out without any other check
   issues: Issue[];
   rowCount: number;
 }
@@ -126,7 +127,11 @@ function otherSharesColumns(
 const IGNORED_RESTRICTED_EVENTS = ['Shares vested', 'Shares released', 'Shares granted', 'Shares canceled'];
 
 /** Parses every sheet of one Benefit History file. */
-export function parseBenefitHistory(fileName: string, sheets: XlsxSheet[]): BenefitHistoryData {
+export function parseBenefitHistory(
+  fileName: string,
+  sheets: XlsxSheet[],
+  startDate?: string,
+): BenefitHistoryData {
   const data: BenefitHistoryData = {
     purchases: [],
     vests: [],
@@ -134,16 +139,18 @@ export function parseBenefitHistory(fileName: string, sheets: XlsxSheet[]): Bene
     sales: [],
     otherShares: [],
     ignoredSheets: [],
+    skipped: 0,
     issues: [],
     rowCount: 0,
   };
   for (const sheet of sheets) {
     const header = headerOf(sheet);
     if (header === null) continue;
-    if (isEsppHeader(header.cells)) parseEspp(fileName, sheet, header, data);
-    else if (isRestrictedStockHeader(header.cells)) parseRestrictedStock(fileName, sheet, header, data);
+    if (isEsppHeader(header.cells)) parseEspp(fileName, sheet, header, data, startDate);
+    else if (isRestrictedStockHeader(header.cells))
+      parseRestrictedStock(fileName, sheet, header, data, startDate);
     else if (header.cells.includes('Record Type') && otherSharesColumns(header.cells) !== null) {
-      parseOtherShares(fileName, sheet, header, data);
+      parseOtherShares(fileName, sheet, header, data, startDate);
     } else data.ignoredSheets.push(sheet.name);
   }
   return data;
@@ -151,7 +158,18 @@ export function parseBenefitHistory(fileName: string, sheets: XlsxSheet[]): Bene
 
 type Header = { row: number; cells: string[] };
 
-function parseEspp(fileName: string, sheet: XlsxSheet, header: Header, data: BenefitHistoryData): void {
+/** True when the row's own date is before the start date: the row is left out, with no other check. */
+function beforeStart(date: string | null, startDate: string | undefined): boolean {
+  return startDate !== undefined && date !== null && date < startDate;
+}
+
+function parseEspp(
+  fileName: string,
+  sheet: XlsxSheet,
+  header: Header,
+  data: BenefitHistoryData,
+  startDate?: string,
+): void {
   const source = sheetSource(fileName, sheet.name);
   const found = findColumns(header.cells, ESPP_COLUMNS);
   if ('missing' in found) {
@@ -173,13 +191,17 @@ function parseEspp(fileName: string, sheet: XlsxSheet, header: Header, data: Ben
     if (isValue(type, 'Totals')) continue;
 
     if (isValue(type, 'Purchase')) {
-      symbol = cell(c.symbol);
+      symbol = cell(c.symbol); // the sales below this row belong to it, even when the purchase is skipped
+      const dateText = cell(c.purchaseDate);
+      const date = parseDayMonYear(dateText);
+      if (beforeStart(date, startDate)) {
+        data.skipped++;
+        continue;
+      }
       if (symbol === '') {
         invalid('Symbol', symbol);
         continue;
       }
-      const dateText = cell(c.purchaseDate);
-      const date = parseDayMonYear(dateText);
       if (date === null) {
         invalid('Purchase Date', dateText);
         continue;
@@ -217,12 +239,17 @@ function parseEspp(fileName: string, sheet: XlsxSheet, header: Header, data: Ben
         data.issues.push(rowIssue(BROKER, 'unknown-row-type', source, r.row, { type: eventType || '-' }));
         continue;
       }
+      const sale = readSale(c.eventDate, c.eventQty, 'Date', 'Qty', cell, invalid, startDate);
+      if (sale === 'skipped') {
+        data.skipped++;
+        continue;
+      }
+      if (sale === null) continue;
       if (symbol === null || symbol === '') {
         invalid('Record Type', type);
         continue;
       }
-      const sale = readSale(c.eventDate, c.eventQty, 'Date', 'Qty', cell, invalid);
-      if (sale) data.sales.push({ ...where, symbol, ...sale });
+      data.sales.push({ ...where, symbol, ...sale });
     } else {
       data.issues.push(rowIssue(BROKER, 'unknown-row-type', source, r.row, { type: type || '-' }));
     }
@@ -237,13 +264,15 @@ function readSale(
   quantityName: string,
   cell: (index: number) => string,
   invalid: (column: string, value: string) => void,
-): { date: string; quantity: string } | null {
+  startDate?: string,
+): { date: string; quantity: string } | 'skipped' | null {
   const dateText = cell(dateColumn);
   const date = parseUsDate(dateText);
   if (date === null) {
     invalid(dateName, dateText);
     return null;
   }
+  if (beforeStart(date, startDate)) return 'skipped';
   const quantityText = cell(quantityColumn);
   const quantity = parseQuantity(quantityText);
   if (quantity === null || !dec(quantity).greaterThan(0)) {
@@ -258,6 +287,7 @@ function parseRestrictedStock(
   sheet: XlsxSheet,
   header: Header,
   data: BenefitHistoryData,
+  startDate?: string,
 ): void {
   const source = sheetSource(fileName, sheet.name);
   const found = findColumns(header.cells, RESTRICTED_COLUMNS);
@@ -298,6 +328,10 @@ function parseRestrictedStock(
     const rowGrant = cell(c.grant) === '' ? grant : cell(c.grant);
     if (isValue(type, 'Vest Schedule')) {
       period = cell(c.period);
+      if (beforeStart(parseUsDate(cell(c.vestDate)), startDate)) {
+        data.skipped++;
+        continue;
+      }
       const symbol = symbols.get(rowGrant);
       if (symbol === undefined || symbol === '') {
         invalid('Grant Number', rowGrant);
@@ -345,13 +379,18 @@ function parseRestrictedStock(
         data.issues.push(rowIssue(BROKER, 'unknown-row-type', source, r.row, { type: eventType || '-' }));
         continue;
       }
+      const sale = readSale(c.eventDate, c.eventQty, 'Date', 'Qty. or Amount', cell, invalid, startDate);
+      if (sale === 'skipped') {
+        data.skipped++;
+        continue;
+      }
+      if (sale === null) continue;
       const symbol = symbols.get(rowGrant);
       if (symbol === undefined || symbol === '') {
         invalid('Grant Number', rowGrant);
         continue;
       }
-      const sale = readSale(c.eventDate, c.eventQty, 'Date', 'Qty. or Amount', cell, invalid);
-      if (sale) data.sales.push({ ...where, symbol, ...sale });
+      data.sales.push({ ...where, symbol, ...sale });
     } else {
       data.issues.push(rowIssue(BROKER, 'unknown-row-type', source, r.row, { type: type || '-' }));
     }
@@ -363,6 +402,7 @@ function parseOtherShares(
   sheet: XlsxSheet,
   header: Header,
   data: BenefitHistoryData,
+  startDate?: string,
 ): void {
   const source = sheetSource(fileName, sheet.name);
   const c = otherSharesColumns(header.cells);
@@ -379,6 +419,10 @@ function parseOtherShares(
     }
     // Only a warning is made, so the text is shown as it is when it does not parse.
     const dateText = cell(c.date);
+    if (beforeStart(parseDayMonYear(dateText) ?? parseUsDate(dateText), startDate)) {
+      data.skipped++;
+      continue;
+    }
     data.otherShares.push({
       fileName,
       sheet: sheet.name,
