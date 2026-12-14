@@ -97,18 +97,20 @@ describe('App', () => {
     // the open question that affected the numbers is listed
     expect(screen.getByText(bg.openQuestions['leva-cost-rounding'].title)).toBeInTheDocument();
     // the explanation of the first field is open and names the file row
-    expect(screen.getByText(/ред 6/)).toBeInTheDocument();
+    expect(screen.getAllByText(/^Файл .+, ред 6$/).length).toBeGreaterThan(0);
 
-    const [firstCopy] = screen.getAllByRole('button', { name: bg.results.copy });
-    await user.click(firstCopy!);
+    const copySalePrice = format(bg.declaration.copyCell, { label: bg.results.fields.salePrice });
+    await user.click(screen.getByRole('button', { name: copySalePrice }));
     expect(writeText).toHaveBeenCalledWith('213.91');
-    expect(screen.getAllByRole('button', { name: bg.results.entered })).toHaveLength(1);
+    expect(screen.getByRole('button', { name: copySalePrice })).toHaveAttribute('aria-pressed', 'true');
 
     // pressing it again takes the mark away
-    await user.click(screen.getByRole('button', { name: bg.results.entered }));
-    expect(screen.queryByRole('button', { name: bg.results.entered })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: copySalePrice }));
+    expect(screen.getByRole('button', { name: copySalePrice })).toHaveAttribute('aria-pressed', 'false');
     expect(writeText).toHaveBeenCalledTimes(1);
 
+    // the other view lists the same fields one by one
+    await user.click(screen.getByRole('button', { name: bg.declaration.viewFields }));
     await user.click(screen.getByRole('button', { name: /Приложение 8 · Част I(?!I)/ }));
     expect((await screen.findAllByText(/AAPL/)).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/MSFT/).length).toBeGreaterThan(0);
@@ -129,10 +131,11 @@ describe('App', () => {
     await screen.findByText(bg.check.allGood);
     await user.click(nextButton());
 
-    await user.click(screen.getAllByRole('button', { name: bg.results.copy })[0]!);
+    const copySalePrice = format(bg.declaration.copyCell, { label: bg.results.fields.salePrice });
+    await user.click(screen.getByRole('button', { name: copySalePrice }));
 
     expect(await screen.findByText(bg.results.copyFailed)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: bg.results.entered })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: copySalePrice })).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('asks for the country of a security the files do not name, then goes on', async () => {

@@ -174,6 +174,7 @@ function dividendLines(row: DividendRow, field: string, options: ExplainOptions)
       return [countryLine(row.instrument.symbol, options)];
     case 'gross':
     case 'foreignTax':
+    case 'bgTax':
     case 'allowedCredit':
     case 'taxDue':
       return [

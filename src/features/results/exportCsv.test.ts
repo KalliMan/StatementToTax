@@ -20,7 +20,9 @@ describe('resultsToCsv', () => {
 
   it('writes a known line with a dot as the decimal separator', () => {
     const lines = resultsToCsv(sections, bg).split('\r\n');
-    expect(lines).toContain('Приложение 5 · Таблица 2;Код 508;Продажна цена;213.91');
+    expect(lines).toContain(
+      'Приложение 5 · Таблица 2;Код 508;Общ размер на продажните цени при продажба или замяна на финансови активи;213.91',
+    );
   });
 
   it('writes the currency after an amount that is not in euro, dates as day.month.year and the text of a value', () => {
@@ -28,14 +30,18 @@ describe('resultsToCsv', () => {
     expect(lines).toContain(
       'Приложение 8 · Част I;Ред 1 · AAPL · Apple Inc;Обща цена на придобиване в съответната валута;200.00 USD',
     );
-    expect(lines).toContain('Приложение 8 · Част I;Ред 1 · AAPL · Apple Inc;Дата на придобиване;01.12.2025');
+    expect(lines).toContain(
+      'Приложение 8 · Част I;Ред 1 · AAPL · Apple Inc;Дата и година на придобиване;01.12.2025',
+    );
     expect(lines).toContain('Приложение 8 · Част I;Ред 1 · AAPL · Apple Inc;Вид;Акции');
   });
 
   it('follows the interface language', () => {
     const csv = resultsToCsv(sections, en);
     expect(csv.split('\r\n')[0]).toBe('Section;Row;Field;Value');
-    expect(csv).toContain('Appendix 5 · Table 2;Code 508;Sale price;213.91');
+    expect(csv).toContain(
+      'Appendix 5 · Table 2;Code 508;Total sale prices on the sale or exchange of financial assets;213.91',
+    );
   });
 
   it('quotes a cell that contains the separator and does not let text start like a formula', () => {

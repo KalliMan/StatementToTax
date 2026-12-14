@@ -4,6 +4,7 @@ import {
   buildSections,
   findField,
   firstFieldId,
+  visibleSections,
   type OkCalcResult,
   type ResultSection,
 } from './resultSections';
@@ -67,6 +68,7 @@ describe('buildSections', () => {
       ['methodCode', '1'],
       ['gross', '0.38'],
       ['foreignTax', '0.06'],
+      ['bgTax', '0.02'],
       ['allowedCredit', '0.02'],
       ['taxDue', '0.00'],
     ]);
@@ -82,5 +84,23 @@ describe('buildSections', () => {
     expect(findField(sections, 'app5.loss')?.labelKey).toBe('loss');
     expect(findField(sections, 'nope')).toBeUndefined();
     expect(findField(sections, null)).toBeUndefined();
+  });
+});
+
+describe('visibleSections', () => {
+  it('keeps all three sections when there are sales, holdings and dividends', () => {
+    expect(visibleSections(result, sections).map((s) => s.id)).toEqual(['app5', 'app8p1', 'app8p3']);
+  });
+
+  it('hides Appendix 5 when the year has no sale', () => {
+    const noSales = { ...result, sales: [] };
+    expect(visibleSections(noSales, sections).map((s) => s.id)).toEqual(['app8p1', 'app8p3']);
+  });
+
+  it('hides Part I and Part III when they have no rows', () => {
+    const noRows = { ...result, appendix8Part1: [], appendix8Part3: [] };
+    expect(visibleSections(noRows, buildSections(noRows)).map((s) => s.id)).toEqual(['app5']);
+    const nothing = { ...noRows, sales: [] };
+    expect(visibleSections(nothing, buildSections(nothing))).toEqual([]);
   });
 });
