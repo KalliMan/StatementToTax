@@ -89,6 +89,7 @@ npm test             # unit and component tests
 npm run lint         # ESLint
 npm run typecheck    # TypeScript
 npm run build        # production build into dist/
+SEC_USER_AGENT="Your Name you@example.com" npm run countries:fetch   # rebuild the issuer-country table from SEC EDGAR
 ```
 
 ## Disclaimer

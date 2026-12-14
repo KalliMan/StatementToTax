@@ -80,24 +80,3 @@
 .broker-more a {
   color: var(--color-primary-dark);
 }
-
-.how-to {
-  margin-top: 24px;
-  padding: 16px 20px;
-  border-radius: 12px;
-  background: #f4f4f1;
-}
-
-.how-to-title {
-  margin: 0 0 8px;
-  font-size: 16px;
-}
-
-.how-to-list {
-  margin: 0;
-  padding-left: 20px;
-}
-
-.how-to-list li + li {
-  margin-top: 6px;
-}

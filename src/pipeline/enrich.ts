@@ -3,6 +3,7 @@ import { Dec, dec } from '../core/decimal';
 import { instrumentKey } from '../core/events';
 import type { BrokerEvent, Instrument } from '../core/events';
 import type { Issue } from '../core/issues';
+import { suggestCountry, type IssuerTable } from '../reference/issuerCountries';
 import type { MissingCountry, UserAnswers } from './types';
 
 const COUNTRY = /^[A-Z]{2}$/;
@@ -104,9 +105,14 @@ function compareEvents(
 
 /**
  * Instruments without a country that the engine will need it for: a non-zero quantity at 31 December of the tax
- * year, or a dividend in the tax year.
+ * year, or a dividend in the tax year. Each one gets a suggested country when the SEC table (if given) or the ISIN
+ * prefix offers one; the user still has to accept it.
  */
-export function instrumentsNeedingCountry(events: BrokerEvent[], taxYear: number): MissingCountry[] {
+export function instrumentsNeedingCountry(
+  events: BrokerEvent[],
+  taxYear: number,
+  issuerTable?: IssuerTable,
+): MissingCountry[] {
   const dated: { date: string; event: BrokerEvent }[] = [];
   for (const event of events) {
     try {
@@ -159,6 +165,8 @@ export function instrumentsNeedingCountry(events: BrokerEvent[], taxYear: number
     const entry: MissingCountry = { symbol: instrument.symbol };
     if (instrument.isin !== undefined) entry.isin = instrument.isin;
     if (instrument.name !== undefined) entry.name = instrument.name;
+    const suggestion = suggestCountry(instrument, issuerTable);
+    if (suggestion !== undefined) entry.suggestion = suggestion;
     missing.push(entry);
   }
   return missing.sort((a, b) => (a.symbol < b.symbol ? -1 : a.symbol > b.symbol ? 1 : 0));

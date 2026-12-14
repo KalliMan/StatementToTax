@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useWizardContext } from '../../contexts/wizard/useWizardContext';
 import { compute, type ComputeOutcome } from '../../pipeline';
+import { loadIssuerCountries } from '../../reference/issuerCountries';
 
 /**
  * Runs the calculation when the Check step is open and there is no up-to-date outcome: when the user comes to the
@@ -17,7 +18,10 @@ export function useCalculation() {
     if (prepared === null || outcome !== null) return;
     let cancelled = false;
     calculationStarted();
-    compute(prepared, answers)
+    // The table only feeds the suggestions: if it cannot be loaded the form still works, with ISIN suggestions only.
+    loadIssuerCountries()
+      .catch(() => undefined)
+      .then((issuerTable) => compute(prepared, answers, undefined, issuerTable))
       .then((result) => {
         if (cancelled) return;
         setError(null);

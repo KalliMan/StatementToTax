@@ -37,3 +37,30 @@ export function countriesSortedByName(lang: Language): { code: string; name: str
     .map((code) => ({ code, name: countryName(code, lang) }))
     .sort((a, b) => collator.compare(a.name, b.name));
 }
+
+/** Shown first in the country selects, in this order. */
+export const COMMON_COUNTRY_CODES: readonly string[] = [
+  'US',
+  'IE',
+  'NL',
+  'DE',
+  'GB',
+  'LU',
+  'FR',
+  'KY',
+  'BG',
+  'CH',
+];
+
+export interface CountryOption {
+  code: string;
+  name: string;
+}
+
+/** The options of a country select: the common countries in their fixed order, then every country by name (the common ones appear in both). */
+export function countryOptionGroups(lang: Language): { common: CountryOption[]; all: CountryOption[] } {
+  return {
+    common: COMMON_COUNTRY_CODES.map((code) => ({ code, name: countryName(code, lang) })),
+    all: countriesSortedByName(lang),
+  };
+}
