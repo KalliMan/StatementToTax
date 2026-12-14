@@ -149,8 +149,10 @@ stop the run) → enrich (ISIN, country, Sofia date) → tax module → results 
 - UI design, "Recommended mix" (wizard, results mirroring the NAP form with Copy buttons, a "въведено" tick
   per field, and a side panel explaining each number): https://claude.ai/artifact/KdKDzuDSj84ai46CJ7AJL3#play-Mix
 
-The UI design colours: teal `#0F5C5A` (primary), ink `#16181D`, page `#F6F6F3`, NAP-form header navy
-`#1F3B63`; fonts Inter and IBM Plex Mono for numbers. The design's plan chip, upsell box and "Платен план"
+The UI design colours (December 2026 refresh, tuned to the NAP portal so it no longer resembles other Bulgarian
+tax sites): NAP blue `#0054A4` (primary), ink `#1A1F29`, page `#F3F5F8`, NAP-form header navy `#1F3B63`; fonts
+Fira Sans and IBM Plex Mono for numbers. Colours are CSS variables in `src/styles/global.css` (mirrored in
+`nasoki/guide.css`); never copy NAP's crest or logo. The design's plan chip, upsell box and "Платен план"
 badges are mock-ups of a future option and are not built in v1 (only the `freeTierBrokerLimit` setting).
 
 ## Disclaimer

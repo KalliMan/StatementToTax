@@ -13,9 +13,21 @@ export function Header() {
   return (
     <header className="header">
       <div className="header-brand">
-        <div className="header-logo" aria-hidden="true">
-          S→T
-        </div>
+        <svg className="header-logo" viewBox="0 0 34 34" aria-hidden="true">
+          <rect width="34" height="34" rx="8" fill="var(--color-primary)" />
+          <rect x="8" y="8" width="14" height="18" rx="2" fill="#ffffff" />
+          <rect x="11" y="12" width="8" height="2" rx="1" fill="var(--color-primary)" />
+          <rect x="11" y="16" width="6" height="2" rx="1" fill="var(--color-primary)" />
+          <circle cx="24" cy="23" r="6" fill="#ffffff" />
+          <path
+            d="M21.3 23.2l1.9 1.9 3.6-3.8"
+            fill="none"
+            stroke="var(--color-primary)"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
         <span className="header-name">{m.app.name}</span>
         <span className="header-year">{format(m.app.taxYearLabel, { year: config.taxYear })}</span>
       </div>

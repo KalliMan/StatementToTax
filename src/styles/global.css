@@ -1,18 +1,21 @@
 :root {
-  --color-primary: #0f5c5a;
-  --color-primary-dark: #0b4b49;
-  --color-ink: #16181d;
-  --color-muted: #5b5f66;
-  --color-page: #f6f6f3;
-  --color-border: #e2e2dc;
+  --color-primary: #0054a4;
+  --color-primary-dark: #004485;
+  --color-ink: #1a1f29;
+  --color-muted: #4a5363;
+  --color-page: #f3f5f8;
+  --color-border: #dde2ea;
   --color-form-header: #1f3b63;
-  --color-primary-soft: #e6f2ef;
-  --color-primary-softer: #f1f7f6;
-  --color-surface-muted: #f4f4f1;
-  --color-surface-subtle: #fbfbf9;
-  --color-chip: #eef0ee;
-  --color-control-border: #9aa1a0;
-  --font-sans: 'Inter', system-ui, sans-serif;
+  --color-primary-soft: #e3eefa;
+  --color-primary-softer: #f1f6fc;
+  --color-surface-muted: #eff2f6;
+  --color-surface-subtle: #f9fafc;
+  --color-chip: #e8ecf2;
+  --color-control-border: #95a0b2;
+  --color-step-border: #cfd6e0;
+  --color-step-done-border: #bcd2ec;
+  --shadow-card: 0 1px 2px rgba(16, 49, 80, 0.06), 0 8px 24px -14px rgba(16, 49, 80, 0.18);
+  --font-sans: 'Fira Sans', system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
 }
 
@@ -46,7 +49,7 @@ button:focus-visible {
   gap: 12px 24px;
   padding: 16px 24px;
   background: #ffffff;
-  border-bottom: 1px solid var(--color-border);
+  box-shadow: inset 0 -3px 0 var(--color-primary);
 }
 
 .header-brand {
@@ -57,16 +60,10 @@ button:focus-visible {
 }
 
 .header-logo {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  background: var(--color-primary);
-  color: #ffffff;
-  font-size: 11px;
-  font-weight: 700;
+  display: block;
+  flex: none;
+  width: 34px;
+  height: 34px;
 }
 
 .header-name {
@@ -136,7 +133,8 @@ button:focus-visible {
   padding: 32px;
   background: #ffffff;
   border: 1px solid var(--color-border);
-  border-radius: 14px;
+  border-radius: 8px;
+  box-shadow: var(--shadow-card);
 }
 
 .card-title {

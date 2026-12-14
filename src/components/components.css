@@ -19,8 +19,8 @@
   gap: 8px;
   width: 100%;
   padding: 10px 8px;
-  border: 1px solid var(--color-border);
-  border-radius: 10px;
+  border: 1px solid var(--color-step-border);
+  border-radius: 6px;
   background: #ffffff;
   color: var(--color-muted);
   font: inherit;
@@ -35,7 +35,13 @@
 }
 
 .step-nav-button.is-done {
+  border-color: var(--color-step-done-border);
   color: var(--color-primary-dark);
+}
+
+.step-nav-button.is-done .step-nav-number {
+  background: var(--color-primary);
+  color: #ffffff;
 }
 
 .step-nav-button.is-current {
@@ -81,7 +87,7 @@
 .button {
   padding: 10px 20px;
   border: 1px solid var(--color-primary);
-  border-radius: 10px;
+  border-radius: 6px;
   font: inherit;
   font-size: 15px;
   font-weight: 600;

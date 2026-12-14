@@ -17,14 +17,16 @@
 
 .hero-title {
   margin: 0 0 8px;
-  font-size: 26px;
-  line-height: 1.25;
+  font-size: 30px;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
 }
 
 .hero-lead {
   margin: 0;
   max-width: 760px;
   color: var(--color-muted);
+  font-size: 17px;
 }
 
 .footer {
@@ -43,6 +45,10 @@
 
 @media (max-width: 480px) {
   .hero-title {
-    font-size: 21px;
+    font-size: 22px;
+  }
+
+  .hero-lead {
+    font-size: 15px;
   }
 }

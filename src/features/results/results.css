@@ -55,7 +55,7 @@
   width: 100%;
   padding: 10px 12px;
   border: 1px solid var(--color-border);
-  border-radius: 10px;
+  border-radius: 6px;
   background: #ffffff;
   color: var(--color-ink);
   font: inherit;
@@ -85,7 +85,7 @@
 /* The mirror of the NAP form */
 .form-mirror {
   border: 1px solid var(--color-border);
-  border-radius: 12px;
+  border-radius: 8px;
   overflow: hidden;
   background: #ffffff;
 }
@@ -228,7 +228,7 @@
   top: 16px;
   padding: 16px;
   border: 1px solid var(--color-border);
-  border-radius: 12px;
+  border-radius: 8px;
   background: var(--color-surface-subtle);
 }
 
@@ -283,7 +283,7 @@
   margin-top: 20px;
   padding: 16px;
   border: 1px solid var(--color-border);
-  border-radius: 12px;
+  border-radius: 8px;
   background: #fffdf5;
 }
 
@@ -355,7 +355,7 @@
   margin: 0 0 20px;
   padding: 12px 16px;
   border: 1px solid #c9d7ee;
-  border-radius: 10px;
+  border-radius: 6px;
   background: #eef3fb;
 }
 
@@ -429,7 +429,7 @@
   margin: 0 0 16px;
   padding: 10px 16px;
   border: 1px solid var(--color-border);
-  border-radius: 10px;
+  border-radius: 6px;
   background: var(--color-surface-muted);
 }
 
