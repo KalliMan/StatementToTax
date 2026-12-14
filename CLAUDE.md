@@ -19,6 +19,12 @@ Stack: TypeScript, React, Vite, Vitest. Hosted on GitHub Pages at `statementtota
 - Do not run two Claude sessions (for example this repo in VS Code and a cloud/desktop session) on the same
   folder at the same time. Pull `main` before starting.
 - Run `npm run lint`, `npm run typecheck` and `npm test` before every commit (available from step 1).
+- **Never submit real user data (hard rule, Kalin, 14 Dec 2026).** No real broker file, row, ticker of a real
+  holding, amount, date, ISIN, account detail or screenshot of real results may be committed, pushed, or put in
+  a PR title, description, comment, commit message or code comment. Real exports live only outside the repo
+  (e.g. `C:\Projects\Pro\StatementToTax-samples`) and are read locally to check a reader. Tests, fixtures,
+  examples and PR screenshots use made-up data only. Before each push, check the diff and the PR text for
+  anything taken from a real file; if something slipped through, replace it and tell Kalin.
 
 ## Product rules (do not break)
 

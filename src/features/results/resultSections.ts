@@ -105,6 +105,7 @@ export function buildSections(result: OkCalcResult): ResultSection[] {
           text(`${base}.methodCode`, 'methodCode', d.methodCode),
           amount(`${base}.gross`, 'gross', d.gross),
           amount(`${base}.foreignTax`, 'foreignTax', d.foreignTax),
+          amount(`${base}.bgTax`, 'bgTax', d.bgTax),
           amount(`${base}.allowedCredit`, 'allowedCredit', d.allowedCredit),
           amount(`${base}.taxDue`, 'taxDue', d.taxDue),
         ],
@@ -113,6 +114,13 @@ export function buildSections(result: OkCalcResult): ResultSection[] {
   };
 
   return [app5, app8p1, app8p3];
+}
+
+/** The sections the user needs: app5 only with sales, app8p1 and app8p3 only with rows. Order kept. */
+export function visibleSections(result: OkCalcResult, sections: ResultSection[]): ResultSection[] {
+  return sections.filter((section) =>
+    section.id === 'app5' ? result.sales.length > 0 : section.blocks.length > 0,
+  );
 }
 
 /** The first field of the first section that has one, or null. */

@@ -71,6 +71,11 @@ describe('explainField', () => {
     });
   });
 
+  it('explains the credit limit field like the other dividend fields', () => {
+    const lines = explainField(result, 'app8p3.US5949181045.bgTax');
+    expect(lines.map((l) => l.key)).toContain('bgTax');
+  });
+
   it('gives nothing for fields without an explanation and for unknown ids', () => {
     expect(explainField(result, 'app8p3.US5949181045.incomeCode')).toEqual([]);
     expect(explainField(result, 'app8p1.US0378331005.kind')).toEqual([]);

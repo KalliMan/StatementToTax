@@ -91,24 +91,30 @@ describe('App', () => {
     expect(await screen.findByText(bg.check.allGood)).toBeInTheDocument();
 
     await user.click(nextButton());
+    // nothing is explained until a cell is clicked
+    expect(screen.getAllByText('213,91')).toHaveLength(1);
+    expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '213,91' }));
     // the value is in the form and again in the explanation panel
     expect(screen.getAllByText('213,91')).toHaveLength(2);
     expect(screen.getAllByText(bg.results.fields.salePrice)).toHaveLength(2);
     // the open question that affected the numbers is listed
     expect(screen.getByText(bg.openQuestions['leva-cost-rounding'].title)).toBeInTheDocument();
-    // the explanation of the first field is open and names the file row
-    expect(screen.getByText(/ред 6/)).toBeInTheDocument();
+    // the explanation of the clicked field is open and names the file row
+    expect(screen.getAllByText(/^Файл .+, ред 6$/).length).toBeGreaterThan(0);
 
-    const [firstCopy] = screen.getAllByRole('button', { name: bg.results.copy });
-    await user.click(firstCopy!);
+    const copySalePrice = format(bg.declaration.copyCell, { label: bg.results.fields.salePrice });
+    await user.click(screen.getByRole('button', { name: copySalePrice }));
     expect(writeText).toHaveBeenCalledWith('213.91');
-    expect(screen.getAllByRole('button', { name: bg.results.entered })).toHaveLength(1);
+    expect(screen.getByRole('button', { name: copySalePrice })).toHaveAttribute('aria-pressed', 'true');
 
     // pressing it again takes the mark away
-    await user.click(screen.getByRole('button', { name: bg.results.entered }));
-    expect(screen.queryByRole('button', { name: bg.results.entered })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: copySalePrice }));
+    expect(screen.getByRole('button', { name: copySalePrice })).toHaveAttribute('aria-pressed', 'false');
     expect(writeText).toHaveBeenCalledTimes(1);
 
+    // the other view lists the same fields one by one
+    await user.click(screen.getByRole('button', { name: bg.declaration.viewFields }));
     await user.click(screen.getByRole('button', { name: /Приложение 8 · Част I(?!I)/ }));
     expect((await screen.findAllByText(/AAPL/)).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/MSFT/).length).toBeGreaterThan(0);
@@ -129,10 +135,11 @@ describe('App', () => {
     await screen.findByText(bg.check.allGood);
     await user.click(nextButton());
 
-    await user.click(screen.getAllByRole('button', { name: bg.results.copy })[0]!);
+    const copySalePrice = format(bg.declaration.copyCell, { label: bg.results.fields.salePrice });
+    await user.click(screen.getByRole('button', { name: copySalePrice }));
 
     expect(await screen.findByText(bg.results.copyFailed)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: bg.results.entered })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: copySalePrice })).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('asks for the country of a security the files do not name, then goes on', async () => {
@@ -159,6 +166,25 @@ describe('App', () => {
 
     expect(await screen.findByText(bg.check.allGood)).toBeInTheDocument();
     expect(nextButton()).toBeEnabled();
+  });
+
+  it('runs the made-up example from step 1 to the results, with a banner, and leaves it', async () => {
+    const user = userEvent.setup();
+    renderApp();
+
+    await user.click(screen.getByRole('button', { name: bg.example.start }));
+
+    expect(await screen.findByText(bg.example.banner)).toBeInTheDocument();
+    expect(await screen.findByText(bg.check.allGood)).toBeInTheDocument();
+    expect(screen.queryByText(bg.check.countriesTitle)).not.toBeInTheDocument();
+    await user.click(nextButton());
+    expect(await screen.findByRole('button', { name: bg.declaration.viewForm })).toBeInTheDocument();
+    expect(screen.getByText(bg.example.banner)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: bg.example.leave }));
+    expect(screen.getByRole('heading', { level: 2, name: bg.brokerPick.title })).toBeInTheDocument();
+    expect(screen.queryByText(bg.example.banner)).not.toBeInTheDocument();
+    expect(nextButton()).toBeDisabled();
   });
 
   it('refuses a PDF with the clear message and keeps Next disabled', async () => {
@@ -256,6 +282,7 @@ describe('App', () => {
       await user.click(nextButton());
 
       expect(screen.getAllByText('410,54').length).toBeGreaterThan(0);
+      await user.click(screen.getAllByRole('button', { name: '410,54' })[0]!);
       expect(screen.getByText(/Ръчно въведено, запис 2/)).toBeInTheDocument();
     });
 

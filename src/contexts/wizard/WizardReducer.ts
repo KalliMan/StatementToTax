@@ -23,6 +23,7 @@ export interface WizardState {
   entered: Record<string, boolean>; // fieldId -> marked
   selectedFieldId: string | null;
   sectionId: ResultSectionId;
+  example: boolean; // the results come from the bundled made-up example
 }
 
 export const initialWizardState: WizardState = {
@@ -38,6 +39,7 @@ export const initialWizardState: WizardState = {
   entered: {},
   selectedFieldId: null,
   sectionId: 'app5',
+  example: false,
 };
 
 /** The results are out of date: forget them and do not let the user jump ahead to them. */
@@ -78,7 +80,23 @@ export function wizardReducer(state: WizardState, action: WizardAction): WizardS
     }
 
     case 'ADD_FILES':
-      return { ...state, files: [...state.files, ...action.files], ...staleResults(state) };
+      // The user is now using their own files: the made-up example files must never be mixed with them.
+      return {
+        ...state,
+        files: state.example ? action.files : [...state.files, ...action.files],
+        example: false,
+        ...staleResults(state),
+      };
+
+    case 'LOAD_EXAMPLE':
+      return {
+        ...initialWizardState,
+        brokers: ['revolut'],
+        files: action.files,
+        example: true,
+        step: 3,
+        maxReachedStep: 3,
+      };
 
     case 'REMOVE_FILE':
       return { ...state, files: state.files.filter((f) => f.id !== action.id), ...staleResults(state) };

@@ -1,0 +1,9 @@
+Income from Sells
+Date acquired,Date sold,Symbol,Security name,ISIN,Country,Quantity,Cost basis,Gross proceeds,Gross PnL,Currency
+2025-03-10,2026-02-16,AAPL,Apple Inc,US0378331005,US,4,680.00,920.00,240.00,USD
+2025-06-02,2026-03-10,KO,Coca-Cola Co,US1912161007,US,5,300.00,275.00,-25.00,USD
+
+Other income & fees
+Date,Symbol,Security name,ISIN,Country,Gross amount,Withholding tax,Net Amount,Currency
+2026-06-11,MSFT,Microsoft Corp dividend,US5949181045,US,3.64,0.36 USD,3.28 USD,USD
+2026-09-03,UL,Unilever plc dividend,US9047677045,GB,12.40,0.00 USD,12.40 USD,USD

@@ -4,6 +4,7 @@ import { useLanguageContext } from '../../contexts/language/useLanguageContext';
 import { useWizardContext } from '../../contexts/wizard/useWizardContext';
 import { canAdvance } from '../../contexts/wizard/WizardReducer';
 import { format } from '../../i18n/format';
+import { useExample } from '../example/useExample';
 import './brokerPick.css';
 
 const ISSUES_URL = 'https://github.com/KalliMan/StatementToTax/issues/new';
@@ -21,6 +22,7 @@ export function BrokerPickStep() {
   const limit = config.freeTierBrokerLimit;
   // Manual entry is not a broker file: it never counts toward the limit.
   const limitReached = limit !== null && state.brokers.filter((id) => id !== 'manual').length >= limit;
+  const { start: startExample } = useExample();
   const showRevolutHowTo = state.brokers.includes('revolut');
 
   return (
@@ -58,6 +60,13 @@ export function BrokerPickStep() {
             </button>
           );
         })}
+      </div>
+
+      <div className="example-start">
+        <button type="button" className="button button-secondary" onClick={startExample}>
+          {m.example.start}
+        </button>
+        <span className="example-start-hint">{m.example.startHint}</span>
       </div>
 
       <p className="broker-more">

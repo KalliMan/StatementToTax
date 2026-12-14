@@ -1,0 +1,225 @@
+import { Dec, dec, fmt2, round2 } from '../../../core/decimal';
+import type { Messages } from '../../../i18n/bg';
+import type { OkCalcResult, ResultBlock, ResultSection, FieldLabelKey } from '../resultSections';
+
+/** A dotted path into m.declaration, e.g. 'app5.row4' (resolved by declText). */
+export type DeclTextKey = string;
+
+export type DeclCell =
+  | { kind: 'field'; fieldId: string } // copyable; id from buildSections
+  | { kind: 'computed'; value: string } // decimal string, 2 dp; shown, not copied
+  | { kind: 'fixed'; text: string } // printed on the form: row numbers, '508', '5082', '509'
+  | { kind: 'label'; textKey: DeclTextKey; span: number } // row text that spans `span` columns
+  | { kind: 'blank' }; // empty on the form
+
+export interface DeclColumn {
+  number: string; // the form's column number shown under the heading: '1'..'12', or '' for №
+  labelKey: DeclTextKey;
+}
+
+export interface DeclRow {
+  id: string;
+  cells: DeclCell[]; // cells' spans add up to columns.length
+  variant?: 'total'; // bold row (app5 rows 4-7, app8 Part III total)
+}
+
+export interface DeclTable {
+  id: 'app5t2' | 'app8p1' | 'app8p3';
+  titleKeys: DeclTextKey[]; // e.g. ['app5.part1', 'app5.table2']
+  groupHeader?: { labelKey: DeclTextKey; fromColumn: number; span: number }; // app8p1 'Обща цена...' over c5-c6
+  columns: DeclColumn[];
+  rows: DeclRow[];
+  footnoteKeys: DeclTextKey[]; // e.g. ['euroNote'] or ['app8.proofNote']
+}
+
+export interface DeclPage {
+  id: 'app5' | 'app8';
+  formNumber: '2051' | '2081';
+  appendixNumber: '5' | '8';
+  titleKey: DeclTextKey;
+  subtitleKey: DeclTextKey;
+  noteKey?: DeclTextKey; // app8: 'app8.notInBase'
+  tables: DeclTable[];
+}
+
+/** Resolves a dotted key such as 'app5.cols.c3' in m.declaration; throws on an unknown key. */
+export function declText(m: Messages, key: DeclTextKey): string {
+  let node: unknown = m.declaration;
+  for (const part of key.split('.')) {
+    if (typeof node !== 'object' || node === null || !(part in node)) {
+      throw new Error(`Unknown declaration text key: ${key}`);
+    }
+    node = (node as Record<string, unknown>)[part];
+  }
+  if (typeof node !== 'string') throw new Error(`Declaration text key is not a text: ${key}`);
+  return node;
+}
+
+const fixed = (text: string): DeclCell => ({ kind: 'fixed', text });
+const blank = (): DeclCell => ({ kind: 'blank' });
+const computed = (value: Dec): DeclCell => ({ kind: 'computed', value: fmt2(value) });
+const label = (textKey: DeclTextKey, span: number): DeclCell => ({ kind: 'label', textKey, span });
+
+/** The id of the field of a block that has this label key; throws if the block lacks it. */
+function fieldCell(block: ResultBlock, labelKey: FieldLabelKey): DeclCell {
+  const field = block.fields.find((f) => f.labelKey === labelKey);
+  if (!field) throw new Error(`Block ${block.id} has no field ${labelKey}`);
+  return { kind: 'field', fieldId: field.id };
+}
+
+const numberedColumns = (labelPrefix: string, count: number): DeclColumn[] =>
+  Array.from({ length: count }, (_unused, index) => ({
+    number: String(index + 1),
+    labelKey: `${labelPrefix}c${index + 1}`,
+  }));
+
+/** Rows 4 to 7 of Appendix 5, Table 2, as the NAP portal works them out. One computation for the table and the pictures. */
+export function table2Totals(result: OkCalcResult): {
+  profit: Dec;
+  loss: Dec;
+  row5: Dec;
+  row6: Dec;
+  row7: Dec;
+} {
+  const profit = dec(result.appendix5.profit.value);
+  const loss = dec(result.appendix5.loss.value);
+  const row5 = Dec.max(profit.minus(loss), new Dec(0));
+  const row6 = round2(row5.times('0.10'));
+  const row7 = row5.minus(row6);
+  return { profit, loss, row5, row6, row7 };
+}
+
+function app5Table(result: OkCalcResult, block: ResultBlock | undefined): DeclTable {
+  if (!block) throw new Error('Appendix 5 has no row');
+  const { profit, loss, row5, row6, row7 } = table2Totals(result);
+  return {
+    id: 'app5t2',
+    titleKeys: ['app5.part1', 'app5.table2'],
+    columns: [
+      { number: '1', labelKey: 'app5.cols.n' },
+      { number: '2', labelKey: 'app5.cols.code' },
+      { number: '3', labelKey: 'app5.cols.c3' },
+      { number: '4', labelKey: 'app5.cols.c4' },
+      { number: '5', labelKey: 'app5.cols.c5' },
+      { number: '6', labelKey: 'app5.cols.c6' },
+    ],
+    rows: [
+      {
+        id: 'row1',
+        cells: [
+          fixed('1'),
+          fixed('508'),
+          fieldCell(block, 'salePrice'),
+          fieldCell(block, 'acquisitionCost'),
+          fieldCell(block, 'profit'),
+          fieldCell(block, 'loss'),
+        ],
+      },
+      { id: 'row2', cells: [fixed('2'), fixed('5082'), blank(), blank(), blank(), blank()] },
+      { id: 'row3', cells: [fixed('3'), fixed('509'), blank(), blank(), blank(), blank()] },
+      {
+        id: 'row4',
+        variant: 'total',
+        cells: [fixed('4'), label('app5.row4', 3), computed(profit), computed(loss)],
+      },
+      { id: 'row5', variant: 'total', cells: [fixed('5'), label('app5.row5', 4), computed(row5)] },
+      { id: 'row6', variant: 'total', cells: [fixed('6'), label('app5.row6', 4), computed(row6)] },
+      { id: 'row7', variant: 'total', cells: [fixed('7'), label('app5.row7', 4), computed(row7)] },
+    ],
+    footnoteKeys: ['euroNote'],
+  };
+}
+
+function app8Part1Table(section: ResultSection): DeclTable {
+  return {
+    id: 'app8p1',
+    titleKeys: ['app8.part1'],
+    groupHeader: { labelKey: 'app8.part1Cols.cost', fromColumn: 5, span: 2 },
+    columns: [
+      { number: '', labelKey: 'app8.part1Cols.n' },
+      { number: '1', labelKey: 'app8.part1Cols.c1' },
+      { number: '2', labelKey: 'app8.part1Cols.c2' },
+      { number: '3', labelKey: 'app8.part1Cols.c3' },
+      { number: '4', labelKey: 'app8.part1Cols.c4' },
+      { number: '5', labelKey: 'app8.part1Cols.c5' },
+      { number: '6', labelKey: 'app8.part1Cols.c6' },
+    ],
+    rows: section.blocks.map((block, index) => ({
+      id: block.id,
+      cells: [
+        fixed(String(index + 1)),
+        fieldCell(block, 'kind'),
+        fieldCell(block, 'country'),
+        fieldCell(block, 'quantity'),
+        fieldCell(block, 'acquisitionDate'),
+        fieldCell(block, 'costOriginal'),
+        fieldCell(block, 'costEur'),
+      ],
+    })),
+    footnoteKeys: ['euroNote'],
+  };
+}
+
+function app8Part3Table(result: OkCalcResult, section: ResultSection): DeclTable {
+  const totalDue = result.appendix8Part3.reduce((sum, row) => sum.plus(dec(row.taxDue)), new Dec(0));
+  return {
+    id: 'app8p3',
+    titleKeys: ['app8.part3'],
+    columns: numberedColumns('app8.part3Cols.', 12),
+    rows: [
+      ...section.blocks.map((block, index): DeclRow => ({
+        id: block.id,
+        cells: [
+          fixed(String(index + 1)),
+          fieldCell(block, 'payer'),
+          fieldCell(block, 'country'),
+          fieldCell(block, 'incomeCode'),
+          fieldCell(block, 'methodCode'),
+          fieldCell(block, 'gross'),
+          blank(),
+          blank(),
+          fieldCell(block, 'foreignTax'),
+          fieldCell(block, 'bgTax'),
+          fieldCell(block, 'allowedCredit'),
+          fieldCell(block, 'taxDue'),
+        ],
+      })),
+      { id: 'total', variant: 'total', cells: [label('app8.part3Total', 11), computed(totalDue)] },
+    ],
+    footnoteKeys: ['app8.proofNote'],
+  };
+}
+
+/** The pages of the return the user needs, built from the visible sections. Pure. */
+export function buildDeclaration(result: OkCalcResult, sections: ResultSection[]): DeclPage[] {
+  const pages: DeclPage[] = [];
+  const app5 = sections.find((s) => s.id === 'app5');
+  if (app5) {
+    pages.push({
+      id: 'app5',
+      formNumber: '2051',
+      appendixNumber: '5',
+      titleKey: 'app5.title',
+      subtitleKey: 'app5.subtitle',
+      tables: [app5Table(result, app5.blocks[0])],
+    });
+  }
+
+  const part1 = sections.find((s) => s.id === 'app8p1');
+  const part3 = sections.find((s) => s.id === 'app8p3');
+  const tables: DeclTable[] = [];
+  if (part1) tables.push(app8Part1Table(part1));
+  if (part3) tables.push(app8Part3Table(result, part3));
+  if (tables.length > 0) {
+    pages.push({
+      id: 'app8',
+      formNumber: '2081',
+      appendixNumber: '8',
+      titleKey: 'app8.title',
+      subtitleKey: 'app8.subtitle',
+      noteKey: 'app8.notInBase',
+      tables,
+    });
+  }
+  return pages;
+}
