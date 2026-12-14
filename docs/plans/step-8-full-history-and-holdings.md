@@ -83,3 +83,23 @@ Three things make this clear and catch gaps:
   „Към файловете“ button goes to step 2.
 - A made-up Revolut statement that starts with a BUY gives the warning on the check page.
 - `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test` and `npm run build` are clean.
+
+## 8. The same for E*Trade
+
+The maintainer (14 Dec 2026): "the same for e-trade".
+
+- The year-end holdings section (decision 2) already covers E*Trade, because it is built from the Part I result.
+- E*Trade how-to: replace the E*Trade addition in decision 1 with two sentences. Step 1 gains „Benefit History
+  съдържа цялата история на плановете ви (RSU и ESPP) от началото.“ Step 2 gains „Gains & Losses съдържа само
+  продадените акции, затова Benefit History е задължителен.“
+- **History start date** (step 4b): when a start date is set for any broker, the `history-start-applied` warning
+  text gains „Акции, придобити преди тази дата и все още държани, добавете от „Ръчно въвеждане → Покупка“, иначе
+  няма да са в Приложение 8, Част I.“ Read the current text and append it. If the warning has params, keep them.
+- **E\*Trade gap warning:** new code `etrade-history-may-be-partial`, severity `warning`, params `{ date }`.
+  - Raise it when Gains & Losses has a sale whose acquisition date is before the earliest Benefit History event,
+    and no history start date is set for E*Trade.
+  - Text: „Gains & Losses има продажба на акции, придобити на {date}, но Benefit History започва по-късно.
+    Вероятно файлът Benefit History не е пълен. Изтеглете го отново („Download Expanded“), иначе Приложение 8,
+    Част I може да е непълна.“
+  - If the reader has no natural place to compare these (read `src/brokers/etrade`), stop and ask.
+- Tests: one with the gap (made-up dates), and one with no gap.
