@@ -15,6 +15,7 @@ describe('countryOptionGroups', () => {
       'KY',
       'BG',
       'CH',
+      'JP',
     ]);
     expect(common[0]?.name).toBe('United States');
   });

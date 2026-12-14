@@ -90,7 +90,7 @@ describe('CountryPicker', () => {
     const groups = within(screen.getByRole('listbox')).getAllByRole('group');
     expect(groups).toHaveLength(2);
     expect(within(groups[0]!).getByText(bg.countries.common)).toBeInTheDocument();
-    expect(within(groups[0]!).getAllByRole('option')).toHaveLength(10);
+    expect(within(groups[0]!).getAllByRole('option')).toHaveLength(11);
     expect(within(groups[1]!).getByText(bg.countries.all)).toBeInTheDocument();
     expect(within(groups[1]!).getAllByRole('option').length).toBeGreaterThan(200);
   });

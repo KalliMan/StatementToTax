@@ -50,6 +50,7 @@ export const COMMON_COUNTRY_CODES: readonly string[] = [
   'KY',
   'BG',
   'CH',
+  'JP',
 ];
 
 export interface CountryOption {
