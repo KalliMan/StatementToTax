@@ -77,6 +77,14 @@ describe('App', () => {
     );
   });
 
+  it('links the footer to the contact address, asking not to attach files', () => {
+    renderApp();
+
+    const href = screen.getByRole('link', { name: bg.footer.contact }).getAttribute('href') ?? '';
+    expect(href.startsWith('mailto:contact@statementtotax.com?')).toBe(true);
+    expect(decodeURIComponent(href)).toContain(bg.footer.contactBody.trim());
+  });
+
   it('switches to English when EN is clicked', async () => {
     const user = userEvent.setup();
     renderApp();
