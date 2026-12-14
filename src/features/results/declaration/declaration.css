@@ -111,12 +111,20 @@
   min-width: 640px;
 }
 
+.decl-table-app6p1 {
+  min-width: 480px;
+}
+
 .decl-table-app8p1 {
   min-width: 640px;
 }
 
 .decl-table-app8p3 {
   min-width: 1000px;
+}
+
+.decl-table-app9p2 {
+  min-width: 860px;
 }
 
 .decl-caption {

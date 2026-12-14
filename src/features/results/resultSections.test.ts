@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { fixtureResult } from './fixtureResult';
+import { fixtureResult, fixtureResultWithInterest } from './fixtureResult';
 import {
   buildSections,
   findField,
@@ -18,8 +18,8 @@ beforeAll(async () => {
 });
 
 describe('buildSections', () => {
-  it('has the three sections in order', () => {
-    expect(sections.map((s) => s.id)).toEqual(['app5', 'app8p1', 'app8p3']);
+  it('has the five sections in form order', () => {
+    expect(sections.map((s) => s.id)).toEqual(['app5', 'app6', 'app8p1', 'app8p3', 'app9p2']);
   });
 
   it('puts the four code 508 fields into one block', () => {
@@ -35,7 +35,7 @@ describe('buildSections', () => {
   });
 
   it('has a Part I block with AAPL and MSFT', () => {
-    const part1 = sections[1];
+    const part1 = sections.find((s) => s.id === 'app8p1');
     expect(part1?.blocks.map((b) => b.id)).toEqual(['app8p1.US0378331005', 'app8p1.US5949181045']);
     expect(part1?.blocks.map((b) => b.titleParams.name)).toEqual([
       'AAPL · Apple Inc',
@@ -60,7 +60,7 @@ describe('buildSections', () => {
   });
 
   it('has a Part III block for the payer with its codes and amounts', () => {
-    const block = sections[2]?.blocks[0];
+    const block = sections.find((s) => s.id === 'app8p3')?.blocks[0];
     expect(block?.fields.map((f) => [f.labelKey, f.value])).toEqual([
       ['payer', 'Microsoft Corp'],
       ['country', 'US'],
@@ -88,7 +88,7 @@ describe('buildSections', () => {
 });
 
 describe('visibleSections', () => {
-  it('keeps all three sections when there are sales, holdings and dividends', () => {
+  it('keeps the three sections when there are sales, holdings and dividends (no interest)', () => {
     expect(visibleSections(result, sections).map((s) => s.id)).toEqual(['app5', 'app8p1', 'app8p3']);
   });
 
@@ -102,5 +102,61 @@ describe('visibleSections', () => {
     expect(visibleSections(noRows, buildSections(noRows)).map((s) => s.id)).toEqual(['app5']);
     const nothing = { ...noRows, sales: [] };
     expect(visibleSections(nothing, buildSections(nothing))).toEqual([]);
+  });
+});
+
+describe('interest sections', () => {
+  let withInterest: OkCalcResult;
+  let all: ResultSection[];
+
+  beforeAll(async () => {
+    withInterest = await fixtureResultWithInterest();
+    all = buildSections(withInterest);
+  });
+
+  it('shows Appendix 6 and Appendix 9 Part II in form order', () => {
+    expect(visibleSections(withInterest, all).map((s) => s.id)).toEqual([
+      'app5',
+      'app6',
+      'app8p1',
+      'app8p3',
+      'app9p2',
+    ]);
+  });
+
+  it('has one code 603 field with the summed euro amount', () => {
+    const block = all.find((s) => s.id === 'app6')?.blocks[0];
+    expect(block?.titleParams).toEqual({ code: '603' });
+    expect(block?.fields.map((f) => [f.id, f.labelKey, f.kind, f.value])).toEqual([
+      ['app6.603.gross', 'interestGross', 'amount', withInterest.appendix6.gross.value],
+    ]);
+  });
+
+  it('has one Appendix 9 block per payer country with the credit fields', () => {
+    const blocks = all.find((s) => s.id === 'app9p2')?.blocks ?? [];
+    expect(blocks.map((b) => [b.id, b.titleParams])).toEqual([['app9p2.IE', { n: '1', name: 'Broker X' }]]);
+    expect(blocks[0]?.fields.map((f) => [f.id, f.value])).toEqual([
+      ['app9p2.IE.country', 'IE'],
+      ['app9p2.IE.incomeCode', '603'],
+      ['app9p2.IE.methodCode', '1'],
+      ['app9p2.IE.gross', '8.55'],
+      ['app9p2.IE.foreignTax', '1.71'],
+      ['app9p2.IE.bgTax', '0.86'],
+      ['app9p2.IE.allowedCredit', '0.86'],
+    ]);
+    const ids = all.flatMap((s) => s.blocks.flatMap((b) => b.fields.map((f) => f.id)));
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it('hides Appendix 6 without interest and Appendix 9 without a row', () => {
+    const none = { ...withInterest, appendix6: { ...withInterest.appendix6, items: [] }, appendix9Part2: [] };
+    expect(visibleSections(none, buildSections(none)).map((s) => s.id)).toEqual(['app5', 'app8p1', 'app8p3']);
+    const noCredit = { ...withInterest, appendix9Part2: [] };
+    expect(visibleSections(noCredit, buildSections(noCredit)).map((s) => s.id)).toEqual([
+      'app5',
+      'app6',
+      'app8p1',
+      'app8p3',
+    ]);
   });
 });

@@ -29,6 +29,17 @@ describe('FormIllustration', () => {
     expect(screen.getAllByText('Х')).toHaveLength(1);
   });
 
+  it('puts an X on rows 6 and 9 as well when interest is declared', () => {
+    renderIllustration({ kind: 'mainPart3', rows: ['5', '6', '8', '9'] });
+    const marks = screen.getAllByText('Х');
+    expect(marks.map((mark) => mark.closest('tr')?.textContent)).toEqual([
+      expect.stringContaining(bg.illustrations.mainRows.r5),
+      expect.stringContaining(bg.illustrations.mainRows.r6),
+      expect.stringContaining(bg.illustrations.mainRows.r8),
+      expect.stringContaining(bg.illustrations.mainRows.r9),
+    ]);
+  });
+
   it('draws row 18 with an empty box labelled "Брой"', () => {
     renderIllustration({ kind: 'mainRow18' });
     const row = screen.getByText(bg.illustrations.row18).closest('tr')!;

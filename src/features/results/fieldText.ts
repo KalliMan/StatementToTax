@@ -43,7 +43,7 @@ export function copyValue(field: ResultField, m: Messages): string {
 
 export function blockTitle(sectionId: ResultSectionId, block: ResultBlock, m: Messages): string {
   return format(
-    sectionId === 'app5' ? m.results.blockTitle.app5 : m.results.blockTitle.row,
+    sectionId === 'app5' || sectionId === 'app6' ? m.results.blockTitle.app5 : m.results.blockTitle.row,
     block.titleParams,
   );
 }

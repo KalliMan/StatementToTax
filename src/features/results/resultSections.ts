@@ -3,8 +3,9 @@ import type { CalcResult } from '../../tax/bg/results';
 
 export type OkCalcResult = Extract<CalcResult, { status: 'ok' }>;
 
-export type ResultSectionId = 'app5' | 'app8p1' | 'app8p3';
-export const resultSectionIds: readonly ResultSectionId[] = ['app5', 'app8p1', 'app8p3'];
+export type ResultSectionId = 'app5' | 'app6' | 'app8p1' | 'app8p3' | 'app9p2';
+/** In the order of the form's appendices. */
+export const resultSectionIds: readonly ResultSectionId[] = ['app5', 'app6', 'app8p1', 'app8p3', 'app9p2'];
 
 export type FieldLabelKey = keyof Messages['results']['fields'];
 export type FieldValueKey = keyof Messages['results']['values'];
@@ -20,7 +21,7 @@ export interface ResultField {
 
 export interface ResultBlock {
   id: string;
-  titleParams: Record<string, string>; // app5: { code }; others: { n, name }
+  titleParams: Record<string, string>; // app5 and app6: { code }; others: { n, name }
   fields: ResultField[];
 }
 
@@ -61,6 +62,21 @@ export function buildSections(result: OkCalcResult): ResultSection[] {
         ],
       },
     ],
+  };
+
+  // Appendix 6, Part I: one row, code 603, the sum of all taxable interest.
+  const app6: ResultSection = {
+    id: 'app6',
+    blocks:
+      result.appendix6.items.length === 0
+        ? []
+        : [
+            {
+              id: 'app6',
+              titleParams: { code: result.appendix6.code },
+              fields: [amount('app6.603.gross', 'interestGross', result.appendix6.gross.value)],
+            },
+          ],
   };
 
   const app8p1: ResultSection = {
@@ -113,10 +129,32 @@ export function buildSections(result: OkCalcResult): ResultSection[] {
     }),
   };
 
-  return [app5, app8p1, app8p3];
+  // Appendix 9, Part II: one row per payer country, only interest with foreign tax withheld.
+  const app9p2: ResultSection = {
+    id: 'app9p2',
+    blocks: result.appendix9Part2.map((row, index) => {
+      const base = `app9p2.${row.country}`;
+      const payers = [...new Set(row.items.map((item) => item.payer.name ?? item.payer.symbol))];
+      return {
+        id: base,
+        titleParams: { n: String(index + 1), name: payers.join(', ') },
+        fields: [
+          { id: `${base}.country`, labelKey: 'country', value: row.country, kind: 'country' },
+          text(`${base}.incomeCode`, 'incomeCode', row.incomeCode),
+          text(`${base}.methodCode`, 'methodCode', row.methodCode),
+          amount(`${base}.gross`, 'gross', row.gross),
+          amount(`${base}.foreignTax`, 'foreignTax', row.foreignTax),
+          amount(`${base}.bgTax`, 'bgTax', row.bgTax),
+          amount(`${base}.allowedCredit`, 'allowedCredit', row.allowedCredit),
+        ],
+      };
+    }),
+  };
+
+  return [app5, app6, app8p1, app8p3, app9p2];
 }
 
-/** The sections the user needs: app5 only with sales, app8p1 and app8p3 only with rows. Order kept. */
+/** The sections the user needs: app5 only with sales, the others only with rows. Order kept. */
 export function visibleSections(result: OkCalcResult, sections: ResultSection[]): ResultSection[] {
   return sections.filter((section) =>
     section.id === 'app5' ? result.sales.length > 0 : section.blocks.length > 0,

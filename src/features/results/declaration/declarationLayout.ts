@@ -24,7 +24,7 @@ export interface DeclRow {
 }
 
 export interface DeclTable {
-  id: 'app5t2' | 'app8p1' | 'app8p3';
+  id: 'app5t2' | 'app6p1' | 'app8p1' | 'app8p3' | 'app9p2';
   titleKeys: DeclTextKey[]; // e.g. ['app5.part1', 'app5.table2']
   groupHeader?: { labelKey: DeclTextKey; fromColumn: number; span: number }; // app8p1 'Обща цена...' over c5-c6
   columns: DeclColumn[];
@@ -33,9 +33,9 @@ export interface DeclTable {
 }
 
 export interface DeclPage {
-  id: 'app5' | 'app8';
-  formNumber: '2051' | '2081';
-  appendixNumber: '5' | '8';
+  id: 'app5' | 'app6' | 'app8' | 'app9';
+  formNumber: '2051' | '2061' | '2081' | '2091';
+  appendixNumber: '5' | '6' | '8' | '9';
   titleKey: DeclTextKey;
   subtitleKey: DeclTextKey;
   noteKey?: DeclTextKey; // app8: 'app8.notInBase'
@@ -130,6 +130,23 @@ function app5Table(result: OkCalcResult, block: ResultBlock | undefined): DeclTa
   };
 }
 
+/** Appendix 6, Part I: one row, code 603 and the gross interest (no expenses). */
+// CHECK WITH NAP PORTAL (Jan 2027): the layout of Appendix 6 was taken from secondary sources, not the official form.
+function app6Table(block: ResultBlock | undefined): DeclTable {
+  if (!block) throw new Error('Appendix 6 has no row');
+  return {
+    id: 'app6p1',
+    titleKeys: ['app6.part1'],
+    columns: [
+      { number: '', labelKey: 'app6.cols.n' },
+      { number: '1', labelKey: 'app6.cols.c1' },
+      { number: '2', labelKey: 'app6.cols.c2' },
+    ],
+    rows: [{ id: 'row1', cells: [fixed('1'), fixed('603'), fieldCell(block, 'interestGross')] }],
+    footnoteKeys: ['euroNote', 'app6.note'],
+  };
+}
+
 function app8Part1Table(section: ResultSection): DeclTable {
   return {
     id: 'app8p1',
@@ -190,6 +207,42 @@ function app8Part3Table(result: OkCalcResult, section: ResultSection): DeclTable
   };
 }
 
+/** Appendix 9, Part II: one row per payer country; column 7 is gross minus the (blank) expenses. */
+// CHECK WITH NAP PORTAL (Jan 2027): the layout of Appendix 9 was taken from secondary sources, not the official form.
+function app9Part2Table(result: OkCalcResult, section: ResultSection): DeclTable {
+  const totalCredit = result.appendix9Part2.reduce(
+    (sum, row) => sum.plus(dec(row.allowedCredit)),
+    new Dec(0),
+  );
+  return {
+    id: 'app9p2',
+    titleKeys: ['app9.part2'],
+    columns: numberedColumns('app9.part2Cols.', 10),
+    rows: [
+      ...section.blocks.map((block, index): DeclRow => {
+        const row = result.appendix9Part2[index];
+        return {
+          id: block.id,
+          cells: [
+            fixed(String(index + 1)),
+            fieldCell(block, 'country'),
+            fieldCell(block, 'incomeCode'),
+            fieldCell(block, 'methodCode'),
+            fieldCell(block, 'gross'),
+            blank(),
+            computed(dec(row?.gross ?? '0')),
+            fieldCell(block, 'foreignTax'),
+            fieldCell(block, 'bgTax'),
+            fieldCell(block, 'allowedCredit'),
+          ],
+        };
+      }),
+      { id: 'total', variant: 'total', cells: [label('app9.part2Total', 9), computed(totalCredit)] },
+    ],
+    footnoteKeys: ['euroNote', 'app9.proofNote'],
+  };
+}
+
 /** The pages of the return the user needs, built from the visible sections. Pure. */
 export function buildDeclaration(result: OkCalcResult, sections: ResultSection[]): DeclPage[] {
   const pages: DeclPage[] = [];
@@ -202,6 +255,18 @@ export function buildDeclaration(result: OkCalcResult, sections: ResultSection[]
       titleKey: 'app5.title',
       subtitleKey: 'app5.subtitle',
       tables: [app5Table(result, app5.blocks[0])],
+    });
+  }
+
+  const app6 = sections.find((s) => s.id === 'app6');
+  if (app6) {
+    pages.push({
+      id: 'app6',
+      formNumber: '2061',
+      appendixNumber: '6',
+      titleKey: 'app6.title',
+      subtitleKey: 'app6.subtitle',
+      tables: [app6Table(app6.blocks[0])],
     });
   }
 
@@ -219,6 +284,17 @@ export function buildDeclaration(result: OkCalcResult, sections: ResultSection[]
       subtitleKey: 'app8.subtitle',
       noteKey: 'app8.notInBase',
       tables,
+    });
+  }
+  const app9 = sections.find((s) => s.id === 'app9p2');
+  if (app9) {
+    pages.push({
+      id: 'app9',
+      formNumber: '2091',
+      appendixNumber: '9',
+      titleKey: 'app9.title',
+      subtitleKey: 'app9.subtitle',
+      tables: [app9Part2Table(result, app9)],
     });
   }
   return pages;

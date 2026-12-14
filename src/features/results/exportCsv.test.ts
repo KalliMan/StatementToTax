@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { bg } from '../../i18n/bg';
 import { en } from '../../i18n/en';
 import { csvDownload, resultsToCsv } from './exportCsv';
-import { fixtureResult } from './fixtureResult';
+import { fixtureResult, fixtureResultWithInterest } from './fixtureResult';
 import { buildSections, type ResultSection } from './resultSections';
 
 let sections: ResultSection[];
@@ -70,5 +70,22 @@ describe('csvDownload', () => {
     expect(file.filename).toBe('statementtotax-2026.csv');
     expect(file.text.charCodeAt(0)).toBe(0xfeff);
     expect(file.mime).toBe('text/csv;charset=utf-8');
+  });
+});
+
+describe('resultsToCsv, interest', () => {
+  it('writes the Appendix 6 amount and the Appendix 9 credit rows', async () => {
+    const result = await fixtureResultWithInterest();
+    const lines = resultsToCsv(buildSections(result), bg).split('\r\n');
+    expect(lines).toContain(
+      `Приложение 6 · Част I;Код 603;Лихви, брутна сума (без разходи);${result.appendix6.gross.value}`,
+    );
+    expect(lines).toContain(
+      'Приложение 9 · Част II;Ред 1 · Broker X;Размер на признатия данъчен кредит;0.86',
+    );
+    expect(lines).toContain('Приложение 9 · Част II;Ред 1 · Broker X;Държава;IE');
+    expect(resultsToCsv(buildSections(result), en)).toContain(
+      'Appendix 9 · Part II;Row 1 · Broker X;Tax paid abroad;1.71',
+    );
   });
 });

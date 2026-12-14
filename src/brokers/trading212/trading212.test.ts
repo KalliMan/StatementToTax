@@ -62,8 +62,9 @@ describe('Trading 212 reader, every row type of a year', () => {
       ['trading212:h26.csv:3', 'SELL', 'ACME'],
       ['trading212:h26.csv:4', 'DIVIDEND', 'ACME'],
       ['trading212:h26.csv:5', 'DIVIDEND', 'BETA'],
-      ['trading212:h26.csv:6', 'INTEREST', undefined],
+      ['trading212:h26.csv:6', 'INTEREST', 'TRADING 212'],
       ['trading212:h26.csv:7', 'SELL', 'BETA'],
+      ['trading212:h26.csv:8', 'INTEREST', 'TRADING 212'],
     ]);
     expect(out.events.every((e) => e.source.broker === 'trading212' && e.source.file === 'h26.csv')).toBe(
       true,
@@ -103,15 +104,29 @@ describe('Trading 212 reader, every row type of a year', () => {
     expect(etf.taxWithheld).toEqual({ amount: '0', currency: 'EUR' });
   });
 
-  it('adds each instrument once', () => {
+  it('adds each instrument once, the interest payer included', () => {
     expect(out.instruments).toEqual([
       { symbol: 'ACME', isin: 'US0000000001', name: 'Acme Corp' },
       { symbol: 'BETA', isin: 'IE0000000002', name: 'Beta ETF' },
+      { symbol: 'TRADING 212', name: 'Trading 212', kind: 'other' },
     ]);
   });
 
+  it('reads interest as INTEREST with the total as gross, the payer as instrument and a kind', () => {
+    const cash = eventOf(out, 'trading212:h26.csv:6');
+    expect(cash.type).toBe('INTEREST');
+    expect(cash.time).toBe('2026-03-31T03:00:00Z');
+    expect(cash.gross).toEqual({ amount: '0.12', currency: 'EUR' });
+    expect(cash.interestKind).toBe('broker-cash');
+    expect(cash.instrument).toEqual({ symbol: 'TRADING 212', name: 'Trading 212', kind: 'other' });
+    expect(cash.taxWithheld).toBeUndefined();
+    const lending = eventOf(out, 'trading212:h26.csv:8');
+    expect(lending.gross).toEqual({ amount: '0.04', currency: 'EUR' });
+    expect(lending.interestKind).toBe('securities-lending');
+  });
+
   it('counts the data rows of the file', () => {
-    expect(out.rowCounts['h26.csv']).toBe(6);
+    expect(out.rowCounts['h26.csv']).toBe(7);
   });
 
   it('leaves out dividends of other years', () => {
@@ -411,6 +426,62 @@ describe('Trading 212 reader, columns', () => {
   });
 });
 
+describe('Trading 212 reader, interest', () => {
+  const interest = (
+    total: string,
+    currency: string,
+    tax = '',
+    taxCurrency = '',
+    action = 'Interest on cash',
+  ) => `${action},2026-04-30 03:00:00,,,,,,,${total},${currency},${tax},${taxCurrency},i1,,,,`;
+  const one = (row: string): ReaderOutput => read([['i.csv', withRows(DEPOSIT, row)]]);
+
+  it('keeps the currency of the total and takes pence as pounds', () => {
+    const usd = eventOf(one(interest('1.50', 'USD')), 'trading212:i.csv:3');
+    expect(usd.gross).toEqual({ amount: '1.5', currency: 'USD' });
+    const pence = eventOf(one(interest('50', 'GBX')), 'trading212:i.csv:3');
+    expect(pence.gross).toEqual({ amount: '0.5', currency: 'GBP' });
+  });
+
+  it('reads withholding tax in the currency of the interest, and leaves out a zero one', () => {
+    const taxed = eventOf(one(interest('1.50', 'EUR', '0.30', 'EUR')), 'trading212:i.csv:3');
+    expect(taxed.taxWithheld).toEqual({ amount: '0.3', currency: 'EUR' });
+    const zero = eventOf(one(interest('1.50', 'EUR', '0', 'EUR')), 'trading212:i.csv:3');
+    expect(zero.taxWithheld).toBeUndefined();
+  });
+
+  it('gives no event for exactly zero interest', () => {
+    const o = one(interest('0.00', 'EUR'));
+    expect(blocking(o)).toEqual([]);
+    expect(o.events.filter((e) => e.type === 'INTEREST')).toEqual([]);
+  });
+
+  it('stops on a negative or unreadable total and on a bad currency, naming the column', () => {
+    const cases: [string, string, string, string][] = [
+      [interest('-0.12', 'EUR'), 'Total', '-0.12', 'invalid-value'],
+      [interest('abc', 'EUR'), 'Total', 'abc', 'invalid-value'],
+      [interest('0.12', 'euro'), 'Currency (Total)', 'euro', 'invalid-value'],
+      [interest('0.12', 'EUR', '-0.01', 'EUR'), 'Withholding tax', '-0.01', 'invalid-value'],
+      [interest('0.12', 'EUR', '0.01', 'USD'), 'Currency (Withholding tax)', 'USD', 'invalid-value'],
+      [interest('0.00', 'EUR', '0.01', 'EUR'), 'Total', '0.00', 'invalid-value'],
+    ];
+    for (const [row, column, value, code] of cases) {
+      const o = one(row);
+      expect(
+        blocking(o).map((i) => [i.code, i.source?.row, i.params['column'], i.params['value']]),
+        row,
+      ).toEqual([[code, 3, column, value]]);
+    }
+  });
+
+  it('leaves out interest of earlier years', () => {
+    const o = read([
+      ['i.csv', withRows(DEPOSIT, interest('0.12', 'EUR').replace('2026-04-30', '2025-04-30'))],
+    ]);
+    expect(o.events.filter((e) => e.type === 'INTEREST')).toEqual([]);
+  });
+});
+
 describe('Trading 212 reader, splits', () => {
   it('pairs a close and an open row of the normal layout', () => {
     const o = read([['s.csv', splits]]);
@@ -501,7 +572,7 @@ describe('Trading 212 reader, several files', () => {
       ['h26.csv', history2026],
     ]);
     expect(out.issues.filter((i) => i.code === 't212-history-may-be-partial')).toEqual([]);
-    expect(out.events.length).toBe(4 + 6);
+    expect(out.events.length).toBe(4 + 7);
   });
 
   it('does not warn when the user set a start date, and skips earlier rows with a notice', () => {
@@ -519,6 +590,7 @@ describe('Trading 212 reader, several files', () => {
       'trading212:h26.csv:4',
       'trading212:h26.csv:5',
       'trading212:h26.csv:6',
+      'trading212:h26.csv:7',
     ]);
     expect(trading212.supportsStartDate).toBe(true);
   });

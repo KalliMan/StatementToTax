@@ -1,7 +1,7 @@
 import { sofiaDate, yearOf } from '../../core/dates';
 import { Dec, dec, fmt2, round2 } from '../../core/decimal';
 import { instrumentKey } from '../../core/events';
-import type { BrokerEvent, Instrument, Money } from '../../core/events';
+import type { BrokerEvent, Instrument, InterestKind, Money } from '../../core/events';
 import type { Issue, IssueCode } from '../../core/issues';
 import type { RateTable } from '../../rates/RateTable';
 import type { RateNeed } from '../../rates/loadRates';
@@ -14,12 +14,15 @@ import type { LevaCostRounding, OpenQuestionId } from './openQuestions';
 import { defaultCalcOptions } from './results';
 import type {
   Appendix5Table2,
+  Appendix6Interest,
   CalcOptions,
   CalcResult,
   DividendItem,
   DividendRow,
   FieldValue,
   HoldingRow,
+  InterestCreditRow,
+  InterestItem,
   LevaRoundingImpact,
   OpenQuestionUse,
   SaleDetail,
@@ -115,9 +118,6 @@ function prepare(events: BrokerEvent[], taxYear: number): { events: Prepared[]; 
     if (UNSUPPORTED_TYPES.has(event.type)) {
       issues.push(issue('blocking', 'unsupported-event-type', { type: event.type }, event.source));
     }
-    if (event.type === 'INTEREST' && date >= firstDay) {
-      issues.push(issue('blocking', 'interest-not-supported', {}, event.source));
-    }
     for (const field of missingFields(event, date >= firstDay)) {
       issues.push(issue('blocking', 'missing-field', { field }, event.source));
     }
@@ -157,6 +157,22 @@ function missingFields(e: BrokerEvent, inTaxYear: boolean): string[] {
       optionalMoney('gross');
       optionalMoney('taxWithheld');
       break;
+    case 'INTEREST':
+      // Interest before the tax year is ignored by the engine, so it is not checked.
+      if (!inTaxYear) break;
+      needInstrument();
+      if (!isValidMoney(e.gross) || !dec(e.gross.amount).greaterThan(0)) missing.push('gross');
+      if (e.taxWithheld !== undefined) {
+        const taxOk =
+          isValidMoney(e.taxWithheld) &&
+          !dec(e.taxWithheld.amount).isNegative() &&
+          isValidMoney(e.gross) &&
+          e.taxWithheld.currency === e.gross.currency;
+        if (!taxOk) missing.push('taxWithheld');
+      }
+      if (e.interestKind !== 'broker-cash' && e.interestKind !== 'securities-lending')
+        missing.push('interestKind');
+      break;
     case 'VEST':
     case 'ESPP_PURCHASE':
       needInstrument();
@@ -184,6 +200,8 @@ interface WalkOutput {
   sales: SaleDetail[];
   holdings: HoldingRow[];
   dividends: DividendRow[];
+  interest: InterestItem[];
+  interestCredits: InterestCreditRow[];
   uses: Map<OpenQuestionId, Set<string>>;
 }
 
@@ -225,6 +243,7 @@ function walk(prepared: Prepared[], taxYear: number, rates: RateTable, policy: L
   const instruments = new Map<string, Instrument>();
   const sales: SaleDetail[] = [];
   const dividendGroups = new Map<string, DividendItem[]>();
+  const interestItems: InterestItem[] = [];
 
   const convert = (m: Money, date: string, e: BrokerEvent): Conversion | undefined => {
     const c = toEur(m, date, rates, policy);
@@ -359,6 +378,28 @@ function walk(prepared: Prepared[], taxYear: number, rates: RateTable, policy: L
       items.push({ eventId: e.id, source: e.source, date, gross, tax });
       dividendGroups.set(key, items);
       if (gross.quote?.noRateDay || tax.quote?.noRateDay) markUse('no-rate-day', e.id);
+    } else if (e.type === 'INTEREST') {
+      if (date < firstDay) continue;
+      const gross = convert(e.gross as Money, date, e);
+      const taxMoney = e.taxWithheld && dec(e.taxWithheld.amount).greaterThan(0) ? e.taxWithheld : undefined;
+      const tax = taxMoney ? convert(taxMoney, date, e) : undefined;
+      if (!gross || (taxMoney && !tax)) continue;
+      const kind = e.interestKind as InterestKind;
+      const item: InterestItem = {
+        eventId: e.id,
+        source: e.source,
+        date,
+        payer: instruments.get(instrumentKey(instrument as Instrument)) as Instrument,
+        kind,
+        gross,
+      };
+      if (tax) item.tax = tax;
+      interestItems.push(item);
+      if (gross.quote?.noRateDay || tax?.quote?.noRateDay) markUse('no-rate-day', e.id);
+      // OPEN QUESTION: broker-interest-taxable
+      if (kind === 'broker-cash') markUse('broker-interest-taxable', e.id);
+      // OPEN QUESTION: lending-interest-code
+      if (kind === 'securities-lending') markUse('lending-interest-code', e.id);
     } else if (e.type === 'SPLIT') {
       const key = instrumentKey(instrument as Instrument);
       const h = holdings.get(key);
@@ -470,11 +511,49 @@ function walk(prepared: Prepared[], taxYear: number, rates: RateTable, policy: L
   }
   dividendRows.sort((a, b) => compareStrings(a.instrument.symbol, b.instrument.symbol));
 
+  // Appendix 9 Part II: interest with foreign tax withheld, one row per payer country.
+  const creditGroups = new Map<string, InterestItem[]>();
+  for (const item of interestItems) {
+    if (!item.tax) continue;
+    const country = requireCountry(item.payer, item.source);
+    const items = creditGroups.get(country) ?? [];
+    items.push(item);
+    creditGroups.set(country, items);
+  }
+  const interestCredits: InterestCreditRow[] = [];
+  for (const [country, items] of creditGroups) {
+    const gross = round2(items.reduce((sum, item) => sum.plus(dec(item.gross.eur)), new Dec(0)));
+    const foreignTax = round2(items.reduce((sum, item) => sum.plus(dec(item.tax?.eur ?? '0')), new Dec(0)));
+    // OPEN QUESTION: interest-credit-cap
+    const bgTax = round2(gross.times(supportedTaxYears[taxYear]?.interestTaxRate ?? '0'));
+    const allowedCredit = Dec.min(foreignTax, bgTax);
+    interestCredits.push({
+      country,
+      incomeCode: '603',
+      methodCode: '1', // CHECK WITH NAP PORTAL (Jan 2027)
+      gross: fmt2(gross),
+      foreignTax: fmt2(foreignTax),
+      bgTax: fmt2(bgTax),
+      allowedCredit: fmt2(allowedCredit),
+      items,
+    });
+    for (const item of items) markUse('interest-credit-cap', item.eventId);
+  }
+  interestCredits.sort((a, b) => compareStrings(a.country, b.country));
+
   for (const { instrument, source } of missingCountry.values()) {
     issues.push(issue('blocking', 'missing-country', { instrument: instrumentLabel(instrument) }, source));
   }
 
-  return { issues, sales, holdings: holdingRows, dividends: dividendRows, uses };
+  return {
+    issues,
+    sales,
+    holdings: holdingRows,
+    dividends: dividendRows,
+    interest: interestItems,
+    interestCredits,
+    uses,
+  };
 }
 
 function definedOnly(i: Instrument): Partial<Instrument> {
@@ -501,6 +580,16 @@ function buildAppendix5(sales: SaleDetail[]): Appendix5Table2 {
     profit: field((s) => (dec(s.gain).greaterThan(0) ? dec(s.gain) : undefined)),
     loss: field((s) => (dec(s.gain).lessThan(0) ? dec(s.gain).abs() : undefined)),
   };
+}
+
+function buildAppendix6(items: InterestItem[]): Appendix6Interest {
+  let total = new Dec(0);
+  const contributors: string[] = [];
+  for (const item of items) {
+    total = total.plus(dec(item.gross.eur));
+    contributors.push(item.eventId);
+  }
+  return { code: '603', gross: { value: fmt2(round2(total)), contributors }, items };
 }
 
 export function calculate(input: CalcInput): CalcResult {
@@ -557,6 +646,8 @@ export function calculate(input: CalcInput): CalcResult {
     sales: chosen.sales,
     appendix8Part1: chosen.holdings,
     appendix8Part3: chosen.dividends,
+    appendix6: buildAppendix6(chosen.interest),
+    appendix9Part2: chosen.interestCredits,
     openQuestionsUsed,
     levaRoundingImpact,
   };

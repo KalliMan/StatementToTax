@@ -7,12 +7,15 @@ export type { LevaCostRounding, OpenQuestion, OpenQuestionId } from './openQuest
 export { defaultCalcOptions } from './results';
 export type {
   Appendix5Table2,
+  Appendix6Interest,
   CalcOptions,
   CalcResult,
   DividendItem,
   DividendRow,
   FieldValue,
   HoldingRow,
+  InterestCreditRow,
+  InterestItem,
   LevaRoundingImpact,
   LotDetail,
   OpenQuestionUse,

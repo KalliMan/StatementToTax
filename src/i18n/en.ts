@@ -17,8 +17,6 @@ export const en: Messages = {
       'An event of type {type} is not calculated yet. The calculation was stopped so that you do not get a wrong amount. Check the row in the file and handle this case by hand, ideally with an accountant.',
     'event-needs-review':
       'This row needs a review (reason: {reason}). The calculation was stopped until the reason is resolved.',
-    'interest-not-supported':
-      'The files contain interest in the tax year. Interest is taxable, but this version cannot calculate it. The calculation was stopped so that you do not miss income; declare the interest separately.',
     'holding-negative':
       'On {date} you sell {instrument}, but according to the files you hold only {quantity} before the sale. The files probably do not cover the whole history since the first purchase. Upload the full "All time" statement from every broker where you bought this security. Or add the missing purchase from "Manual entry".',
     'split-mismatch':
@@ -95,6 +93,8 @@ export const en: Messages = {
       'The dividends of {symbol} on this date add up to a negative amount ({amount}), probably a correction from another period. The calculation is stopped; check the statements.',
     'ibkr-tax-unmatched':
       'The tax withheld for {symbol} on {date} ({amount}) has no dividend on the same date. The calculation is stopped so that you do not get a wrong tax credit. Check the statements.',
+    'ibkr-interest-tax-unmatched':
+      'The tax withheld on interest of {date} ({amount} {currency}) has no interest of the same date and currency. The calculation is stopped so that you do not get a wrong tax credit. Check the statements.',
     'ibkr-corporate-action':
       'The corporate action "{description}" is not a plain split and is not supported. The calculation is stopped; enter the affected shares by hand.',
     'ibkr-positions-mismatch':
@@ -166,6 +166,25 @@ export const en: Messages = {
         'When the "Profit and loss" statement is in another currency (for example euro) and the dividend was paid in its original currency (for example dollars), the gross amount and the tax withheld are not given in the original currency. No source says how to derive them.',
       defaultChoice:
         'The withholding percentage from "Profit and loss" is applied to the net amount in the original currency; the conversion to euro uses the BNB rate, not Revolut\'s.',
+    },
+    'broker-interest-taxable': {
+      title: 'Broker interest: is it taxable?',
+      explanation:
+        'Interest on bank deposits in banks of the EU and EEA is exempt from tax (Art. 13(1) item 8 of the Personal Income Tax Act). A broker is not a bank, and it is not clear whether your money with it is a bank deposit in your name. There is no NAP opinion.',
+      defaultChoice: 'The broker interest is taxable and is declared with code 603 in Appendix No. 6.',
+    },
+    'lending-interest-code': {
+      title: 'Income from lending shares',
+      explanation:
+        'The broker may lend your shares and pay you for it (Trading 212 "Lending interest", IBKR "Stock Yield Enhancement Program"). According to secondary sources this is interest, but there is no NAP opinion. Another reading is possible: "other income" with code 606.',
+      defaultChoice: 'The income is declared as interest with code 603 in Appendix No. 6.',
+    },
+    'interest-credit-cap': {
+      title: 'Tax credit for tax withheld on interest',
+      explanation:
+        'The credit recognised is at most the Bulgarian tax on the same income (10%). It is not clear whether it is also limited to the rate of the double taxation treaty with the country concerned: the broker may withhold more (for example 20%) than the treaty allows.',
+      defaultChoice:
+        'The credit is the smaller of the tax withheld and 10% of the interest. The treaty rate is not applied.',
     },
   },
   brokers: {
@@ -282,9 +301,9 @@ export const en: Messages = {
     blockedTitle: 'The calculation was stopped: {count} problem(s)',
     where: '{file}, row {row}',
     whereManual: 'Entered by hand, entry {row}',
-    countriesTitle: 'Which country is the issuer in?',
+    countriesTitle: 'Which country is the issuer or the payer in?',
     countriesLead:
-      'The files do not contain the country for these securities. Appendix 8 needs it. Where there is a suggestion, it comes from public data: check it.',
+      'The files do not contain the country for these securities or for the payer of the interest (the broker). Appendix 8 and Appendix 9 need it. Where there is a suggestion, it comes from public data: check it.',
     acceptSuggestions: 'Accept the suggestions',
     suggestion: 'Suggestion: {country} ({source})',
     suggestionSources: {
@@ -321,7 +340,9 @@ export const en: Messages = {
     sections: {
       app5: 'Appendix 5 · Table 2',
       app8p1: 'Appendix 8 · Part I',
+      app6: 'Appendix 6 · Part I',
       app8p3: 'Appendix 8 · Part III',
+      app9p2: 'Appendix 9 · Part II',
     },
     headings: {
       app5: 'APPENDIX No. 5 · TABLE 2',
@@ -330,6 +351,10 @@ export const en: Messages = {
       app8p1Sub: 'Shares and equity interests abroad as of 31.12.{year}',
       app8p3: 'APPENDIX No. 8 · PART III',
       app8p3Sub: 'Income from foreign sources (dividends)',
+      app6: 'APPENDIX No. 6 · PART I',
+      app6Sub: 'Income from other sources (interest) · code {code}',
+      app9p2: 'APPENDIX No. 9 · PART II',
+      app9p2Sub: 'Tax credit for tax paid abroad (interest)',
     },
     blockTitle: { app5: 'Code {code}', row: 'Row {n} · {name}' },
     fields: {
@@ -351,6 +376,7 @@ export const en: Messages = {
       bgTax: 'Permissible amount of the tax credit',
       allowedCredit: 'Amount of the tax credit recognised',
       taxDue: 'Tax due, payable under Art. 67(4) of the Personal Income Tax Act',
+      interestGross: 'Interest, gross amount (no expenses)',
     },
     values: { shares: 'Shares' },
     copy: 'Copy',
@@ -398,6 +424,37 @@ export const en: Messages = {
       row5: 'Difference between row 4 in column 5 and column 6 (if negative, enter zero)',
       row6: 'Expenses for the activity (10 per cent of row 5)',
       row7: 'Taxable income from the property under Table 2 (row 5 – row 6)',
+    },
+    app6: {
+      title: 'Appendix No. 6',
+      subtitle: 'income from other sources under Art. 35 of the Personal Income Tax Act',
+      part1: 'Part I - Forming the taxable income (interest, code 603)',
+      cols: {
+        n: 'No.',
+        c1: 'Code',
+        c2: 'Gross amount of the income (no expenses)',
+      },
+      note: 'Interest from abroad is declared at its gross amount, with no expenses. If tax was withheld abroad, see Appendix No. 9.',
+    },
+    app9: {
+      title: 'Appendix No. 9',
+      subtitle: 'applying methods for avoiding double taxation',
+      part2: 'Part II - Tax credit for tax paid abroad (Art. 76 of the Personal Income Tax Act)',
+      part2Cols: {
+        c1: 'No.',
+        c2: 'Country',
+        c3: 'Income type code',
+        c4: 'Code of the method for avoiding double taxation',
+        c5: 'Gross income, including the tax paid',
+        c6: 'Expenses',
+        c7: 'Taxable income (column 5 – column 6)',
+        c8: 'Tax paid abroad',
+        c9: 'Tax on the income under Bulgarian law',
+        c10: 'Amount of the tax credit recognised',
+      },
+      part2Total: 'Total tax credit recognised:',
+      proofNote:
+        'Evidence of the amount of tax paid abroad, stated in column 8 of Part II, must be attached to the annual tax return.',
     },
     app8: {
       title: 'Appendix No. 8',
@@ -450,7 +507,13 @@ export const en: Messages = {
       markAppendices: 'You will fill in Appendix {list}.',
       rowsPart3: 'In the main return (form 2001), Part III "Appendices to the return", put an "X" on {rows}.',
       otherIncome:
-        'If you have other income (salary, rent, fees), tick their appendices too. This tool fills in only Appendix No. 5 (Table 2) and Appendix No. 8 for your securities.',
+        'If you have other income (salary, rent, fees), tick their appendices too. This tool fills in only Appendix No. 5 (Table 2), No. 6 (interest, code 603), No. 8 and No. 9 (Part II) for your securities and broker interest.',
+      app6Interest:
+        'Enter the interest in Appendix No. 6, Part I, code 603: {amount} €. It is a gross amount, with no expenses. The NAP portal works out the tax on it.',
+      app9Credit:
+        'Enter the tax withheld abroad on the interest in Appendix No. 9, Part II. The credit recognised is {amount} € (at most 10% of the interest).',
+      proofInterest:
+        'Attach evidence of the tax withheld abroad on the interest as well (column 8 of Part II of Appendix No. 9). Include the number of documents on row 18 in Part III of form 2001.',
       app5Part2:
         'In Appendix No. 5 fill in Part II as well: row 1 takes the sum of row 7 of Table 1 (if you have other sales) and row 7 of Table 2. Rows 2 and 3 are filled in only if you pay health contributions under Art. 40(5) of the Health Insurance Act.',
       noApp9:
@@ -515,6 +578,13 @@ export const en: Messages = {
     countryFromFile: 'from the broker file',
     countryFromUser: 'entered by you',
     dividend: 'Dividend {date}: gross {gross} {currency}, tax withheld {tax} {currency}',
+    interest: '{payer}, interest of {date} ({kind}): {gross} {currency}',
+    interestWithTax:
+      '{payer}, interest of {date} ({kind}): gross {gross} {currency}, tax withheld {tax} {currency}',
+    interestKindBrokerCash: 'cash in the account',
+    interestKindLending: 'shares lent out',
+    interestSum: 'Sum of the interest in euro (payments: {count}) = {total} €',
+    interestBgTax: '10% of {gross} € = {bgTax} €',
     bgTax: '5% of {gross} € = {bgTax} €',
     credit: 'Credit = the smaller of {foreignTax} € and {bgTax} € = {credit} €',
     due: '{bgTax} € − {credit} € = {due} €',
@@ -601,6 +671,12 @@ export const en: Messages = {
     'reduce-sale-price': 'fees reduce the sale price',
     'fmv-on-acquisition': 'market value on the day of acquisition',
     'derive-from-withholding-ratio': 'the gross is derived from the withholding ratio',
+    'taxable-603': 'taxable, code 603',
+    'exempt-eu-bank-deposit': 'exempt (deposit in an EU or EEA bank)',
+    'code-603': 'interest, code 603',
+    'code-606': 'other income, code 606',
+    'bulgarian-tax': 'at most 10% (the Bulgarian tax)',
+    'treaty-rate': 'at most the treaty rate',
   },
   footer: {
     safety: 'Safety and privacy (in Bulgarian)',

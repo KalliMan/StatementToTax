@@ -2,13 +2,15 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { bg } from '../../i18n/bg';
 import { en } from '../../i18n/en';
 import { buildBeforeStart } from './beforeStartItems';
-import { fixtureResult } from './fixtureResult';
+import { fixtureResult, fixtureResultWithInterest } from './fixtureResult';
 import { buildSections, visibleSections, type OkCalcResult } from './resultSections';
 
 let result: OkCalcResult;
+let withInterest: OkCalcResult;
 
 beforeAll(async () => {
   result = await fixtureResult();
+  withInterest = await fixtureResultWithInterest();
 });
 
 const build = (r: OkCalcResult, m = bg) => buildBeforeStart(r, visibleSections(r, buildSections(r)), 2026, m);
@@ -90,5 +92,49 @@ describe('buildBeforeStart', () => {
     const got = ids(noDividends);
     for (const id of ['noApp9', 'proof', 'app8Tax', 'app8NoTax']) expect(got).not.toContain(id);
     expect(item(noDividends, 'markAppendices')?.params.list).toBe('№ 5 и № 8');
+  });
+});
+
+describe('buildBeforeStart, interest', () => {
+  it('adds Appendix 6 and 9 to the appendices and to the rows of the main form', () => {
+    expect(item(withInterest, 'markAppendices')?.params.list).toBe('№ 5, № 6, № 8 и № 9');
+    expect(item(withInterest, 'rowsPart3')?.params.rows).toBe('ред 5, ред 6, ред 8 и ред 9');
+    expect(item(withInterest, 'rowsPart3')?.illustrationRows).toEqual(['5', '6', '8', '9']);
+  });
+
+  it('lists the interest items and no longer says Appendix 9 is not needed', () => {
+    expect(ids(withInterest)).toEqual([
+      'period',
+      'markAppendices',
+      'rowsPart3',
+      'otherIncome',
+      'app5Part2',
+      'app6Interest',
+      'app9Credit',
+      'proof',
+      'proofInterest',
+      'app8NoTax',
+      'euro',
+    ]);
+    expect(item(withInterest, 'app6Interest')?.params).toEqual({
+      amount: withInterest.appendix6.gross.value,
+    });
+    expect(item(withInterest, 'app9Credit')?.params).toEqual({ amount: '0.86' });
+  });
+
+  it('shows the row 18 picture under the interest proof when there is no dividend proof', () => {
+    const noDividends: OkCalcResult = { ...withInterest, appendix8Part3: [] };
+    expect(item(noDividends, 'proof')).toBeUndefined();
+    expect(item(noDividends, 'proofInterest')?.illustration).toBe('mainRow18');
+    expect(item(withInterest, 'proofInterest')?.illustration).toBeUndefined();
+  });
+
+  it('has interest items only for interest, and Appendix 9 only with a credit row', () => {
+    for (const id of ['app6Interest', 'app9Credit', 'proofInterest']) expect(ids(result)).not.toContain(id);
+    const noCredit: OkCalcResult = { ...withInterest, appendix9Part2: [] };
+    expect(ids(noCredit)).toContain('app6Interest');
+    expect(ids(noCredit)).toContain('noApp9');
+    for (const id of ['app9Credit', 'proofInterest']) expect(ids(noCredit)).not.toContain(id);
+    expect(item(noCredit, 'markAppendices')?.params.list).toBe('№ 5, № 6 и № 8');
   });
 });
