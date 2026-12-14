@@ -42,10 +42,11 @@ with a copy button on every value and an explanation of how each number was work
 
 - **No backend.** The app is a static site on GitHub Pages. Files are read with the File API and processed in
   memory, so nothing leaves the device.
-- **No outgoing connections.** The Content-Security-Policy allows requests only to the site itself, which
-  serves static files and nothing else, so even a bug could not send data to a third party. Exchange rates
-  ship with the app as static files.
-- **No accounts, no analytics, no cookies.**
+- **No outgoing connections for your data.** The Content-Security-Policy allows requests only to the site itself
+  and to Cloudflare Web Analytics, which serves static files and counts page views. Exchange rates ship with the
+  app as static files. Files are never put into a request.
+- **No accounts, no cookies.** Visits are counted with Cloudflare Web Analytics, which uses no cookies and does not
+  see the files you open.
 - **No real data in the repository.** Tests, fixtures and the in-app example use invented portfolios only.
 
 ## What it does
