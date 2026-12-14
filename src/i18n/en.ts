@@ -69,6 +69,20 @@ export const en: Messages = {
     'etrade-other-shares':
       '{quantity} shares of {symbol} from {date} are not from a plan (ESPP or RSU) and are not read from the file. Enter them by hand with their acquisition cost.',
     'etrade-sheet-ignored': 'The sheet "{sheet}" in the file was not recognised and was not read.',
+    't212-unknown-column':
+      'The file {file} has a column "{column}" with values that is not read. It may hold a fee or a tax, so the calculation is stopped. If Trading 212 changed its format, tell us.',
+    't212-dividend-not-supported':
+      'The row "{kind}" is not an ordinary dividend and it is not clear how it is declared in Appendix 8. The calculation is stopped. Enter this case by hand with the help of an accountant.',
+    't212-mixed-fee-currencies':
+      'The fees of the row are in different currencies ({currencies}). They cannot be added without the broker rate, which is never used. The calculation is stopped; enter this trade by hand.',
+    't212-dividend-tax-currency':
+      'The tax withheld for {symbol} is in another currency than the dividend. They cannot be added without the broker rate, which is never used. The calculation is stopped; enter this dividend by hand.',
+    't212-dividend-mismatch':
+      'For {symbol}, the gross dividend ({gross}) minus the tax ({tax}) does not match the amount received ({total}). The calculation is stopped so that you do not get a wrong amount. Check the row in the file.',
+    't212-split-unpaired':
+      'The share-count change (split) row of {symbol} has no pair (close and open) or is not in a known form. The calculation is stopped; check the file.',
+    't212-history-may-be-partial':
+      'The Trading 212 files start on {date} with an operation other than a deposit. Earlier history is probably missing. Also download the files of the previous years, otherwise Appendix 8, Part I may miss shares bought earlier.',
     'history-start-applied':
       'The {broker} rows before {date} were not read ({count} rows) because you chose a start of the history. Shares acquired before this date and still held: add them from "Manual entry → Purchase", otherwise they will not be in Appendix 8, Part I.',
     'revolut-statement-may-be-partial':
@@ -151,6 +165,16 @@ export const en: Messages = {
         'Then My Account → Gains & Losses → choose the tax year → Download → Download Expanded. If you sold shares in earlier years, download those files too: they give the price on the day the shares were acquired (vest). Gains & Losses contains only the shares you sold, so Benefit History is required.',
         'Dividends from E*Trade are not in these files. Enter them by hand (Manual entry → dividend) from the monthly statements or the 1042-S form.',
         'Shares received outside the plans (for example in a merger or share exchange): enter them by hand with their acquisition cost.',
+        'Do not open or edit the files before uploading.',
+      ],
+    },
+    trading212: {
+      name: 'Trading 212',
+      files: 'Account history (CSV)',
+      howTo: [
+        'In the Trading 212 app or website open History → the download (Export) button.',
+        'Select all kinds of operations (orders, dividends, transactions, interest) and a period of up to 12 months. Trading 212 does not allow a longer period, so download one file for each year since the account was opened.',
+        'Upload all the files at once. Repeated rows are counted once.',
         'Do not open or edit the files before uploading.',
       ],
     },

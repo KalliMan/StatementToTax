@@ -1,0 +1,6 @@
+Action,Time,ISIN,Ticker,Name,No. of shares,Price / share,Currency (Price / share),Exchange rate,Result,Currency (Result),Total,Currency (Total),Withholding tax,Currency (Withholding tax),Notes,ID,Currency conversion fee,Currency (Currency conversion fee)
+Deposit,2025-03-03 09:00:00.000,,,,,,,,,,1000.00,EUR,,,Bank Transfer,dep-1,,
+Market buy,2025-03-04 14:30:01.123,US0000000001,ACME,Acme Corp,2.0000000000,100.00,USD,1.05,,EUR,190.48,EUR,,,,EOF0000000001,0.29,EUR
+Limit buy,2025-04-02 15:00:00,US0000000001,ACME,Acme Corp,0.5000000000,110.00,USD,1.10,,EUR,50.00,EUR,,,,EOF0000000002,,
+Market buy,2025-05-06 08:15:00,IE0000000002,BETA,Beta ETF,10.0000000000,20.00,EUR,Not available,,EUR,200.00,EUR,,,,EOF0000000003,,
+Dividend (Ordinary),2025-06-10 10:00:00,US0000000001,ACME,Acme Corp,2.5000000000,0.40,USD,Not available,,,0.85,EUR,0.15,USD,,,,
