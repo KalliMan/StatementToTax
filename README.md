@@ -111,4 +111,11 @@ The tool is not tax advice. You are responsible for the return you file. / Ин�
 
 ## License
 
-Apache-2.0, see [LICENSE](LICENSE).
+GNU Affero General Public License v3.0 only (AGPL-3.0-only), see [LICENSE](LICENSE).
+
+You may use, change and host this tool, including commercially, but if you run a modified version as a
+website or other network service you must offer its users the complete source code of your version under the
+same licence. Versions published before this change remain available under Apache-2.0.
+
+The licence does not grant any right to the name "StatementToTax" or the statementtotax.com domain, so a copy
+you host should use a different name.

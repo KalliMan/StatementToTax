@@ -689,7 +689,7 @@ export const en: Messages = {
     contactBody:
       'Please do not attach broker statements or any other file with your data. Describe the problem in words; if needed, we will ask for a made-up example.\n\n',
     source: 'Open source on GitHub',
-    license: 'Apache-2.0 licence',
+    license: 'AGPL-3.0 licence',
   },
   fileKinds: {
     'account-statement': 'Account statement',
