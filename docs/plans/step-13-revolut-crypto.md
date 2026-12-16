@@ -59,7 +59,32 @@ found. Re-check against the official 2026 return template when NAP publishes it 
 
 ## The Revolut file
 
-Revolut app → Crypto → … More → Documents → **Account statement** → full period → CSV (Excel also offered).
+### How to export it (draft user instructions, to confirm in the app)
+
+Revolut's own help page (help.revolut.com, "Download a cryptocurrency statement") gives only the app route and
+names no menu labels beyond these: Crypto (bottom menu) → More → Documents → choose the document type, choose a
+timeframe, Generate. It says nothing about formats or the web app. Guides from tax-tool vendors (Koinly,
+CryptoImpuestos, Blockpit, 2026) add the rest and agree on: document **Account statement**, format **Excel**
+(not PDF), period **all time**. CryptoImpuestos also describes a second route, through the profile:
+Documents and statements → Crypto → Account statement.
+
+Draft text for the app's Revolut help (`brokers.revolut.howTo`) and the guide page, Bulgarian first:
+
+1. В приложението Revolut отворете **Крипто** (долното меню) → **Още** (…) → **Документи**.
+   (Друг път: профилът ви горе вляво → Документи и извлечения → Крипто.)
+2. Изберете **Извлечение по сметка** (Account statement), формат **Excel**, не PDF.
+3. За период изберете **За целия период** (от първата ви покупка на крипто), не само данъчната година:
+   средната цена на всяка монета зависи от всички покупки досега.
+4. Натиснете **Генериране**, изтеглете файла и го качете тук, без да го отваряте и редактирате.
+
+**MAINTAINER, confirm in your app (Bulgarian and English interface):** the exact menu labels, whether the file
+is `.xlsx` or `.csv`, whether "all time" exists as a period, and whether the web app (app.revolut.com) has the
+same option. The labels in bold above are translations, not copied from the Bulgarian app. Until confirmed the
+reader accepts both `.xlsx` and `.csv` (shared `xlsx.ts` and `csv.ts` readers).
+
+**When the instructions go live:** together with the reader, in the Revolut upload help and in a new guide page
+`nasoki/revolut-kripto/` (linked from `nasoki/index.html` and the existing Revolut guide). Publishing them
+before the tool can read the file would send users to download a file it refuses.
 
 Published by open-source tools (not yet checked against a real file):
 
@@ -120,7 +145,8 @@ made up.
 - `src/tax/bg/openQuestions.ts` + `src/i18n/bg.ts`, `en.ts`: four new questions, labels, file help text.
 - `src/features/results/`: second Appendix 5 row, crypto holdings table, rewards in Appendix 6 if (a).
 - `src/features/check/`: transfer questions (if decision 5 is accepted).
-- `nasoki/`: optional guide page "Крипто от Revolut в ГДД" (later, separate step).
+- `nasoki/revolut-kripto/index.html` (new guide page with the export steps and code 5082), `nasoki/index.html`
+  (link and JSON-LD entry), `nasoki/revolut-aktsii-dividenti/index.html` (link to it).
 
 ## Patterns to copy
 
