@@ -122,7 +122,7 @@ export const en: Messages = {
     'revolut-crypto-transfer-in':
       'Received {quantity} {coin} on {date} from a wallet outside the statement. The tool does not know their acquisition cost and does not assume it is 0. This version cannot yet take the cost of crypto through "Manual entry", so the calculation is stopped. Have this case worked out with an accountant.',
     'revolut-crypto-time-near-midnight':
-      'The time {time} on {date} is close to midnight. The Revolut file has no time zone, so in Bulgarian time the row may fall on the neighbouring day. Check the row: the BNB rate depends on the date.',
+      'The Revolut file has no time zone. The times were read as UTC. For {count} rows the other possible reading (the times are already local) gives another tax year or another BNB rate; the first is on {date}, {time}. Check them.',
   },
   openQuestions: {
     'leva-cost-rounding': {
