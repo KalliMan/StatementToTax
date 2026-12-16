@@ -119,6 +119,10 @@ export const en: Messages = {
       'The symbol {symbol} has different ISINs in the files ({isins}). Check the files: one symbol must be one security.',
     'broker-limit':
       'The free version supports at most {limit} brokers at a time. Remove the files of one of the brokers.',
+    'revolut-crypto-transfer-in':
+      'Received {quantity} {coin} on {date} from a wallet outside the statement. The tool does not know their acquisition cost and does not assume it is 0. This version cannot yet take the cost of crypto through "Manual entry", so the calculation is stopped. Have this case worked out with an accountant.',
+    'revolut-crypto-time-near-midnight':
+      'The time {time} on {date} is close to midnight. The Revolut file has no time zone, so in Bulgarian time the row may fall on the neighbouring day. Check the row: the BNB rate depends on the date.',
   },
   openQuestions: {
     'leva-cost-rounding': {
@@ -189,16 +193,49 @@ export const en: Messages = {
       defaultChoice:
         'The credit is the smaller of the tax withheld and 10% of the interest. The treaty rate is not applied.',
     },
+    'crypto-rewards': {
+      title: 'Crypto rewards (staking, Learn)',
+      explanation:
+        'Two readings are published: (a) income on the day of receipt (10% of the euro value, Appendix 6, code 606), the value becoming the acquisition cost; (b) not income on receipt, the coins enter at cost 0 and are taxed in full when sold. There is no NAP opinion. The Revolut file gives no value for rewards.',
+      defaultChoice: 'The coins enter at acquisition cost 0 and are taxed in full when sold.',
+    },
+    'crypto-holdings-declaration': {
+      title: 'Crypto on 31 December: is it declared?',
+      explanation:
+        'According to secondary sources crypto holdings are not declared in the annual return: Appendix 8, Part I is for shares and units in foreign entities. From 2026 crypto providers (such as Revolut) report sales, swaps and balances to the tax authorities (DAC8), so NAP will be able to compare with your return.',
+      defaultChoice: 'Crypto holdings are not declared; they are shown for your information only.',
+    },
+    'crypto-cost-method': {
+      title: 'Cost method for crypto',
+      explanation:
+        'The law speaks of a weighted-average price of securities of the same issuer. Crypto assets usually have no issuer, so advisers apply the rule by analogy. No other method is published.',
+      defaultChoice: 'Weighted-average cost per coin, across all wallets and exchanges.',
+    },
+    'crypto-transfer-out': {
+      title: 'Crypto sent to another wallet',
+      explanation:
+        'Sending coins to your own wallet is not a sale. If it was a payment or a gift, it is a sale that you must add yourself. The file does not show which one it was.',
+      defaultChoice:
+        'The transfer is not a sale and is not taxed; the coins leave the holding at their average cost.',
+    },
+    'crypto-token-migration': {
+      title: 'A token that changed its name (for example MATIC → POL)',
+      explanation:
+        'When a project renames and migrates its token, Revolut shows a purchase of the new one and a sale of the old one in the same second. The file does not say whether it was a migration or a swap. A swap is a taxable sale.',
+      defaultChoice:
+        'You decide for each pair; "Rename" is preselected: the quantity and cost move to the new token, with no sale.',
+    },
   },
   brokers: {
     revolut: {
       name: 'Revolut',
-      files: 'Account statement (CSV) and Profit and loss (CSV)',
+      files: 'Account statement (CSV), Profit and loss (CSV) and the crypto statement (CSV)',
       howTo: [
         'In the Revolut app open Invest → More → Documents → Stocks.',
         'Choose your account and "Account statement", format CSV, period "All time" (from the opening of the account).',
         'Again in Documents → Stocks choose "Profit and loss", format CSV, for the tax year.',
         'Do not open or edit the files before uploading them.',
+        'For crypto: in Revolut open Crypto → More → Documents, choose "Account statement", format CSV and period "All time" (from your first crypto purchase). Alternatively: profile → Documents and statements → Crypto.',
       ],
     },
     etrade: {
@@ -329,6 +366,13 @@ export const en: Messages = {
       country: 'Country',
     },
     warningsTitle: 'Notes',
+    migrationsTitle: 'Token rename or swap?',
+    migrationsLead:
+      'These pairs (a purchase of one token and a sale of another in the same second, with no fee) look like a token changing its name. Decide for each pair. The calculation does not continue until you confirm.',
+    migrationPair: '{date}: {fromQuantity} {from} → {toQuantity} {to}',
+    migrationRename: 'Rename: the same coin under a new name, no sale',
+    migrationSwap: 'Swap: a sale of {from} (taxable)',
+    migrationConfirm: 'Confirm choices',
   },
   countries: {
     common: 'Most common',
@@ -338,6 +382,23 @@ export const en: Messages = {
   },
   results: {
     countriesChosen: 'Countries you chose',
+    cryptoHoldingsTitle: 'Crypto on 31.12.{year}',
+    cryptoHoldingsNote: 'For your information. Not entered in the return (see the open question below).',
+    cryptoHoldingsColumns: {
+      coin: 'Coin',
+      quantity: 'Quantity',
+      average: 'Average cost (€)',
+      cost: 'Total cost (€)',
+    },
+    cryptoTransfersTitle: 'Crypto sent to other wallets',
+    cryptoTransfersLead:
+      'These are not sales and are not in the return. If one was a payment or a gift, add it yourself as a sale.',
+    cryptoTransferLine: '{date} · {quantity} {coin} (acquisition cost {cost} €)',
+    cryptoRewardsTitle: 'Crypto rewards',
+    cryptoRewardsLead: 'They enter at cost 0 and are taxed when sold, not when received.',
+    cryptoRewardLine: '{date} · {quantity} {coin}',
+    cryptoBusinessNote:
+      'Very frequent crypto trading may be treated as business activity. The tool does not judge this.',
     changeCountries: 'Change',
     sectionsTitle: 'Fill in on the NAP portal',
     sections: {
@@ -680,6 +741,13 @@ export const en: Messages = {
     'code-606': 'other income, code 606',
     'bulgarian-tax': 'at most 10% (the Bulgarian tax)',
     'treaty-rate': 'at most the treaty rate',
+    'zero-cost-taxed-on-sale': 'cost 0, taxed on sale',
+    'income-on-receipt': 'income on receipt',
+    'not-declared': 'not declared',
+    'weighted-average-by-analogy': 'weighted average, by analogy',
+    'own-wallet-no-sale': 'own wallet, not a sale',
+    rename: 'rename, no sale',
+    swap: 'swap, taxable sale',
   },
   footer: {
     safety: 'Safety and privacy (in Bulgarian)',

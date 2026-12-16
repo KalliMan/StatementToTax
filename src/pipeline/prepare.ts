@@ -1,7 +1,7 @@
 import { manualToEvents } from '../brokers/manual';
 import type { ManualEntry } from '../brokers/manual';
 import { brokerById } from '../brokers/registry';
-import type { DetectedFile } from '../brokers/types';
+import type { DetectedFile, MigrationCandidate } from '../brokers/types';
 import type { BrokerEvent, Instrument } from '../core/events';
 import type { Issue } from '../core/issues';
 import { openQuestions } from '../tax/bg/openQuestions';
@@ -10,13 +10,14 @@ import { detectFiles } from './detectFiles';
 import type { InputFile } from './detectFiles';
 import type { PreparedInput } from './types';
 
-/** Same id and option: the event ids are joined (without repeats). The order follows the open-questions registry. */
+/** Same id and option: the event ids are joined (without repeats). A question answered two ways stays two uses. The order follows the open-questions registry. */
 export function mergeOpenQuestionUses(...lists: OpenQuestionUse[][]): OpenQuestionUse[] {
   const merged = new Map<string, OpenQuestionUse>();
   for (const use of lists.flat()) {
-    const existing = merged.get(use.id);
+    const key = `${use.id}|${use.option}`;
+    const existing = merged.get(key);
     if (!existing) {
-      merged.set(use.id, { ...use, eventIds: [...use.eventIds] });
+      merged.set(key, { ...use, eventIds: [...use.eventIds] });
     } else {
       for (const id of use.eventIds) if (!existing.eventIds.includes(id)) existing.eventIds.push(id);
     }
@@ -40,6 +41,7 @@ export function prepare(
   const events: BrokerEvent[] = [];
   const instruments: Instrument[] = [];
   const uses: OpenQuestionUse[][] = [];
+  const migrationCandidates: MigrationCandidate[] = [];
 
   const byBroker = new Map<string, DetectedFile[]>();
   for (const file of detected) {
@@ -57,6 +59,7 @@ export function prepare(
     instruments.push(...output.instruments);
     issues.push(...output.issues);
     uses.push(output.openQuestionUses);
+    migrationCandidates.push(...(output.migrationCandidates ?? []));
     for (const report of reports) {
       const rows = output.rowCounts[report.name];
       if (rows !== undefined) report.rows = rows;
@@ -74,5 +77,6 @@ export function prepare(
     instruments,
     issues,
     openQuestionUses: mergeOpenQuestionUses(...uses),
+    migrationCandidates,
   };
 }

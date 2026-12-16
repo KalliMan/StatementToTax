@@ -131,8 +131,15 @@ export function wizardReducer(state: WizardState, action: WizardAction): WizardS
       const countries = { ...state.answers.countries };
       if (action.country === '') delete countries[symbol];
       else countries[symbol] = action.country;
-      return { ...state, answers: { countries }, ...staleResults(state) };
+      return { ...state, answers: { ...state.answers, countries }, ...staleResults(state) };
     }
+
+    case 'SET_MIGRATION':
+      return {
+        ...state,
+        answers: { ...state.answers, migrations: { ...state.answers.migrations, ...action.answers } },
+        ...staleResults(state),
+      };
 
     case 'SET_HISTORY_START': {
       const historyStart = { ...state.historyStart };

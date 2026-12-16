@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="bg">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Как да декларирам крипто от Revolut (Приложение 5, код 5082) | StatementToTax</title>
+    <meta
+      name="description"
+      content="Как да изтеглите извлечението за крипто от Revolut и как продажбите и размените на криптоактиви влизат в Приложение 5, Таблица 2, код 5082 на данъчната декларация."
+    />
+    <link rel="canonical" href="https://statementtotax.com/nasoki/revolut-kripto/" />
+    <meta name="theme-color" content="#0054A4" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="StatementToTax" />
+    <meta property="og:locale" content="bg_BG" />
+    <meta property="og:url" content="https://statementtotax.com/nasoki/revolut-kripto/" />
+    <meta property="og:title" content="Как да декларирам крипто от Revolut (Приложение 5, код 5082)" />
+    <meta
+      property="og:description"
+      content="Как да изтеглите извлечението за крипто от Revolut и как продажбите и размените на криптоактиви влизат в Приложение 5, Таблица 2, код 5082 на данъчната декларация."
+    />
+    <meta property="og:image" content="https://statementtotax.com/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="/nasoki/guide.css" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "StatementToTax",
+                "item": "https://statementtotax.com/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Ръководства",
+                "item": "https://statementtotax.com/nasoki/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 3,
+                "name": "Крипто от Revolut",
+                "item": "https://statementtotax.com/nasoki/revolut-kripto/"
+              }
+            ]
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Декларира ли се крипто, което само държа към 31 декември?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Според вторични източници не: Приложение 8, Част I е за акции и дялове в чуждестранни дружества. Все пак от 2026 г. доставчиците като Revolut подават към данъчните власти данни за продажби, размени и салда (DAC8). StatementToTax показва наличното крипто само за ваша информация."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Облагат ли се размените между две криптовалути?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Да. Монетата, която отдавате, се продава на стойността в евро на получената монета, а тази стойност става цена на придобиване на новата монета."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Какво е със стейкинг и други награди?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Няма становище на НАП. StatementToTax приема, че наградите влизат с цена на придобиване 0 и се облагат изцяло при продажба. Файлът на Revolut не дава стойност на наградите."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Изпращат ли се файловете ми някъде?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Не. StatementToTax чете файловете само в браузъра ви. Нищо не се изпраща към сървър; можете да изключите интернета и да проверите."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <header class="g-header">
+      <a class="g-brand" href="/"
+        ><svg class="g-logo" viewBox="0 0 34 34" aria-hidden="true">
+          <rect width="34" height="34" rx="8" fill="#0054a4" />
+          <rect x="8" y="8" width="14" height="18" rx="2" fill="#fff" />
+          <rect x="11" y="12" width="8" height="2" rx="1" fill="#0054a4" />
+          <rect x="11" y="16" width="6" height="2" rx="1" fill="#0054a4" />
+          <circle cx="24" cy="23" r="6" fill="#fff" />
+          <path
+            d="M21.3 23.2l1.9 1.9 3.6-3.8"
+            fill="none"
+            stroke="#0054a4"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          /></svg
+        >StatementToTax</a
+      >
+      <a class="g-header-link" href="/">Към инструмента</a>
+    </header>
+    <main class="g-main">
+      <nav class="g-crumbs" aria-label="Навигация">
+        <a href="/">Начало</a> › <a href="/nasoki/">Ръководства</a> › Крипто от Revolut
+      </nav>
+      <article>
+        <h1>Как да декларирам крипто от Revolut (Приложение 5, код 5082)</h1>
+        <p class="g-lead">
+          Ако купувате и продавате крипто в Revolut, продажбите и размените на криптоактиви се декларират в
+          Приложение 5, Таблица 2, с код 5082 (акциите и ETF са с код 508). Декларацията за 2026 г. се подава
+          от 10 януари до 30 април 2027 г.
+        </p>
+        <h2>Кой файл ви трябва</h2>
+        <ol>
+          <li>В приложението Revolut отворете Крипто (долното меню) → Още → Документи.</li>
+          <li>Изберете „Извлечение по сметка“ (Account statement), формат CSV, не PDF.</li>
+          <li>
+            За период изберете „За целия период“ (от първата ви покупка на крипто), не само данъчната година:
+            средната цена на всяка монета зависи от всички покупки досега.
+          </li>
+          <li>Натиснете „Генериране“, изтеглете файла и го качете, без да го отваряте и редактирате.</li>
+        </ol>
+        <p>
+          Друг път до същия документ: профилът ви горе вляво → Документи и извлечения → Крипто. Наименованията
+          в приложението може да се различават леко.
+        </p>
+        <h2>Какво попълвате</h2>
+        <ul>
+          <li>
+            <strong>Продажби и размени на крипто</strong> → Приложение 5, Таблица 2, код 5082: общите продажни
+            цени, цени на придобиване, печалби и загуби.
+          </li>
+          <li>
+            Код 508 (акции, ETF) и код 5082 (крипто) са една данъчна основа: данъкът е 10% от (печалбите −
+            загубите) × 90%, затова загуба от крипто намалява данъка върху печалба от акции и обратното.
+          </li>
+          <li>
+            Наличното крипто към 31 декември <strong>не се вписва</strong> в декларацията. StatementToTax го
+            показва само за ваша информация.
+          </li>
+        </ul>
+        <h2>Как се смята</h2>
+        <ul>
+          <li>
+            Цената на придобиване е среднопретеглената цена на монетата за всички ваши покупки. Таксите при
+            покупка я увеличават, таксите при продажба намаляват продажната цена.
+          </li>
+          <li>
+            Размяната на една монета за друга е продажба на отдадената монета за стойността на получената в
+            евро.
+          </li>
+          <li>
+            Всяка сума се превръща в евро по курса на БНБ за деня на сделката.
+            <a href="/nasoki/kurs-bnb/">Кой курс се ползва</a>.
+          </li>
+          <li>
+            Награди (стейкинг, „Learn“) влизат с цена на придобиване 0 и се облагат при продажба. Няма
+            становище на НАП по този въпрос.
+          </li>
+          <li>
+            Монети, изпратени към друг портфейл, не са продажба. Ако е било плащане или подарък, добавете го
+            сами като продажба. Получени от друг портфейл монети спират изчислението, докато не се знае цената
+            им на придобиване.
+          </li>
+          <li>
+            Ако Revolut е сменил името на токен (например MATIC → POL), в извлечението се вижда като покупка и
+            продажба в една и съща секунда. StatementToTax ви пита за всяка такава двойка: преименуване (без
+            продажба) или размяна (облагаема).
+          </li>
+          <li>
+            Много честата търговия може да бъде приета за стопанска дейност. StatementToTax не преценява това.
+          </li>
+        </ul>
+        <aside class="g-cta">
+          <h2>Попълнете го с StatementToTax</h2>
+          <p>
+            Качете извлеченията от брокера си и вижте попълнено Приложение 5, поле по поле, с бутон за
+            копиране и обяснение на всяко число. Безплатно, с отворен код; файловете не напускат устройството
+            ви.
+          </p>
+          <a class="g-button" href="/">Отворете StatementToTax</a>
+        </aside>
+        <section class="g-faq">
+          <h2>Често задавани въпроси</h2>
+          <h3>Декларира ли се крипто, което само държа към 31 декември?</h3>
+          <p>
+            Според вторични източници не: Приложение 8, Част I е за акции и дялове в чуждестранни дружества.
+            Все пак от 2026 г. доставчиците като Revolut подават към данъчните власти данни за продажби,
+            размени и салда (DAC8). StatementToTax показва наличното крипто само за ваша информация.
+          </p>
+          <h3>Облагат ли се размените между две криптовалути?</h3>
+          <p>
+            Да. Монетата, която отдавате, се продава на стойността в евро на получената монета, а тази
+            стойност става цена на придобиване на новата монета.
+          </p>
+          <h3>Какво е със стейкинг и други награди?</h3>
+          <p>
+            Няма становище на НАП. StatementToTax приема, че наградите влизат с цена на придобиване 0 и се
+            облагат изцяло при продажба. Файлът на Revolut не дава стойност на наградите.
+          </p>
+          <h3>Изпращат ли се файловете ми някъде?</h3>
+          <p>
+            Не. StatementToTax чете файловете само в браузъра ви. Нищо не се изпраща към сървър; можете да
+            изключите интернета и да проверите.
+          </p>
+        </section>
+      </article>
+      <nav class="g-related" aria-label="Още ръководства">
+        <h2>Още ръководства</h2>
+        <ul>
+          <li>
+            <a href="/nasoki/revolut-aktsii-dividenti/">Как да декларирам акции и дивиденти от Revolut</a>
+          </li>
+          <li><a href="/nasoki/etrade-rsu-espp/">Акции от RSU и ESPP в E*Trade: как да ги декларирам</a></li>
+          <li>
+            <a href="/nasoki/prilozhenie-5-prodazhba-na-aktsii/"
+              >Приложение 5, Таблица 2, код 508: продажба на акции и ETF</a
+            >
+          </li>
+          <li>
+            <a href="/nasoki/prilozhenie-8-dividenti/"
+              >Дивиденти от чужбина: Приложение 8, Част III, код 8141</a
+            >
+          </li>
+          <li>
+            <a href="/nasoki/prilozhenie-8-chast-1/">Приложение 8, Част I: акции в чужбина към 31 декември</a>
+          </li>
+          <li><a href="/nasoki/kurs-bnb/">Кой курс на БНБ се ползва за акции и дивиденти</a></li>
+        </ul>
+      </nav>
+    </main>
+    <footer class="g-footer">
+      <p>
+        Това не е данъчна консултация. Описанието следва правилата, които StatementToTax прилага за данъчна
+        година 2026; вие отговаряте за декларацията си. При съмнение се обърнете към счетоводител или към НАП.
+      </p>
+      <p>
+        <a href="/nasoki/">Всички ръководства</a> ·
+        <a href="mailto:contact@statementtotax.com?subject=StatementToTax">Пишете ни</a> ·
+        <a href="https://github.com/KalliMan/StatementToTax">Отворен код в GitHub</a> · Последна проверка:
+        декември 2026 г.
+      </p>
+    </footer>
+  </body>
+</html>

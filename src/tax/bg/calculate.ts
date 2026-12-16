@@ -17,6 +17,9 @@ import type {
   Appendix6Interest,
   CalcOptions,
   CalcResult,
+  CryptoHoldingRow,
+  CryptoReward,
+  CryptoTransferOut,
   DividendItem,
   DividendRow,
   FieldValue,
@@ -37,7 +40,7 @@ export interface CalcInput {
 }
 
 const ALL_POLICIES: LevaCostRounding[] = ['bgn-per-lot', 'eur-per-lot', 'none'];
-const UNSUPPORTED_TYPES = new Set(['CORPORATE_ACTION', 'TRANSFER_IN', 'TRANSFER_OUT', 'TAX_ADJUSTMENT']);
+const UNSUPPORTED_TYPES = new Set(['CORPORATE_ACTION', 'TRANSFER_IN', 'TAX_ADJUSTMENT']);
 
 interface Prepared {
   event: BrokerEvent;
@@ -53,7 +56,10 @@ function issue(
   return source ? { severity, code, source, params } : { severity, code, params };
 }
 
+const isCrypto = (i: Instrument | undefined): boolean => i?.kind === 'crypto';
+
 function instrumentLabel(i: Instrument): string {
+  if (isCrypto(i)) return i.name ?? i.symbol;
   return i.isin ? `${i.symbol} (${i.isin})` : i.symbol;
 }
 
@@ -115,7 +121,9 @@ function prepare(events: BrokerEvent[], taxYear: number): { events: Prepared[]; 
     if (event.needsReview !== undefined) {
       issues.push(issue('blocking', 'event-needs-review', { reason: event.needsReview }, event.source));
     }
-    if (UNSUPPORTED_TYPES.has(event.type)) {
+    // A transfer out of a crypto holding only reduces it (`crypto-transfer-out`); for anything else it is not understood.
+    const unsupportedTransferOut = event.type === 'TRANSFER_OUT' && !isCrypto(event.instrument);
+    if (UNSUPPORTED_TYPES.has(event.type) || unsupportedTransferOut) {
       issues.push(issue('blocking', 'unsupported-event-type', { type: event.type }, event.source));
     }
     for (const field of missingFields(event, date >= firstDay)) {
@@ -180,6 +188,17 @@ function missingFields(e: BrokerEvent, inTaxYear: boolean): string[] {
       if (e.fmv === undefined) missing.push('fmv');
       optionalMoney('fmv');
       break;
+    case 'REWARD':
+    case 'TRANSFER_OUT':
+      needInstrument();
+      if (!isPositive(e.quantity)) missing.push('quantity');
+      break;
+    case 'TOKEN_MIGRATION':
+      needInstrument();
+      if (!isPositive(e.quantity)) missing.push('quantity');
+      if (!e.migrateTo || !isPositive(e.migrateTo.quantity) || e.migrateTo.instrument.symbol.trim() === '')
+        missing.push('migrateTo');
+      break;
     case 'SPLIT':
       needInstrument();
       if (e.splitRatio !== undefined) {
@@ -199,6 +218,9 @@ interface WalkOutput {
   issues: Issue[];
   sales: SaleDetail[];
   holdings: HoldingRow[];
+  cryptoHoldings: CryptoHoldingRow[];
+  cryptoTransfersOut: CryptoTransferOut[];
+  cryptoRewards: CryptoReward[];
   dividends: DividendRow[];
   interest: InterestItem[];
   interestCredits: InterestCreditRow[];
@@ -244,6 +266,8 @@ function walk(prepared: Prepared[], taxYear: number, rates: RateTable, policy: L
   const sales: SaleDetail[] = [];
   const dividendGroups = new Map<string, DividendItem[]>();
   const interestItems: InterestItem[] = [];
+  const cryptoTransfersOut: CryptoTransferOut[] = [];
+  const cryptoRewards: CryptoReward[] = [];
 
   const convert = (m: Money, date: string, e: BrokerEvent): Conversion | undefined => {
     const c = toEur(m, date, rates, policy);
@@ -263,6 +287,10 @@ function walk(prepared: Prepared[], taxYear: number, rates: RateTable, policy: L
   // Marks the open questions that a lot feeds into the results.
   const markLots = (lots: LotRecord[]): void => {
     for (const lot of lots) {
+      if (lot.eventType === 'REWARD') {
+        markUse('crypto-rewards', lot.eventId); // OPEN QUESTION: crypto-rewards
+        continue; // cost 0: nothing was converted
+      }
       if (lot.date < EURO_START) markUse('leva-cost-rounding', lot.eventId);
       if (lot.conversions.some((c) => c.quote?.noRateDay)) markUse('no-rate-day', lot.eventId);
       if (lot.eventType === 'VEST' || lot.eventType === 'ESPP_PURCHASE')
@@ -297,7 +325,12 @@ function walk(prepared: Prepared[], taxYear: number, rates: RateTable, policy: L
         eventType: e.type,
       };
       let mixed = false;
-      if (currencies.length > 1) {
+      const crypto = isCrypto(instruments.get(key));
+      // A coin is held in euro whatever the statement's currency was (leva before 2026): its cost is not shown in a
+      // foreign currency anywhere, so mixed currencies are harmless.
+      if (crypto) {
+        // nothing to check
+      } else if (currencies.length > 1) {
         mixed = true;
         issues.push(
           issue(
@@ -321,14 +354,19 @@ function walk(prepared: Prepared[], taxYear: number, rates: RateTable, policy: L
       const conversions = parts.map((m) => convert(m, date, e));
       if (mixed || conversions.some((c) => c === undefined)) {
         // The run is blocked; keep the quantity so that later events do not cascade into false issues.
-        addPurchase(h, lot, quantity, new Dec(0), new Dec(0), gross.currency);
+        addPurchase(h, lot, quantity, new Dec(0), new Dec(0), crypto ? 'EUR' : gross.currency);
         continue;
       }
       const done = conversions as Conversion[];
       lot.conversions = done;
+      const costEur = done.reduce((sum, c) => sum.plus(dec(c.eur)), new Dec(0));
+      if (crypto) {
+        lot.costOriginal = { amount: costEur.toFixed(), currency: 'EUR' };
+        addPurchase(h, lot, quantity, costEur, costEur, 'EUR');
+        continue;
+      }
       const costOriginal = parts.reduce((sum, m) => sum.plus(dec(m.amount)), new Dec(0));
       lot.costOriginal = { amount: costOriginal.toFixed(), currency: gross.currency };
-      const costEur = done.reduce((sum, c) => sum.plus(dec(c.eur)), new Dec(0));
       addPurchase(h, lot, quantity, costEur, costOriginal, gross.currency);
     } else if (e.type === 'SELL') {
       const key = instrumentKey(instrument as Instrument);
@@ -377,6 +415,109 @@ function walk(prepared: Prepared[], taxYear: number, rates: RateTable, policy: L
       markLots(lotsBefore);
       if (done.some((c) => c.quote?.noRateDay)) markUse('no-rate-day', e.id);
       if (isNonZero(e.fees)) markUse('sale-fees', e.id);
+      if (isCrypto(instruments.get(key))) markUse('crypto-cost-method', e.id); // OPEN QUESTION: crypto-cost-method
+    } else if (e.type === 'REWARD') {
+      // OPEN QUESTION: crypto-rewards (default: the coins enter at cost 0 and are taxed in full when sold)
+      const key = instrumentKey(instrument as Instrument);
+      const h = holdings.get(key) ?? emptyHolding(instruments.get(key) as Instrument);
+      holdings.set(key, h);
+      const quantity = dec(e.quantity as string);
+      const lot: LotRecord = {
+        eventId: e.id,
+        source: e.source,
+        date,
+        quantity: quantity.toFixed(),
+        costOriginal: { amount: '0', currency: 'EUR' },
+        conversions: [],
+        eventType: e.type,
+      };
+      addPurchase(h, lot, quantity, new Dec(0), new Dec(0), 'EUR');
+      if (yearOf(date) === taxYear) {
+        cryptoRewards.push({
+          eventId: e.id,
+          source: e.source,
+          date,
+          coin: instrumentLabel(instrument as Instrument),
+          quantity: quantity.toFixed(),
+        });
+        markUse('crypto-rewards', e.id);
+      }
+    } else if (e.type === 'TRANSFER_OUT') {
+      // OPEN QUESTION: crypto-transfer-out (default: a move to the user's own wallet, not a sale)
+      const key = instrumentKey(instrument as Instrument);
+      const label = instrumentLabel(instrument as Instrument);
+      const h = holdings.get(key);
+      const quantity = dec(e.quantity as string);
+      if (!h || quantity.greaterThan(h.quantity)) {
+        issues.push(
+          issue(
+            'blocking',
+            'holding-negative',
+            { instrument: label, date, quantity: h ? h.quantity.toFixed() : '0' },
+            e.source,
+          ),
+        );
+        continue;
+      }
+      const lotsBefore = [...h.lots];
+      const removed = removeShares(h, quantity);
+      if (date < firstDay) continue;
+      markLots(lotsBefore);
+      markUse('crypto-transfer-out', e.id);
+      cryptoTransfersOut.push({
+        eventId: e.id,
+        source: e.source,
+        date,
+        coin: label,
+        quantity: quantity.toFixed(),
+        costEur: fmt2(removed.costEur),
+      });
+    } else if (e.type === 'TOKEN_MIGRATION') {
+      // OPEN QUESTION: crypto-token-migration (answer "rename": the holding and its cost move to the new ticker)
+      const migrateTo = e.migrateTo as NonNullable<BrokerEvent['migrateTo']>;
+      const fromKey = instrumentKey(instrument as Instrument);
+      const toKey = instrumentKey(migrateTo.instrument);
+      instruments.set(toKey, {
+        ...definedOnly(migrateTo.instrument),
+        ...instruments.get(toKey),
+      } as Instrument);
+      const label = instrumentLabel(instrument as Instrument);
+      const h = holdings.get(fromKey);
+      const quantity = dec(e.quantity as string);
+      if (!h || quantity.greaterThan(h.quantity)) {
+        issues.push(
+          issue(
+            'blocking',
+            'holding-negative',
+            { instrument: label, date, quantity: h ? h.quantity.toFixed() : '0' },
+            e.source,
+          ),
+        );
+        continue;
+      }
+      const lotsBefore = [...h.lots];
+      const removed = removeShares(h, quantity);
+      const target = holdings.get(toKey) ?? emptyHolding(instruments.get(toKey) as Instrument);
+      holdings.set(toKey, target);
+      const newQuantity = dec(migrateTo.quantity);
+      addPurchase(
+        target,
+        {
+          eventId: e.id,
+          source: e.source,
+          date,
+          quantity: newQuantity.toFixed(),
+          costOriginal: { amount: removed.costEur.toFixed(), currency: 'EUR' },
+          conversions: [],
+          eventType: e.type,
+        },
+        newQuantity,
+        removed.costEur,
+        removed.costEur,
+        'EUR',
+      );
+      markLots(lotsBefore);
+      markUse('crypto-token-migration', e.id);
     } else if (e.type === 'DIVIDEND') {
       if (date < firstDay) continue;
       const gross = convert(e.gross as Money, date, e);
@@ -465,10 +606,32 @@ function walk(prepared: Prepared[], taxYear: number, rates: RateTable, policy: L
     return instrument.country;
   };
   const holdingRows: HoldingRow[] = [];
+  const cryptoHoldingRows: CryptoHoldingRow[] = [];
   for (const [key, h] of holdings) {
     if (h.quantity.lessThanOrEqualTo(0)) continue;
     const instrument = instruments.get(key) as Instrument;
     if (instrument.kind === 'fund') continue;
+    if (isCrypto(instrument)) {
+      // OPEN QUESTION: crypto-holdings-declaration (information only, not in Appendix 8)
+      markLots(h.lots);
+      for (const lot of h.lots) markUse('crypto-holdings-declaration', lot.eventId);
+      cryptoHoldingRows.push({
+        instrumentKey: key,
+        coin: instrumentLabel(instrument),
+        quantity: h.quantity.toFixed(),
+        costEur: fmt2(h.costEur),
+        averageEur: h.costEur.div(h.quantity).toDecimalPlaces(8).toFixed(),
+        lots: h.lots.map((lot) => ({
+          eventId: lot.eventId,
+          source: lot.source,
+          date: lot.date,
+          quantity: lot.quantity,
+          costOriginal: lot.costOriginal,
+          conversions: lot.conversions,
+        })),
+      });
+      continue;
+    }
     const country = requireCountry(instrument, h.lots[0]?.source);
     markLots(h.lots);
     // OPEN QUESTION: app8-part1-grouping
@@ -494,6 +657,7 @@ function walk(prepared: Prepared[], taxYear: number, rates: RateTable, policy: L
     });
   }
   holdingRows.sort((a, b) => compareStrings(a.instrument.symbol, b.instrument.symbol));
+  cryptoHoldingRows.sort((a, b) => compareStrings(a.coin, b.coin));
 
   // Appendix 8 Part III: dividends, one row per payer.
   const dividendRows: DividendRow[] = [];
@@ -558,6 +722,9 @@ function walk(prepared: Prepared[], taxYear: number, rates: RateTable, policy: L
     issues,
     sales,
     holdings: holdingRows,
+    cryptoHoldings: cryptoHoldingRows,
+    cryptoTransfersOut,
+    cryptoRewards,
     dividends: dividendRows,
     interest: interestItems,
     interestCredits,
@@ -569,7 +736,7 @@ function definedOnly(i: Instrument): Partial<Instrument> {
   return Object.fromEntries(Object.entries(i).filter(([, v]) => v !== undefined)) as Partial<Instrument>;
 }
 
-function buildAppendix5(sales: SaleDetail[]): Appendix5Table2 {
+function buildAppendix5(sales: SaleDetail[], code: Appendix5Table2['code'] = '508'): Appendix5Table2 {
   const field = (pick: (s: SaleDetail) => Dec | undefined): FieldValue => {
     let total = new Dec(0);
     const contributors: string[] = [];
@@ -583,7 +750,7 @@ function buildAppendix5(sales: SaleDetail[]): Appendix5Table2 {
     return { value: fmt2(total), contributors };
   };
   return {
-    code: '508',
+    code,
     salePrice: field((s) => dec(s.salePrice.eur)),
     acquisitionCost: field((s) => dec(s.cost.eur)),
     profit: field((s) => (dec(s.gain).greaterThan(0) ? dec(s.gain) : undefined)),
@@ -620,18 +787,24 @@ export function calculate(input: CalcInput): CalcResult {
     return { status: 'blocked', issues: [...blocking, ...warnings] };
   }
 
-  const appendix5 = buildAppendix5(chosen.sales);
+  const shareSales = chosen.sales.filter((s) => !isCrypto(s.instrument));
+  const cryptoSales = chosen.sales.filter((s) => isCrypto(s.instrument));
+  const appendix5 = buildAppendix5(shareSales, '508');
+  const appendix5Crypto = buildAppendix5(cryptoSales, '5082');
+  // The tax base adds both rows, so the effect of a rounding policy is measured on both together.
+  const baseOf = (sales: SaleDetail[]): Appendix5Table2 => buildAppendix5(sales);
+  const combined = baseOf(chosen.sales);
   const levaRoundingImpact: LevaRoundingImpact[] = [];
   for (const policy of ALL_POLICIES) {
     if (policy === options.levaCostRounding) continue;
-    const other = buildAppendix5(walk(prepared.events, taxYear, rates, policy).sales);
+    const other = baseOf(walk(prepared.events, taxYear, rates, policy).sales);
     const diff = (a: FieldValue, b: FieldValue): string => fmt2(dec(a.value).minus(dec(b.value)));
     levaRoundingImpact.push({
       policy,
-      salePrice: diff(other.salePrice, appendix5.salePrice),
-      acquisitionCost: diff(other.acquisitionCost, appendix5.acquisitionCost),
-      profit: diff(other.profit, appendix5.profit),
-      loss: diff(other.loss, appendix5.loss),
+      salePrice: diff(other.salePrice, combined.salePrice),
+      acquisitionCost: diff(other.acquisitionCost, combined.acquisitionCost),
+      profit: diff(other.profit, combined.profit),
+      loss: diff(other.loss, combined.loss),
     });
   }
 
@@ -652,8 +825,12 @@ export function calculate(input: CalcInput): CalcResult {
     options,
     issues: warnings,
     appendix5,
+    appendix5Crypto,
     sales: chosen.sales,
     appendix8Part1: chosen.holdings,
+    cryptoHoldings: chosen.cryptoHoldings,
+    cryptoTransfersOut: chosen.cryptoTransfersOut,
+    cryptoRewards: chosen.cryptoRewards,
     appendix8Part3: chosen.dividends,
     appendix6: buildAppendix6(chosen.interest),
     appendix9Part2: chosen.interestCredits,

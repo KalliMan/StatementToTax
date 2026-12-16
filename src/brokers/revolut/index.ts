@@ -3,18 +3,28 @@ import type { Issue } from '../../core/issues';
 import type { OpenQuestionUse } from '../../tax/bg/results';
 import { parseCsv } from '../shared/csv';
 import { fileIssue } from '../shared/issues';
-import type { BrokerModule, DecodedFile, DetectedFile, ReadContext, ReaderOutput } from '../types';
+import type {
+  BrokerModule,
+  DecodedFile,
+  DetectedFile,
+  MigrationCandidate,
+  ReadContext,
+  ReaderOutput,
+} from '../types';
 import { looksLikeAccountStatement, readAccountStatement } from './accountStatement';
+import { looksLikeCryptoStatement, readCryptoStatement } from './cryptoStatement';
 import { isPnlStatement, parsePnlStatement } from './pnlStatement';
 import type { PnlIncomeRow } from './pnlStatement';
 
 const BROKER = 'revolut';
 const ACCOUNT_STATEMENT = 'account-statement';
 const PNL_STATEMENT = 'pnl-statement';
+const CRYPTO_STATEMENT = 'crypto-statement';
 
 function detect(file: DecodedFile): string | null {
   if (file.text === null) return null;
   const rows = parseCsv(file.text);
+  if (looksLikeCryptoStatement(rows)) return CRYPTO_STATEMENT;
   if (isPnlStatement(rows)) return PNL_STATEMENT;
   if (looksLikeAccountStatement(rows)) return ACCOUNT_STATEMENT;
   return null;
@@ -45,6 +55,23 @@ function read(files: DetectedFile[], ctx: ReadContext): ReaderOutput {
   const instruments: Instrument[] = [];
   const openQuestionUses: OpenQuestionUse[] = [];
   const rowCounts: Record<string, number> = {};
+
+  const migrationCandidates: MigrationCandidate[] = [];
+
+  // The crypto statement is separate from the share statements: it never touches the P&L or dividends.
+  const cryptoFiles = files.filter((f) => f.kind === CRYPTO_STATEMENT);
+  const [crypto] = cryptoFiles;
+  if (cryptoFiles.length > 1) {
+    // Like the account statement, it has no transaction ids: overlapping periods cannot be merged safely.
+    const second = cryptoFiles[1] as DetectedFile;
+    issues.push(fileIssue(BROKER, 'revolut-multiple-statements', second.name));
+  } else if (crypto) {
+    const result = readCryptoStatement(crypto);
+    events.push(...result.events);
+    issues.push(...result.issues);
+    migrationCandidates.push(...result.migrationCandidates);
+    rowCounts[crypto.name] = result.rowCount;
+  }
 
   // P&L files first: instrument info and the gross amount and tax of dividends.
   const pnlFiles = files.filter((f) => f.kind === PNL_STATEMENT);
@@ -85,12 +112,12 @@ function read(files: DetectedFile[], ctx: ReadContext): ReaderOutput {
     issues.push(fileIssue(BROKER, 'revolut-statement-missing', pnlFiles[0].name, { file: pnlFiles[0].name }));
   }
 
-  return { events, issues, instruments, openQuestionUses, rowCounts };
+  return { events, issues, instruments, openQuestionUses, rowCounts, migrationCandidates };
 }
 
 export const revolut: BrokerModule = {
   id: BROKER,
-  fileKinds: [ACCOUNT_STATEMENT, PNL_STATEMENT],
+  fileKinds: [ACCOUNT_STATEMENT, PNL_STATEMENT, CRYPTO_STATEMENT],
   detect,
   read,
 };

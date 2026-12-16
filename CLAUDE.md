@@ -45,7 +45,8 @@ Stack: TypeScript, React, Vite, Vitest. Hosted on GitHub Pages at `statementtota
    - `vmware-broadcom-exchange`: how the November 2023 VMware → Broadcom exchange (shares plus cash) sets the
      cost of the Broadcom shares. The user enters that cost by hand; the tool never derives it.
    - Also in the registry (`src/tax/bg/openQuestions.ts`): `app8-part1-grouping`, `etf-in-appendix8`,
-     `sale-fees`, `employee-share-cost`, and `revolut-dividend-gross` (when Revolut's P&L is in a different
+     `sale-fees`, `employee-share-cost`, and `crypto-rewards`, `crypto-holdings-declaration`, `crypto-cost-method`, `crypto-transfer-out`,
+     `crypto-token-migration` (step 13), `revolut-dividend-gross` (when Revolut's P&L is in a different
      currency, the dividend's gross is derived from the net amount and the P&L withholding ratio).
    - Also flagged in the research: Revolut Flexible Cash Funds, staking, whether some ETFs go in Appendix 8
      Part I, whether a Luxembourg SICAV fund held through a Bulgarian bank goes in Appendix 8 Part I.
@@ -141,6 +142,8 @@ stop the run) → enrich (ISIN, country, Sofia date) → tax module → results 
 5. Manual entry form for holdings without a file (for example DSK funds).
 6. Trading 212 reader (history CSV) and Interactive Brokers reader (Activity Statement CSV), see
    `docs/plans/step-11-trading212-ibkr-readers.md`. To be checked against real exports locally by the maintainer.
+7. Revolut crypto account statement (CSV) → Appendix 5, Table 2, code 5082; crypto held on 31 December shown
+   as information; see `docs/plans/step-13-revolut-crypto.md`.
 
 ## Reference material (the maintainer's private Claude artifacts)
 

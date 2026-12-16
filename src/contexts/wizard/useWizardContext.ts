@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useMemo, type Dispatch } from 'react';
 import type { ManualEntry } from '../../brokers/manual';
-import type { ComputeOutcome, PreparedInput } from '../../pipeline';
+import type { ComputeOutcome, MigrationAnswer, PreparedInput } from '../../pipeline';
 import type { ResultSectionId } from '../../features/results/resultSections';
 import type { UploadedFile, WizardAction, WizardStep } from './WizardActionTypes';
 import type { WizardState } from './WizardReducer';
@@ -54,6 +54,10 @@ export function useWizardContext() {
     (symbol: string, country: string) => dispatch({ type: 'SET_COUNTRY', symbol, country }),
     [dispatch],
   );
+  const setMigrations = useCallback(
+    (answers: Record<string, MigrationAnswer>) => dispatch({ type: 'SET_MIGRATION', answers }),
+    [dispatch],
+  );
   const setHistoryStart = useCallback(
     (brokerId: string, date: string | null) => dispatch({ type: 'SET_HISTORY_START', brokerId, date }),
     [dispatch],
@@ -91,6 +95,7 @@ export function useWizardContext() {
       setManualEntries,
       setPrepared,
       setCountry,
+      setMigrations,
       setHistoryStart,
       calculationStarted,
       calculationFinished,
@@ -112,6 +117,7 @@ export function useWizardContext() {
       setManualEntries,
       setPrepared,
       setCountry,
+      setMigrations,
       setHistoryStart,
       calculationStarted,
       calculationFinished,

@@ -1,6 +1,6 @@
 import type { ManualEntry } from '../../brokers/manual';
 import type { ResultSectionId } from '../../features/results/resultSections';
-import type { ComputeOutcome, PreparedInput } from '../../pipeline';
+import type { ComputeOutcome, MigrationAnswer, PreparedInput } from '../../pipeline';
 
 export type WizardStep = 1 | 2 | 3 | 4;
 
@@ -22,6 +22,7 @@ export type WizardAction =
   | { type: 'SET_MANUAL_ENTRIES'; entries: ManualEntry[] } // after loading a JSON file
   | { type: 'SET_PREPARED'; prepared: PreparedInput | null }
   | { type: 'SET_COUNTRY'; symbol: string; country: string }
+  | { type: 'SET_MIGRATION'; answers: Record<string, MigrationAnswer> } // candidate id -> answer
   | { type: 'SET_HISTORY_START'; brokerId: string; date: string | null } // null removes the start date
   | { type: 'CALCULATION_STARTED' }
   | { type: 'CALCULATION_FINISHED'; outcome: ComputeOutcome }

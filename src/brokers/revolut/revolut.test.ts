@@ -6,6 +6,7 @@ import { revolut } from './index';
 import statementText from './fixtures/account-statement.csv?raw';
 import pnlEurText from './fixtures/pnl-eur.csv?raw';
 import pnlUsdText from './fixtures/pnl-usd.csv?raw';
+import cryptoText from './fixtures/crypto-statement.csv?raw';
 
 const STATEMENT = 'account-statement.csv';
 
@@ -368,5 +369,118 @@ describe('Revolut reader, a statement that may not cover the whole period', () =
     const file = detected(STATEMENT, `${header}\n${buy}\n`);
     const out = revolut.read([file], { taxYear: 2026, startDate: '2025-06-01' });
     expect(partial(out)).toEqual([]);
+  });
+});
+
+describe('Revolut crypto statement', () => {
+  const NB = '\u202f';
+  const HEADER = 'Symbol,Type,Quantity,Price,Value,Fees,Date';
+  const CRYPTO = 'crypto-statement.csv';
+  const cryptoRead = (text: string): ReaderOutput =>
+    revolut.read([detected(CRYPTO, text)], { taxYear: 2026 });
+
+  it('is recognised by its exact header', () => {
+    expect(detected(CRYPTO, cryptoText).kind).toBe('crypto-statement');
+    expect(
+      revolut.detect({ name: 'x.csv', bytes: new Uint8Array(), text: 'Symbol,Type,Quantity\nBTC,Buy,1\n' }),
+    ).toBeNull();
+  });
+
+  const out = cryptoRead(cryptoText);
+
+  it('turns the rows into events in time order, with true line numbers and no tax rules', () => {
+    expect(blocking(out)).toEqual([]);
+    expect(out.events.map((e) => [e.source.row, e.type, e.instrument?.symbol, e.quantity])).toEqual([
+      [4, 'BUY', 'CRYPTO:MATIC', '100'],
+      [2, 'BUY', 'CRYPTO:BTC', '0.5'],
+      [3, 'BUY', 'CRYPTO:BTC', '0.5'],
+      [5, 'BUY', 'CRYPTO:POL', '100'],
+      [7, 'SELL', 'CRYPTO:MATIC', '100'],
+      [6, 'SELL', 'CRYPTO:BTC', '0.4'],
+      [8, 'REWARD', 'CRYPTO:ETH', '0.01'],
+      [9, 'TRANSFER_OUT', 'CRYPTO:BTC', '0.1'],
+    ]);
+    expect(out.events.every((e) => e.instrument?.kind === 'crypto')).toBe(true);
+    expect(out.rowCounts[CRYPTO]).toBe(8);
+  });
+
+  it('keeps Value as the gross and the fee on top of it', () => {
+    const buy = eventOf(out, `revolut:${CRYPTO}:2`);
+    expect(buy.gross).toEqual({ amount: '10000.00', currency: 'EUR' });
+    expect(buy.fees).toEqual({ amount: '15.00', currency: 'EUR' });
+    expect(buy.time).toBe('2026-02-02T10:00:00Z');
+  });
+
+  it('reads leva amounts with a code after the number', () => {
+    const text = `${HEADER}\nBTC,Buy,0.5,"20,000.00 BGN","10,000.00 BGN",15.00 BGN,"Jun 3, 2025, 4:05:06${NB}PM"\n`;
+    const result = cryptoRead(text);
+    expect(blocking(result)).toEqual([]);
+    expect(result.events[0]?.gross).toEqual({ amount: '10000.00', currency: 'BGN' });
+    expect(result.events[0]?.fees).toEqual({ amount: '15.00', currency: 'BGN' });
+  });
+
+  it('offers a same-second buy and sell without fees as a possible token migration', () => {
+    expect(out.migrationCandidates).toEqual([
+      expect.objectContaining({
+        sellEventId: `revolut:${CRYPTO}:7`,
+        buyEventId: `revolut:${CRYPTO}:5`,
+        fromQuantity: '100',
+        toQuantity: '100',
+      }),
+    ]);
+  });
+
+  it('does not offer a pair whose values differ or that has a fee', () => {
+    const t = `"Feb 10, 2026, 12:00:00${NB}PM"`;
+    const apart = `${HEADER}\nPOL,Buy,100,€0.90,€90.00,€0,${t}\nMATIC,Sell,100,€0.60,€60.00,€0,${t}\n`;
+    expect(cryptoRead(apart).migrationCandidates ?? []).toEqual([]);
+    const fee = `${HEADER}\nPOL,Buy,100,€0.60,€60.00,€0.10,${t}\nMATIC,Sell,100,€0.60,€60.00,€0,${t}\n`;
+    expect(cryptoRead(fee).migrationCandidates ?? []).toEqual([]);
+  });
+
+  it('stops on a row type it does not know, naming the row and the type', () => {
+    const text = `${HEADER}\nBTC,Gift,1,,,,"Feb 10, 2026, 12:00:00${NB}PM"\n`;
+    const result = cryptoRead(text);
+    expect(blocking(result).map((i) => [i.code, i.source?.row, i.params.type])).toEqual([
+      ['unknown-row-type', 2, 'Gift'],
+    ]);
+  });
+
+  it('stops on an incoming transfer until its cost is known', () => {
+    const text = `${HEADER}\nBTC,Receive,1,,,,"Feb 10, 2026, 12:00:00${NB}PM"\n`;
+    const result = cryptoRead(text);
+    expect(blocking(result).map((i) => [i.code, i.params.coin, i.params.quantity])).toEqual([
+      ['revolut-crypto-transfer-in', 'BTC', '1'],
+    ]);
+    expect(result.events).toEqual([]);
+  });
+
+  it('stops on an unknown currency, a bad date and a bad quantity', () => {
+    const t = `"Feb 10, 2026, 12:00:00${NB}PM"`;
+    const text = [
+      HEADER,
+      `BTC,Buy,1,"1.00 CHF","1.00 CHF",0,${t}`,
+      'BTC,Buy,1,€1.00,€1.00,0,"10/02/2026"',
+      `BTC,Buy,abc,€1.00,€1.00,0,${t}`,
+    ].join('\n');
+    expect(blocking(cryptoRead(text)).map((i) => [i.code, i.source?.row, i.params.column])).toEqual([
+      ['invalid-value', 2, 'Value'],
+      ['invalid-value', 3, 'Date'],
+      ['invalid-value', 4, 'Quantity'],
+    ]);
+  });
+
+  it('warns about a row close to midnight, because the file has no time zone', () => {
+    const text = `${HEADER}\nBTC,Buy,1,€1.00,€1.00,0,"Feb 10, 2026, 11:30:00${NB}PM"\n`;
+    const result = cryptoRead(text);
+    expect(blocking(result)).toEqual([]);
+    expect(result.issues.map((i) => [i.severity, i.code, i.params.time])).toEqual([
+      ['warning', 'revolut-crypto-time-near-midnight', '23:30:00'],
+    ]);
+  });
+
+  it('refuses a changed header', () => {
+    const text = 'Symbol,Type,Quantity,Price,Value,Fees\nBTC,Buy,1,€1,€1,0\n';
+    expect(revolut.detect({ name: 'x.csv', bytes: new Uint8Array(), text })).toBeNull();
   });
 });
