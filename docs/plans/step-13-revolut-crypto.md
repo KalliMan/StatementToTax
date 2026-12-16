@@ -191,7 +191,7 @@ structure is recorded here; fixtures are made up.
 
 ## Steps
 
-0. Done 16 Dec 2026: format checked (see above). Still open: decisions 5 and 9, .
+0. Done 16 Dec 2026: format checked (see above). Still open: decisions 5 and 9.
 1. Engine: Appendix 5 rows by code, 5082, combined tax base, tests with hand-worked examples (one gain in shares,
    one loss in crypto, netted).
 2. Reader + made-up fixtures + tests (Buy, Sell, swap, fee on top, unknown type stops, Send stops).
