@@ -140,9 +140,9 @@ structure is recorded here; fixtures are made up.
    "payment or gift" (SELL at the row's value; if the row has no value, the run stops). A receive needs the
    user's cost (via manual entry, step 5) or "reward" (then rule 6). **MAINTAINER:** is that per-row question
    acceptable for v1, or should any transfer simply stop the run with a message?
-6. **Rewards** (`crypto-rewards`, **MAINTAINER** picks the default): new event `REWARD`, quantity only. Revolut's
+6. **Rewards** (`crypto-rewards`, default **(b)**, chosen by the maintainer 16 Dec 2026): new event `REWARD`, quantity only. Revolut's
    file has no value for staking rewards, so view (a) (income on receipt, Appendix 6 code 606) needs the user
-   to type the euro value of every reward, which the file cannot back up. Recommended default: **(b)**, the
+   to type the euro value of every reward, which the file cannot back up. Default: **(b)**, the
    reward enters the holding at cost 0 and is taxed in full when sold (nothing hidden: the whole value is
    taxed later as gain). The results page shows the question, the alternative, and the reward rows. Option (a)
    later, through manual entry, if the maintainer prefers it.
@@ -190,7 +190,7 @@ structure is recorded here; fixtures are made up.
 
 ## Steps
 
-0. Done 16 Dec 2026: format checked (see above). Still open: decisions 5, 6 and 9, and whether `Value` includes
+0. Done 16 Dec 2026: format checked (see above). Still open: decisions 5 and 9, and whether `Value` includes
    the fee.
 1. Engine: Appendix 5 rows by code, 5082, combined tax base, tests with hand-worked examples (one gain in shares,
    one loss in crypto, netted).
