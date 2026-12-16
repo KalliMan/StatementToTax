@@ -128,19 +128,21 @@ structure is recorded here; fixtures are made up.
    | `Buy`                                         | BUY                                               | gross = `Value`, fees = `Fees`                                                 |
    | `Sell`                                        | SELL                                              | gross = `Value`, fees = `Fees`                                                 |
    | swap/exchange (if the file has it as one row) | SELL of the coin given + BUY of the coin received | both valued at the fiat `Value` of the row; if the file has two rows, map each |
-   | `Send`                                        | stop, unless the user answers                     | see 5                                                                          |
-   | receive / deposit                             | stop, unless the user answers                     | see 5                                                                          |
+   | `Send`                                        | TRANSFER_OUT                                      | no tax; listed on the results page, see 5                                      |
+   | receive / deposit                             | stop until the user enters the cost               | see 5                                                                          |
    | staking, reward, Learn                        | `REWARD` (new event type)                         | see 6                                                                          |
    | anything else                                 | stop the run                                      | row number and the `Type` text                                                 |
 4. **Engine:** `kind: 'crypto'` sales go to a **second Appendix 5 row, code 5082**; everything else stays on 508.
    `Appendix5Table2` becomes a list of rows (`code: '508' | '5082'`). The taxable base sums both rows. Weighted
    average, conversion and explanations are reused unchanged.
-5. **Transfers to or from outside wallets** (`Send`, receive): the row does not say whether the coins went to the
-   user's own wallet or to someone else (a payment is a disposal). Never guess: the run stops with a question per
-   row, answered in the check step: "to my own wallet" (TRANSFER_OUT, the holding leaves the tool's view) or
-   "payment or gift" (SELL at the row's value; if the row has no value, the run stops). A receive needs the
-   user's cost (via manual entry, step 5) or "reward" (then rule 6). **MAINTAINER:** is that per-row question
-   acceptable for v1, or should any transfer simply stop the run with a message?
+5. **Transfers to or from outside wallets** (`crypto-transfer-out`, decided by the maintainer 16 Dec 2026):
+   - **Sent out:** no tax event. The coins leave the holding at their average cost (TRANSFER_OUT), nothing is
+     declared, and the results page lists each transfer out with the open question: if the coins were a
+     payment or a gift rather than a move to the user's own wallet, that is a sale the user must add
+     themselves.
+   - **Received:** the run stops on each incoming row (file, row, coin, quantity) until the user gives the
+     acquisition cost of those coins through manual entry (step 5). The tool never assumes cost 0 for coins it
+     did not see bought.
 6. **Rewards** (`crypto-rewards`, default **(b)**, chosen by the maintainer 16 Dec 2026): new event `REWARD`, quantity only. Revolut's
    file has no value for staking rewards, so view (a) (income on receipt, Appendix 6 code 606) needs the user
    to type the euro value of every reward, which the file cannot back up. Default: **(b)**, the
@@ -150,7 +152,7 @@ structure is recorded here; fixtures are made up.
 7. **Holdings:** a "Crypto on 31 December" table under the results, marked "for your records, not entered in the
    return" (`crypto-holdings-declaration`). Not part of Appendix 8 Part I.
 8. **Open questions** added to the registry and i18n: `crypto-rewards`, `crypto-holdings-declaration`,
-   `crypto-cost-method` (weighted average by analogy, alternative none published), `crypto-transfer-own-wallet`.
+   `crypto-cost-method` (weighted average by analogy, alternative none published), `crypto-transfer-out`, `crypto-token-migration`.
 9. **Token migration** (`crypto-token-migration`, **MAINTAINER**): a same-second `Buy` of one ticker and `Sell`
    of another with zero fees. Default: **stop the run** and ask the user in the check step "Was this a
    migration of the same coin to a new ticker?" Yes: the old holding's quantity and cost move to the new
@@ -191,7 +193,7 @@ structure is recorded here; fixtures are made up.
 
 ## Steps
 
-0. Done 16 Dec 2026: format checked (see above). Still open: decisions 5 and 9.
+0. Done 16 Dec 2026: format checked (see above). Still open: decision 9 (token migration).
 1. Engine: Appendix 5 rows by code, 5082, combined tax base, tests with hand-worked examples (one gain in shares,
    one loss in crypto, netted).
 2. Reader + made-up fixtures + tests (Buy, Sell, swap, fee on top, unknown type stops, Send stops).
