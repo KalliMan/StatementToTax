@@ -5,6 +5,12 @@ has a written plan in [`docs/plans/`](docs/plans).
 
 ## December 2026
 
+### More country suggestions for Japanese shares
+
+- 40 large Japanese companies (carmakers, banks, electronics makers and trading houses) were added to the
+  list of well-known companies, so the check page can suggest Japan for them. Before, only Toyota and Sony
+  were on it. The country is still only suggested and is set when you accept it.
+
 ### Crypto from Revolut
 
 - Reads Revolut's crypto account statement (CSV) next to the stock files.
