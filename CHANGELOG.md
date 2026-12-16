@@ -1,0 +1,92 @@
+# Change history
+
+The major updates to StatementToTax, newest first. Small fixes and wording changes are left out. Every step
+has a written plan in [`docs/plans/`](docs/plans).
+
+## December 2026
+
+### Crypto from Revolut
+
+- Reads Revolut's crypto account statement (CSV) next to the stock files.
+- Crypto sales and crypto-to-crypto swaps go in **Appendix 5, Table 2, code 5082**. Shares and crypto form one
+  tax base, so a loss on one side reduces the tax on the other.
+- Weighted-average cost per coin, staking rewards at cost 0 (taxed when sold), token renames followed, and
+  transfers to outside wallets shown without being taxed. A transfer in from an outside wallet stops the run,
+  because its cost is unknown.
+- Crypto held on 31 December is listed for information, and a new guide page explains how to download the
+  statement.
+
+### New look and contact link
+
+- The site was restyled with its own colours and fonts, tuned to the NAP portal.
+- A contact email link was added to the app and guide footers.
+
+### Daily exchange rates
+
+- A scheduled job fetches the BNB rates every weekday evening and redeploys the site.
+- A date the shipped rates do not reach yet now stops the run instead of quietly using an older rate.
+- Fonts were trimmed to Latin and Cyrillic only, so pages load faster.
+
+### Interest income (Appendix 6 and 9)
+
+- Broker interest from Trading 212 and Interactive Brokers is declared in Appendix 6, Part I (code 603), with
+  the credit for foreign tax in Appendix 9, Part II.
+
+### Trading 212 and Interactive Brokers (demo)
+
+- New readers for the Trading 212 history export and the Interactive Brokers Activity Statement (both CSV).
+- Marked "Демо" until they are checked against more real exports.
+
+### Safety, offline use and guide pages
+
+- A service worker keeps the pages, rates and fonts on the device, so the tool works with the network off.
+- A page in Bulgarian explains what happens to the files and how to check that nothing is sent.
+- The first page explains what the site is for.
+- Plain-HTML guide pages in Bulgarian under `/nasoki/` answer common tax-return questions: per broker,
+  Appendix 5, Appendix 8, the BNB rate and file safety.
+- Better titles and link previews for search engines and social sharing.
+- Cookie-free Cloudflare Web Analytics counts page views. It never sees the files.
+
+### Issuer countries and year-end holdings
+
+- The tool suggests the issuer country of each share, from a built-in list of well-known issuers.
+- Country answers stay visible and can be changed at any time, with a search, including directly in the
+  year-end holdings table, which shows where each country came from.
+- The app explains that the full trading history is needed and shows the holdings on 31 December
+  (Appendix 8, Part I).
+
+### E\*Trade / Morgan Stanley at Work
+
+- Reads the Benefit History and Gains & Losses exports (Excel) with a small built-in .xlsx reader.
+- RSU cost from the vest-date value, ESPP cost from the price paid plus the taxed discount.
+- A history start date, and stock splits entered by hand.
+
+### Results as the filled-in return
+
+- Results are shown as the pages of the official NAP form, with a copy button on every value and an
+  explanation of each number.
+- A before-you-start checklist built from the user's own results, with drawings showing where to tick on the
+  form.
+- A built-in example with made-up data ("Разгледайте пример").
+- Revolut automatic currency exchange rows are now read.
+
+### Manual entry
+
+- A form for holdings without a broker file (for example bank funds): lots, sales and dividends.
+
+### Revolut and the first version of the app
+
+- Revolut reader for the account statement and the P&L statement (CSV).
+- A step-by-step wizard: pick the broker, add the files, check them, see the results.
+
+### Calculation engine
+
+- Bulgarian rules for tax year 2026: weighted-average cost across brokers, the BNB rate of each event's Sofia
+  date, pre-2026 amounts through leva at 1.95583, Appendix 5 (sales) and Appendix 8 (holdings and dividends
+  with the foreign tax credit).
+- BNB exchange rates from 2007 ship with the app.
+- Any row the tool does not fully understand stops the calculation; unsettled legal points are listed openly.
+
+### Project setup
+
+- TypeScript, React, Vite and Vitest, with CI and deployment to GitHub Pages at statementtotax.com.
