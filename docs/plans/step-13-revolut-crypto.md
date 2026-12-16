@@ -72,32 +72,46 @@ Draft text for the app's Revolut help (`brokers.revolut.howTo`) and the guide pa
 
 1. В приложението Revolut отворете **Крипто** (долното меню) → **Още** (…) → **Документи**.
    (Друг път: профилът ви горе вляво → Документи и извлечения → Крипто.)
-2. Изберете **Извлечение по сметка** (Account statement), формат **Excel**, не PDF.
+2. Изберете **Извлечение по сметка** (Account statement), формат **CSV** (не PDF).
 3. За период изберете **За целия период** (от първата ви покупка на крипто), не само данъчната година:
    средната цена на всяка монета зависи от всички покупки досега.
 4. Натиснете **Генериране**, изтеглете файла и го качете тук, без да го отваряте и редактирате.
 
-**MAINTAINER, confirm in your app (Bulgarian and English interface):** the exact menu labels, whether the file
-is `.xlsx` or `.csv`, whether "all time" exists as a period, and whether the web app (app.revolut.com) has the
-same option. The labels in bold above are translations, not copied from the Bulgarian app. Until confirmed the
-reader accepts both `.xlsx` and `.csv` (shared `xlsx.ts` and `csv.ts` readers).
+The maintainer's export (16 Dec 2026) is a CSV, so the reader reads CSV only. **MAINTAINER, still to confirm
+in your app:** the exact Bulgarian menu labels (the bold labels above are translations), the name of the "all
+time" period, and whether the web app (app.revolut.com) has the same option.
 
 **When the instructions go live:** together with the reader, in the Revolut upload help and in a new guide page
 `nasoki/revolut-kripto/` (linked from `nasoki/index.html` and the existing Revolut guide). Publishing them
 before the tool can read the file would send users to download a file it refuses.
 
-Published by open-source tools (not yet checked against a real file):
+### Format, checked against the maintainer's export (16 Dec 2026)
 
-- Current format (2025+): columns `Symbol, Type, Quantity, Price, Value, Fees, Date`. `Value` and `Fees` carry a
-  currency sign (`$`, `£`, `€`). `Quantity × Price = Value`; the fee is charged on top of `Value`. No time zone
-  is named. Known `Type` values include `Buy`, `Sell`, `Send` (and, per users, receive, staking and reward
-  rows; exact spellings unknown). Source: cgt-calc/capital-gains-calculator PR 1316.
-- An older format (account-statement style, `Type, Product, Started Date, Completed Date, Description, Amount,
-Currency, Fiat amount, ...`) existed before 2025. Whether Revolut still produces it is unknown.
+The maintainer exported a real statement (values edited by them) and it was read outside the repo. Only its
+structure is recorded here; fixtures are made up.
 
-**MAINTAINER:** before implementation, export your own crypto statement and tell us **only the header line and
-the distinct `Type` values** (no amounts, dates or coins). The reader is designed from that, and fixtures are
-made up.
+- **CSV**, UTF-8, comma-separated, header exactly `Symbol,Type,Quantity,Price,Value,Fees,Date`. One row per
+  event. (The Excel option was not checked; the reader takes the CSV.)
+- **`Type` values seen:** `Buy`, `Sell`, `Staking reward`. No transfer rows in this export, so their spelling is
+  still unknown; any other `Type` stops the run.
+- **Amounts** carry the currency of the user's Revolut base currency **at the time of the row**, in two styles:
+  ISO code after the number with comma thousands separators (`1,234.56 BGN`) and symbol before it (`€12.34`).
+  Older rows are in leva, newer ones in euro, in the same file. Leva rows feed the existing leva path (1.95583,
+  `leva-cost-rounding`); no BNB rate is needed for them. Any other currency or style stops the run.
+- **`Quantity`** has up to 8 decimals, no thousands separators seen. `Quantity × Price` matches `Value` only to
+  rounding, so the reader uses **`Value`** as the gross and never recomputes it.
+- **`Fees`** is a separate amount in the same currency as `Value`; it can be `0`. Whether `Value` already
+  includes the fee was not checkable on edited values: **verify on an unedited row** (published tools say the
+  fee is on top, i.e. paid = `Value` + `Fees` on a buy, received = `Value` − `Fees` on a sell).
+- **`Date`** looks like `May 3, 2024, 4:05:06 PM`, with a narrow no-break space (U+202F) before AM/PM and **no
+  time zone**. Parse with an explicit month-name table, never `Date.parse`.
+- **Rows are not in date order** (they appear grouped by type). The reader sorts by date, keeping file order for
+  equal times, and every event keeps its file row number.
+- **`Staking reward` rows have no `Price`, `Value` or `Fees`.** The file gives only the quantity received, so
+  the tool cannot know the euro value on receipt (and never fetches a price). See decision 6.
+- **Token migration:** a `Buy` of a new ticker and a `Sell` of the old one at the **same second**, with zero fees
+  and roughly equal values, appear where a coin was renamed and migrated by its project. The file does not mark
+  it. See decision 10.
 
 ## Decisions
 
@@ -126,15 +140,21 @@ made up.
    "payment or gift" (SELL at the row's value; if the row has no value, the run stops). A receive needs the
    user's cost (via manual entry, step 5) or "reward" (then rule 6). **MAINTAINER:** is that per-row question
    acceptable for v1, or should any transfer simply stop the run with a message?
-6. **Rewards** (`crypto-rewards`, **MAINTAINER** picks the default): new event `REWARD` with the euro value on
-   receipt. Under (a) it fills Appendix 6 code 606 and the value becomes cost; under (b) it enters the holding
-   at cost 0 and nothing is declared until the sale. Recommended default: **(a)**, because it is the cautious
-   choice (tax now, higher cost later, no hidden gain), and the results page shows the alternative.
+6. **Rewards** (`crypto-rewards`, **MAINTAINER** picks the default): new event `REWARD`, quantity only. Revolut's
+   file has no value for staking rewards, so view (a) (income on receipt, Appendix 6 code 606) needs the user
+   to type the euro value of every reward, which the file cannot back up. Recommended default: **(b)**, the
+   reward enters the holding at cost 0 and is taxed in full when sold (nothing hidden: the whole value is
+   taxed later as gain). The results page shows the question, the alternative, and the reward rows. Option (a)
+   later, through manual entry, if the maintainer prefers it.
 7. **Holdings:** a "Crypto on 31 December" table under the results, marked "for your records, not entered in the
    return" (`crypto-holdings-declaration`). Not part of Appendix 8 Part I.
 8. **Open questions** added to the registry and i18n: `crypto-rewards`, `crypto-holdings-declaration`,
    `crypto-cost-method` (weighted average by analogy, alternative none published), `crypto-transfer-own-wallet`.
-9. **Revolut "Crypto P&L" or tax report:** like the stock P&L, its figures are never used for tax. Not read.
+9. **Token migration** (`crypto-token-migration`, **MAINTAINER**): a same-second `Buy` of one ticker and `Sell`
+   of another with zero fees. Default: **stop the run** and ask the user in the check step "Was this a
+   migration of the same coin to a new ticker?" Yes: the old holding's quantity and cost move to the new
+   ticker (no sale, no gain). No: a taxable swap. Never decided silently.
+10. **Revolut "Crypto P&L" or tax report:** like the stock P&L, its figures are never used for tax. Not read.
 
 ## Files
 
@@ -170,7 +190,8 @@ made up.
 
 ## Steps
 
-0. Maintainer sends the header and `Type` values of a real export (no data). Settle decisions 5 and 6.
+0. Done 16 Dec 2026: format checked (see above). Still open: decisions 5, 6 and 9, and whether `Value` includes
+   the fee.
 1. Engine: Appendix 5 rows by code, 5082, combined tax base, tests with hand-worked examples (one gain in shares,
    one loss in crypto, netted).
 2. Reader + made-up fixtures + tests (Buy, Sell, swap, fee on top, unknown type stops, Send stops).
