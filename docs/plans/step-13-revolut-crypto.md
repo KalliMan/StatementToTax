@@ -1,8 +1,7 @@
 # Step 13: Crypto from Revolut (sales, swaps, rewards, holdings)
 
-Status: **draft for the maintainer's review** (16 Dec 2026). Several decisions below are marked
-**MAINTAINER** and must be settled before an implementer starts. Nothing here has been checked against a real
-Revolut crypto export yet (see Verification, step 0).
+Status: **decisions settled by the maintainer** (16 Dec 2026). The file format was checked against the maintainer's
+export (structure only, see "Format"). Still to confirm in the app: the Bulgarian menu labels and the time zone.
 
 ## Goal
 
@@ -153,10 +152,12 @@ structure is recorded here; fixtures are made up.
    return" (`crypto-holdings-declaration`). Not part of Appendix 8 Part I.
 8. **Open questions** added to the registry and i18n: `crypto-rewards`, `crypto-holdings-declaration`,
    `crypto-cost-method` (weighted average by analogy, alternative none published), `crypto-transfer-out`, `crypto-token-migration`.
-9. **Token migration** (`crypto-token-migration`, **MAINTAINER**): a same-second `Buy` of one ticker and `Sell`
-   of another with zero fees. Default: **stop the run** and ask the user in the check step "Was this a
-   migration of the same coin to a new ticker?" Yes: the old holding's quantity and cost move to the new
-   ticker (no sale, no gain). No: a taxable swap. Never decided silently.
+9. **Token migration** (`crypto-token-migration`, decided by the maintainer 16 Dec 2026): the reader marks a
+   same-second `Buy` of one ticker and `Sell` of another, both with zero fees, as a possible migration. The
+   check step asks once per pair, with **Rename** pre-selected: the old holding's quantity and cost move to the
+   new ticker, no sale, no gain or loss. The alternative, **Swap**, treats it as a taxable sale at the row's
+   value. The run does not continue until each pair is answered, and the results page shows the question and
+   the answer.
 10. **Revolut "Crypto P&L" or tax report:** like the stock P&L, its figures are never used for tax. Not read.
 
 ## Files
@@ -193,7 +194,7 @@ structure is recorded here; fixtures are made up.
 
 ## Steps
 
-0. Done 16 Dec 2026: format checked (see above). Still open: decision 9 (token migration).
+0. Done 16 Dec 2026: format checked (see above). All decisions settled.
 1. Engine: Appendix 5 rows by code, 5082, combined tax base, tests with hand-worked examples (one gain in shares,
    one loss in crypto, netted).
 2. Reader + made-up fixtures + tests (Buy, Sell, swap, fee on top, unknown type stops, Send stops).
