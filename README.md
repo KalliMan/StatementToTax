@@ -9,8 +9,10 @@ Live: **[statementtotax.com](https://statementtotax.com)** · try **"Разгл�
 A Bulgarian tax resident who invests through a foreign broker has to turn a year of trades and dividends into
 Appendix 5 (sales) and Appendix 8 (foreign holdings and dividends) of the annual return. That means converting
 every amount at the Bulgarian National Bank rate of its own day and computing weighted-average costs across
-brokers. Broker interest goes in Appendix 6, with the credit for any foreign tax in Appendix 9. StatementToTax reads the broker's own export files and shows the filled-in pages of the official form,
-with a copy button on every value and an explanation of how each number was worked out.
+brokers. Broker interest goes in Appendix 6, with the credit for any foreign tax in Appendix 9, and crypto sales
+and swaps go in Appendix 5 under their own code. StatementToTax reads the broker's own export files and shows
+the filled-in pages of the official form, with a copy button on every value and an explanation of how each
+number was worked out.
 
 > Безплатен инструмент с отворен код, който работи изцяло в браузъра: качвате извлеченията от брокера си и
 > виждате попълнени Приложение 5 и Приложение 8 на годишната данъчна декларация, поле по поле.
@@ -57,15 +59,15 @@ with a copy button on every value and an explanation of how each number was work
 
 ## What it does
 
-| Area      | Details                                                                                                                                                                                                                                                                                                                                         |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Brokers   | Revolut (account statement and P&L, CSV), E*Trade / Morgan Stanley at Work (Benefit History and Gains & Losses, Excel), manual entry for anything else (lots, sales, dividends, splits). Trading 212 (history export, CSV) and Interactive Brokers (Activity Statement, CSV) are marked "Демо" until they are checked against more real exports |
-| Tax rules | Bulgaria, tax year 2026: weighted-average cost across brokers, BNB rate of each event's Sofia date, pre-2026 amounts through leva at the fixed 1.95583, 5% dividend tax with foreign tax credit, 10% tax on broker interest with foreign tax credit                                                                                             |
-| Output    | The official Appendix 5 Table 2, Appendix 6 Part I (code 603), Appendix 8 Parts I and III and Appendix 9 Part II, laid out like the 2025 NAP forms, plus a field-by-field view with explanations and a checklist for the NAP portal                                                                                                             |
-| Safety    | Any row the tool does not fully understand stops the calculation with the file, row and reason. Unsettled legal points are listed openly, with the default the tool uses                                                                                                                                                                        |
-| Rates     | BNB reference rates ship with the app as static files. A scheduled GitHub Action fetches the day's rates every weekday evening and redeploys; a date the shipped data does not reach yet stops the run instead of using an older rate                                                                                                           |
-| Guides    | Plain-HTML guide pages in Bulgarian under [`/nasoki/`](https://statementtotax.com/nasoki/): per broker, Appendix 5, Appendix 8, the BNB rate and file safety                                                                                                                                                                                    |
-| Languages | Bulgarian (default) and English                                                                                                                                                                                                                                                                                                                 |
+| Area      | Details                                                                                                                                                                                                                                                                                                                                                                                                        |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Brokers   | Revolut (account statement and P&L, CSV; crypto account statement, CSV), E*Trade / Morgan Stanley at Work (Benefit History and Gains & Losses, Excel), manual entry for anything else (lots, sales, dividends, splits). Trading 212 (history export, CSV) and Interactive Brokers (Activity Statement, CSV) are marked "Демо" until they are checked against more real exports                                 |
+| Tax rules | Bulgaria, tax year 2026: weighted-average cost across brokers, BNB rate of each event's Sofia date, pre-2026 amounts through leva at the fixed 1.95583, 5% dividend tax with foreign tax credit, 10% tax on broker interest with foreign tax credit. Crypto: sales and crypto-to-crypto swaps taxed with shares as one base, weighted-average cost per coin, staking rewards at cost 0, token renames followed |
+| Output    | The official Appendix 5 Table 2 (codes 508 and 5082), Appendix 6 Part I (code 603), Appendix 8 Parts I and III and Appendix 9 Part II, laid out like the 2025 NAP forms, plus a field-by-field view with explanations and a checklist for the NAP portal. Crypto held on 31 December is listed for information                                                                                                 |
+| Safety    | Any row the tool does not fully understand stops the calculation with the file, row and reason. Unsettled legal points are listed openly, with the default the tool uses                                                                                                                                                                                                                                       |
+| Rates     | BNB reference rates ship with the app as static files. A scheduled GitHub Action fetches the day's rates every weekday evening and redeploys; a date the shipped data does not reach yet stops the run instead of using an older rate                                                                                                                                                                          |
+| Guides    | Plain-HTML guide pages in Bulgarian under [`/nasoki/`](https://statementtotax.com/nasoki/): per broker, Revolut crypto, Appendix 5, Appendix 8, the BNB rate and file safety                                                                                                                                                                                                                                   |
+| Languages | Bulgarian (default) and English                                                                                                                                                                                                                                                                                                                                                                                |
 
 ## Engineering
 
@@ -82,13 +84,17 @@ with a copy button on every value and an explanation of how each number was work
     broker an event came from.
 - **Own .xlsx reader:** a small parser built on `fflate`, so Excel exports are read in the browser without a
   large spreadsheet library.
-- **Tests:** 600+ unit and component tests: the tax engine against hand-worked examples, each broker reader,
+- **Tests:** 640+ unit and component tests: the tax engine against hand-worked examples, each broker reader,
   the pipeline end to end, and the UI flows.
 - **CI/CD:** GitHub Actions run lint, format check, typecheck, tests and build on every pull request, and
   deploy to GitHub Pages from `main`.
 - **Process:** every step has a written plan in [`docs/plans/`](docs/plans) (goal, decisions, contracts, edge
   cases, verification) and lands as one reviewed pull request. The project rules are in
   [CLAUDE.md](CLAUDE.md).
+
+## What's new
+
+The major updates, newest first, are in [CHANGELOG.md](CHANGELOG.md).
 
 ## Run it locally
 
