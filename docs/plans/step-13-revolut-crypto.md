@@ -1,0 +1,162 @@
+# Step 13: Crypto from Revolut (sales, swaps, rewards, holdings)
+
+Status: **draft for the maintainer's review** (16 Dec 2026). Several decisions below are marked
+**MAINTAINER** and must be settled before an implementer starts. Nothing here has been checked against a real
+Revolut crypto export yet (see Verification, step 0).
+
+## Goal
+
+A user who buys and sells crypto in the Revolut app uploads Revolut's **crypto account statement** next to
+their stock files and sees:
+
+- **Appendix 5, Table 2, code 5082** filled for the tax year: totals of sale prices, acquisition costs, gains
+  and losses from crypto sales and swaps, explained down to the file row, date and BNB rate.
+- The shared taxable result: code 508 (shares, ETFs) and code 5082 (crypto) are one tax base, 10% on
+  (all gains − all losses) × 90%, so a crypto loss reduces tax on share gains and the other way round.
+- A **crypto holdings on 31 December** summary (quantity and average cost in euro per coin), shown as
+  information, not as a form field, because the return has no place for it today (see "Holdings" below).
+- A clear stop for anything the tool cannot decide alone (transfers to or from outside wallets, rewards
+  without a decided treatment, unknown row types).
+
+## Tax rules (sources)
+
+All sources are secondary (advisers and tax-tool vendors). No NAP opinion on Revolut crypto specifically was
+found. Re-check against the official 2026 return template when NAP publishes it (January 2027).
+
+- **Where:** sales and swaps of crypto are declared in **Appendix 5, Table 2, code 5082**, same columns as
+  code 508 (sale price, acquisition cost, profit, loss). Legal basis чл. 33, ал. 3 ЗДДФЛ ("други финансови
+  активи"; since 4 July 2025 the law says "криптоактиви" instead of "виртуални валути", treatment unchanged).
+  Sources: finoro.bg/help/kripto-danaci, finoro.bg/help/prilozhenie-5, taxmonkey.bg/crypto-taxes.
+- **Rate:** 10% on 90% of the net positive result of code 508 + code 5082 together (чл. 33, ал. 3, чл. 48).
+  Losses are not carried to other years. Same as the existing engine.
+- **Cost method:** weighted average per coin (чл. 33, ал. 4), across every wallet and exchange the user holds
+  the coin in. The statute speaks of assets "issued by one person"; crypto mostly has no issuer, so advisers
+  apply the rule by analogy. Not FIFO. Same engine as shares.
+- **Crypto to crypto swap:** taxable. The coin given up is sold for the euro value of the coin received on
+  that date; that value becomes the cost of the coin received (чл. 33, ал. 5 and 6). Both advisers agree.
+- **Stablecoins (USDC, USDT, EURC...):** crypto like any other. Selling BTC for USDC is a BTC sale; selling
+  USDC for euro is a USDC sale (usually a small gain or loss from the USD/EUR move).
+- **Fees:** the law is silent. Common practice, and the tool's existing rule: purchase fees add to cost, sale
+  fees reduce the sale price (open question `sale-fees`, already in the registry).
+- **Conversion:** each amount at the BNB rate of the euro against the statement's fiat currency on the Sofia
+  date of the row; pre-2026 rows via leva and 1.95583. Exactly the existing `toEur`. The tool never uses a
+  crypto price from anywhere except the user's file.
+- **Staking, "Earn", "Learn" rewards, airdrops:** **unsettled.** Two published views:
+  - (a) income when received, 10% of the gross euro value, Appendix 6 (code 606 "other income" for staking and
+    airdrops); that value becomes the coin's cost (FinOro).
+  - (b) not income when received; the coins enter with cost 0 and are taxed only when sold (Tax Monkey).
+  → new open question `crypto-rewards`.
+- **Holdings on 31 December:** both advisers say crypto holdings are **not declared** in the annual return
+  today. Appendix 8 Part I is for shares and units in foreign entities, and crypto is not that. What changes in
+  2026 is the **reporting by the provider**: under DAC8 (Directive (EU) 2023/2226), from 1 January 2026
+  crypto providers such as Revolut report each user's sales, swaps, transfers and year-end balances; first
+  reports are due 31 January 2027 and the first exchange between EU tax authorities is 30 September 2027
+  (innovires.com DAC8 guide). So NAP will be able to compare the user's code 5082 with Revolut's data.
+  → new open question `crypto-holdings-declaration` (default: not declared, shown as information only).
+- **Business activity risk:** very frequent trading could be treated as business income (чл. 26, ал. 7). NAP
+  no longer uses a fixed trade count (DOPOP Plovdiv opinion 54-30-540/26.01.2026, via taxmonkey.bg). The tool
+  does not decide this; the results page mentions it in the disclaimer area when crypto is present.
+
+## The Revolut file
+
+Revolut app → Crypto → … More → Documents → **Account statement** → full period → CSV (Excel also offered).
+
+Published by open-source tools (not yet checked against a real file):
+
+- Current format (2025+): columns `Symbol, Type, Quantity, Price, Value, Fees, Date`. `Value` and `Fees` carry a
+  currency sign (`$`, `£`, `€`). `Quantity × Price = Value`; the fee is charged on top of `Value`. No time zone
+  is named. Known `Type` values include `Buy`, `Sell`, `Send` (and, per users, receive, staking and reward
+  rows; exact spellings unknown). Source: cgt-calc/capital-gains-calculator PR 1316.
+- An older format (account-statement style, `Type, Product, Started Date, Completed Date, Description, Amount,
+  Currency, Fiat amount, ...`) existed before 2025. Whether Revolut still produces it is unknown.
+
+**MAINTAINER:** before implementation, export your own crypto statement and tell us **only the header line and
+the distinct `Type` values** (no amounts, dates or coins). The reader is designed from that, and fixtures are
+made up.
+
+## Decisions
+
+1. **New reader** `src/brokers/revolut/cryptoStatement.ts`, registered as a third Revolut file type. Detection by
+   exact header. Readers never apply tax rules (product rule 4).
+2. **Instrument:** `{ symbol: 'CRYPTO:<coin>', name: <coin>, kind: 'crypto' }`. The `CRYPTO:` prefix keeps a coin
+   apart from a share with the same ticker (e.g. a `BTC` trust). No country (crypto has none; Appendix 5
+   needs none). The same coin from another future reader (Binance, Kraken) uses the same key so the weighted
+   average spans all of them.
+3. **Row mapping:**
+   | Revolut `Type` | Event | Notes |
+   |---|---|---|
+   | `Buy` | BUY | gross = `Value`, fees = `Fees` |
+   | `Sell` | SELL | gross = `Value`, fees = `Fees` |
+   | swap/exchange (if the file has it as one row) | SELL of the coin given + BUY of the coin received | both valued at the fiat `Value` of the row; if the file has two rows, map each |
+   | `Send` | stop, unless the user answers | see 5 |
+   | receive / deposit | stop, unless the user answers | see 5 |
+   | staking, reward, Learn | `REWARD` (new event type) | see 6 |
+   | anything else | stop the run | row number and the `Type` text |
+4. **Engine:** `kind: 'crypto'` sales go to a **second Appendix 5 row, code 5082**; everything else stays on 508.
+   `Appendix5Table2` becomes a list of rows (`code: '508' | '5082'`). The taxable base sums both rows. Weighted
+   average, conversion and explanations are reused unchanged.
+5. **Transfers to or from outside wallets** (`Send`, receive): the row does not say whether the coins went to the
+   user's own wallet or to someone else (a payment is a disposal). Never guess: the run stops with a question per
+   row, answered in the check step: "to my own wallet" (TRANSFER_OUT, the holding leaves the tool's view) or
+   "payment or gift" (SELL at the row's value; if the row has no value, the run stops). A receive needs the
+   user's cost (via manual entry, step 5) or "reward" (then rule 6). **MAINTAINER:** is that per-row question
+   acceptable for v1, or should any transfer simply stop the run with a message?
+6. **Rewards** (`crypto-rewards`, **MAINTAINER** picks the default): new event `REWARD` with the euro value on
+   receipt. Under (a) it fills Appendix 6 code 606 and the value becomes cost; under (b) it enters the holding
+   at cost 0 and nothing is declared until the sale. Recommended default: **(a)**, because it is the cautious
+   choice (tax now, higher cost later, no hidden gain), and the results page shows the alternative.
+7. **Holdings:** a "Crypto on 31 December" table under the results, marked "for your records, not entered in the
+   return" (`crypto-holdings-declaration`). Not part of Appendix 8 Part I.
+8. **Open questions** added to the registry and i18n: `crypto-rewards`, `crypto-holdings-declaration`,
+   `crypto-cost-method` (weighted average by analogy, alternative none published), `crypto-transfer-own-wallet`.
+9. **Revolut "Crypto P&L" or tax report:** like the stock P&L, its figures are never used for tax. Not read.
+
+## Files
+
+- `src/brokers/revolut/cryptoStatement.ts` (new), `src/brokers/revolut/index.ts` (register),
+  `src/brokers/revolut/fixtures/crypto-statement.csv` (made-up), `revolut.test.ts`.
+- `src/core/events.ts`: `REWARD` event type.
+- `src/tax/bg/results.ts`, `calculate.ts`, `rules.ts`: Appendix 5 rows by code; 5082; rewards; crypto holdings.
+- `src/tax/bg/openQuestions.ts` + `src/i18n/bg.ts`, `en.ts`: four new questions, labels, file help text.
+- `src/features/results/`: second Appendix 5 row, crypto holdings table, rewards in Appendix 6 if (a).
+- `src/features/check/`: transfer questions (if decision 5 is accepted).
+- `nasoki/`: optional guide page "Крипто от Revolut в ГДД" (later, separate step).
+
+## Patterns to copy
+
+- Reader structure, header detection and issues: `src/brokers/revolut/accountStatement.ts`, `shared/headers.ts`.
+- Currency-sign amounts: `src/brokers/shared/amounts.ts`.
+- Appendix 6 wiring: step 12 (`docs/plans/step-12-interest-income.md`).
+- User answers in the check step: the country questions (`step-7b-editable-country-answers.md`).
+
+## Edge cases & don'ts
+
+- Never use a crypto price from the internet; the only prices are the user's rows.
+- A sale with more coins than the holding (missing history) stops the run (existing "holdings never negative").
+  The help text tells the user to export the **full period**, because the average needs every purchase since the
+  first one.
+- Quantities can have 8+ decimals: keep them as decimal strings, never round quantities.
+- The statement has no time zone: **MAINTAINER/verify** whether times are UTC or local; until known, a row
+  within 3 hours of midnight is flagged in the explanation (Sofia date rule).
+- Fiat other than EUR, USD, GBP: stop the run (BNB rate must exist).
+- Euro-to-crypto and crypto-to-euro only touch the crypto statement; the matching cash movement in the current
+  account is ignored.
+
+## Steps
+
+0. Maintainer sends the header and `Type` values of a real export (no data). Settle decisions 5 and 6.
+1. Engine: Appendix 5 rows by code, 5082, combined tax base, tests with hand-worked examples (one gain in shares,
+   one loss in crypto, netted).
+2. Reader + made-up fixtures + tests (Buy, Sell, swap, fee on top, unknown type stops, Send stops).
+3. Rewards and transfers (per the decisions), open questions, i18n.
+4. Results UI: 5082 row, explanations, crypto holdings table; 375 px check.
+5. Maintainer checks a real export locally.
+
+## Verification
+
+- `npm run lint`, `npm run typecheck`, `npm test`.
+- Hand-worked example in tests: buy 0.5 coin for €10,000 + €15 fee, buy 0.5 for €20,000 + €30 fee, sell 0.4
+  for €18,000 − €20 fee: average cost €30,045 per coin, cost of the sale €12,018.00, sale price €17,980.00,
+  gain €5,962.00, code 5082.
+- The maintainer loads their real file locally and compares code 5082 with their own spreadsheet. No real
+  values in the repo, PR or commits.
