@@ -100,9 +100,10 @@ structure is recorded here; fixtures are made up.
   `leva-cost-rounding`); no BNB rate is needed for them. Any other currency or style stops the run.
 - **`Quantity`** has up to 8 decimals, no thousands separators seen. `Quantity × Price` matches `Value` only to
   rounding, so the reader uses **`Value`** as the gross and never recomputes it.
-- **`Fees`** is a separate amount in the same currency as `Value`; it can be `0`. Whether `Value` already
-  includes the fee was not checkable on edited values: **verify on an unedited row** (published tools say the
-  fee is on top, i.e. paid = `Value` + `Fees` on a buy, received = `Value` − `Fees` on a sell).
+- **`Fees`** is a separate amount in the same currency as `Value`; it can be `0`. **The fee is on top of
+  `Value`** (checked 16 Dec 2026 on an unedited row: `Quantity × Price` matches `Value` to the rounding of
+  `Price`, and `Fees` is a percentage of `Value`, not part of it). So a buy costs `Value` + `Fees` and a sell
+  brings `Value` − `Fees`, which is exactly BUY/SELL `gross` = `Value`, `fees` = `Fees`.
 - **`Date`** looks like `May 3, 2024, 4:05:06 PM`, with a narrow no-break space (U+202F) before AM/PM and **no
   time zone**. Parse with an explicit month-name table, never `Date.parse`.
 - **Rows are not in date order** (they appear grouped by type). The reader sorts by date, keeping file order for
@@ -190,8 +191,7 @@ structure is recorded here; fixtures are made up.
 
 ## Steps
 
-0. Done 16 Dec 2026: format checked (see above). Still open: decisions 5 and 9, and whether `Value` includes
-   the fee.
+0. Done 16 Dec 2026: format checked (see above). Still open: decisions 5 and 9, .
 1. Engine: Appendix 5 rows by code, 5082, combined tax base, tests with hand-worked examples (one gain in shares,
    one loss in crypto, netted).
 2. Reader + made-up fixtures + tests (Buy, Sell, swap, fee on top, unknown type stops, Send stops).
