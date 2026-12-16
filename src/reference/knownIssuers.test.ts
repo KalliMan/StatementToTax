@@ -26,6 +26,8 @@ describe('knownIssuers.json', () => {
     ['ACN', 'IE'],
     ['MDT', 'IE'],
     ['TSM', 'TW'],
+    ['HMC', 'JP'],
+    ['NTDOY', 'JP'],
     ['ASML', 'NL'],
     ['BABA', 'KY'],
     ['SPY', 'US'],

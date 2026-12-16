@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-14",
+  "updated": "2026-12-16",
   "issuers": {
     "A": {
       "country": "US",
@@ -193,6 +193,10 @@
       "country": "NL",
       "name": "ASML Holding"
     },
+    "ATEYY": {
+      "country": "JP",
+      "name": "Advantest"
+    },
     "ATO": {
       "country": "US",
       "name": "Atmos Energy"
@@ -317,6 +321,10 @@
       "country": "US",
       "name": "Broadridge Financial Solutions"
     },
+    "BRDCY": {
+      "country": "JP",
+      "name": "Bridgestone"
+    },
     "BRK-B": {
       "country": "US",
       "name": "Berkshire Hathaway"
@@ -352,6 +360,10 @@
     "CAH": {
       "country": "US",
       "name": "Cardinal Health"
+    },
+    "CAJPY": {
+      "country": "JP",
+      "name": "Canon"
     },
     "CARR": {
       "country": "US",
@@ -637,6 +649,10 @@
       "country": "US",
       "name": "Dollar Tree"
     },
+    "DNZOY": {
+      "country": "JP",
+      "name": "Denso"
+    },
     "DOC": {
       "country": "US",
       "name": "Healthpeak Properties"
@@ -656,6 +672,10 @@
     "DRI": {
       "country": "US",
       "name": "Darden Restaurants"
+    },
+    "DSNKY": {
+      "country": "JP",
+      "name": "Daiichi Sankyo"
     },
     "DTE": {
       "country": "US",
@@ -813,6 +833,10 @@
       "country": "US",
       "name": "Diamondback Energy"
     },
+    "FANUY": {
+      "country": "JP",
+      "name": "Fanuc"
+    },
     "FAST": {
       "country": "US",
       "name": "Fastenal"
@@ -881,6 +905,10 @@
       "country": "US",
       "name": "Fox Corporation"
     },
+    "FRCOY": {
+      "country": "JP",
+      "name": "Fast Retailing"
+    },
     "FRT": {
       "country": "US",
       "name": "Federal Realty Investment Trust"
@@ -896,6 +924,14 @@
     "FTV": {
       "country": "US",
       "name": "Fortive"
+    },
+    "FUJHY": {
+      "country": "JP",
+      "name": "Subaru"
+    },
+    "FUJIY": {
+      "country": "JP",
+      "name": "Fujifilm Holdings"
     },
     "GD": {
       "country": "US",
@@ -1017,6 +1053,10 @@
       "country": "US",
       "name": "Hilton Worldwide"
     },
+    "HMC": {
+      "country": "JP",
+      "name": "Honda Motor"
+    },
     "HON": {
       "country": "US",
       "name": "Honeywell Technologies"
@@ -1056,6 +1096,10 @@
     "HSY": {
       "country": "US",
       "name": "Hershey Company (The)"
+    },
+    "HTHIY": {
+      "country": "JP",
+      "name": "Hitachi"
     },
     "HUBB": {
       "country": "US",
@@ -1177,6 +1221,10 @@
       "country": "US",
       "name": "iShares Russell 2000 ETF"
     },
+    "IX": {
+      "country": "JP",
+      "name": "ORIX"
+    },
     "J": {
       "country": "US",
       "name": "Jacobs Solutions"
@@ -1217,6 +1265,10 @@
       "country": "US",
       "name": "JPMorgan Chase"
     },
+    "KDDIY": {
+      "country": "JP",
+      "name": "KDDI"
+    },
     "KDP": {
       "country": "US",
       "name": "Keurig Dr Pepper"
@@ -1253,6 +1305,10 @@
       "country": "US",
       "name": "Kinder Morgan"
     },
+    "KMTUY": {
+      "country": "JP",
+      "name": "Komatsu"
+    },
     "KO": {
       "country": "US",
       "name": "Coca-Cola Company (The)"
@@ -1260,6 +1316,14 @@
     "KR": {
       "country": "US",
       "name": "Kroger"
+    },
+    "KYCCF": {
+      "country": "JP",
+      "name": "Keyence"
+    },
+    "KYOCY": {
+      "country": "JP",
+      "name": "Kyocera"
     },
     "L": {
       "country": "US",
@@ -1397,9 +1461,17 @@
       "country": "CA",
       "name": "Manulife Financial"
     },
+    "MFG": {
+      "country": "JP",
+      "name": "Mizuho Financial Group"
+    },
     "MGM": {
       "country": "US",
       "name": "MGM Resorts"
+    },
+    "MITSY": {
+      "country": "JP",
+      "name": "Mitsui & Co."
     },
     "MKC": {
       "country": "US",
@@ -1433,6 +1505,10 @@
       "country": "US",
       "name": "Monolithic Power Systems"
     },
+    "MRAAY": {
+      "country": "JP",
+      "name": "Murata Manufacturing"
+    },
     "MRK": {
       "country": "US",
       "name": "Merck & Co."
@@ -1452,6 +1528,10 @@
     "MS": {
       "country": "US",
       "name": "Morgan Stanley"
+    },
+    "MSBHF": {
+      "country": "JP",
+      "name": "Mitsubishi Corporation"
     },
     "MSCI": {
       "country": "US",
@@ -1480,6 +1560,14 @@
     "MU": {
       "country": "US",
       "name": "Micron Technology"
+    },
+    "MUFG": {
+      "country": "JP",
+      "name": "Mitsubishi UFJ Financial Group"
+    },
+    "MZDAY": {
+      "country": "JP",
+      "name": "Mazda Motor"
     },
     "NBIS": {
       "country": "NL",
@@ -1517,9 +1605,17 @@
       "country": "KY",
       "name": "NIO"
     },
+    "NISA": {
+      "country": "JP",
+      "name": "Nissan Motor"
+    },
     "NKE": {
       "country": "US",
       "name": "Nike, Inc."
+    },
+    "NMR": {
+      "country": "JP",
+      "name": "Nomura Holdings"
     },
     "NOC": {
       "country": "US",
@@ -1537,6 +1633,10 @@
       "country": "US",
       "name": "NRG Energy"
     },
+    "NSANY": {
+      "country": "JP",
+      "name": "Nissan Motor"
+    },
     "NSC": {
       "country": "US",
       "name": "Norfolk Southern"
@@ -1545,9 +1645,17 @@
       "country": "US",
       "name": "NetApp"
     },
+    "NTDOY": {
+      "country": "JP",
+      "name": "Nintendo"
+    },
     "NTRS": {
       "country": "US",
       "name": "Northern Trust"
+    },
+    "NTTYY": {
+      "country": "JP",
+      "name": "Nippon Telegraph and Telephone"
     },
     "NU": {
       "country": "KY",
@@ -1605,6 +1713,10 @@
       "country": "US",
       "name": "Okta, Inc."
     },
+    "OLCLY": {
+      "country": "JP",
+      "name": "Oriental Land"
+    },
     "OMC": {
       "country": "US",
       "name": "Omnicom Group"
@@ -1652,6 +1764,10 @@
     "PCG": {
       "country": "US",
       "name": "PG&E Corporation"
+    },
+    "PCRFY": {
+      "country": "JP",
+      "name": "Panasonic Holdings"
     },
     "PDD": {
       "country": "KY",
@@ -1777,6 +1893,10 @@
       "country": "LR",
       "name": "Royal Caribbean Group"
     },
+    "RCRUY": {
+      "country": "JP",
+      "name": "Recruit Holdings"
+    },
     "RDDT": {
       "country": "US",
       "name": "Reddit"
@@ -1873,6 +1993,14 @@
       "country": "KY",
       "name": "Sea Limited"
     },
+    "SFTBY": {
+      "country": "JP",
+      "name": "SoftBank Group"
+    },
+    "SHECY": {
+      "country": "JP",
+      "name": "Shin-Etsu Chemical"
+    },
     "SHEL": {
       "country": "GB",
       "name": "Shell"
@@ -1901,9 +2029,17 @@
       "country": "US",
       "name": "iShares Silver Trust"
     },
+    "SMCAY": {
+      "country": "JP",
+      "name": "SMC Corporation"
+    },
     "SMCI": {
       "country": "US",
       "name": "Supermicro"
+    },
+    "SMFG": {
+      "country": "JP",
+      "name": "Sumitomo Mitsui Financial Group"
     },
     "SMH": {
       "country": "US",
@@ -1969,6 +2105,10 @@
       "country": "US",
       "name": "Sempra"
     },
+    "SSDOY": {
+      "country": "JP",
+      "name": "Shiseido"
+    },
     "STE": {
       "country": "IE",
       "name": "Steris"
@@ -1997,6 +2137,10 @@
       "country": "CA",
       "name": "Suncor Energy"
     },
+    "SVNDY": {
+      "country": "JP",
+      "name": "Seven & i Holdings"
+    },
     "SW": {
       "country": "IE",
       "name": "Smurfit Westrock"
@@ -2021,9 +2165,17 @@
       "country": "US",
       "name": "Sysco"
     },
+    "SZKMY": {
+      "country": "JP",
+      "name": "Suzuki Motor"
+    },
     "T": {
       "country": "US",
       "name": "AT&T"
+    },
+    "TAK": {
+      "country": "JP",
+      "name": "Takeda Pharmaceutical"
     },
     "TD": {
       "country": "CA",
@@ -2061,6 +2213,10 @@
       "country": "US",
       "name": "TKO Group Holdings"
     },
+    "TKOMY": {
+      "country": "JP",
+      "name": "Tokio Marine Holdings"
+    },
     "TLT": {
       "country": "US",
       "name": "iShares 20+ Year Treasury Bond ETF"
@@ -2076,6 +2232,10 @@
     "TMUS": {
       "country": "US",
       "name": "T-Mobile US"
+    },
+    "TOELY": {
+      "country": "JP",
+      "name": "Tokyo Electron"
     },
     "TPL": {
       "country": "US",
