@@ -81,16 +81,30 @@ export function table2Totals(result: OkCalcResult): {
   row6: Dec;
   row7: Dec;
 } {
-  const profit = dec(result.appendix5.profit.value);
-  const loss = dec(result.appendix5.loss.value);
+  // Rows 4 to 7 add the rows 508 and 5082 together: one tax base for shares and crypto.
+  const profit = dec(result.appendix5.profit.value).plus(dec(result.appendix5Crypto.profit.value));
+  const loss = dec(result.appendix5.loss.value).plus(dec(result.appendix5Crypto.loss.value));
   const row5 = Dec.max(profit.minus(loss), new Dec(0));
   const row6 = round2(row5.times('0.10'));
   const row7 = row5.minus(row6);
   return { profit, loss, row5, row6, row7 };
 }
 
-function app5Table(result: OkCalcResult, block: ResultBlock | undefined): DeclTable {
-  if (!block) throw new Error('Appendix 5 has no row');
+/** The four amount cells of a code row: the copyable fields, or blanks when that row has no sales. */
+function app5RowCells(block: ResultBlock | undefined): DeclCell[] {
+  if (!block) return [blank(), blank(), blank(), blank()];
+  return [
+    fieldCell(block, 'salePrice'),
+    fieldCell(block, 'acquisitionCost'),
+    fieldCell(block, 'profit'),
+    fieldCell(block, 'loss'),
+  ];
+}
+
+function app5Table(result: OkCalcResult, section: ResultSection): DeclTable {
+  const shareBlock = section.blocks.find((b) => b.id === 'app5');
+  const cryptoBlock = section.blocks.find((b) => b.id === 'app5c');
+  if (!shareBlock && !cryptoBlock) throw new Error('Appendix 5 has no row');
   const { profit, loss, row5, row6, row7 } = table2Totals(result);
   return {
     id: 'app5t2',
@@ -106,16 +120,9 @@ function app5Table(result: OkCalcResult, block: ResultBlock | undefined): DeclTa
     rows: [
       {
         id: 'row1',
-        cells: [
-          fixed('1'),
-          fixed('508'),
-          fieldCell(block, 'salePrice'),
-          fieldCell(block, 'acquisitionCost'),
-          fieldCell(block, 'profit'),
-          fieldCell(block, 'loss'),
-        ],
+        cells: [fixed('1'), fixed('508'), ...app5RowCells(shareBlock)],
       },
-      { id: 'row2', cells: [fixed('2'), fixed('5082'), blank(), blank(), blank(), blank()] },
+      { id: 'row2', cells: [fixed('2'), fixed('5082'), ...app5RowCells(cryptoBlock)] },
       { id: 'row3', cells: [fixed('3'), fixed('509'), blank(), blank(), blank(), blank()] },
       {
         id: 'row4',
@@ -254,7 +261,7 @@ export function buildDeclaration(result: OkCalcResult, sections: ResultSection[]
       appendixNumber: '5',
       titleKey: 'app5.title',
       subtitleKey: 'app5.subtitle',
-      tables: [app5Table(result, app5.blocks[0])],
+      tables: [app5Table(result, app5)],
     });
   }
 

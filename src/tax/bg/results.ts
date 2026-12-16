@@ -21,7 +21,7 @@ export interface FieldValue {
 }
 
 export interface Appendix5Table2 {
-  code: '508';
+  code: '508' | '5082'; // 508: shares and ETFs; 5082: crypto
   salePrice: FieldValue; // column 3
   acquisitionCost: FieldValue; // column 4
   profit: FieldValue; // column 5: sum of positive gains
@@ -47,6 +47,35 @@ export interface HoldingRow {
   costOriginal: Money; // 2 decimals
   costEur: string; // 2 decimals
   lots: LotDetail[]; // purchases of the current holding, for the explanation panel
+}
+
+/** A crypto coin held on 31 December. Information only: the return has no place for it (`crypto-holdings-declaration`). */
+export interface CryptoHoldingRow {
+  instrumentKey: string;
+  coin: string; // e.g. 'BTC'
+  quantity: string; // exact, never rounded
+  costEur: string; // 2 decimals
+  averageEur: string; // cost per coin, up to 8 decimals
+  lots: LotDetail[];
+}
+
+/** Crypto that left the holding for a wallet outside the statement. Not a sale (`crypto-transfer-out`). */
+export interface CryptoTransferOut {
+  eventId: string;
+  source: SourceRef;
+  date: string;
+  coin: string;
+  quantity: string;
+  costEur: string; // the cost that left with the coins, 2 decimals
+}
+
+/** Crypto received for nothing (staking, learn rewards): enters the holding at cost 0 (`crypto-rewards`). */
+export interface CryptoReward {
+  eventId: string;
+  source: SourceRef;
+  date: string;
+  coin: string;
+  quantity: string;
 }
 
 export interface DividendItem {
@@ -129,9 +158,13 @@ export type CalcResult =
       taxYear: number;
       options: CalcOptions;
       issues: Issue[]; // warnings only
-      appendix5: Appendix5Table2;
+      appendix5: Appendix5Table2; // code 508: sales of shares and ETFs
+      appendix5Crypto: Appendix5Table2; // code 5082: sales of crypto
       sales: SaleDetail[];
       appendix8Part1: HoldingRow[];
+      cryptoHoldings: CryptoHoldingRow[];
+      cryptoTransfersOut: CryptoTransferOut[]; // in the tax year
+      cryptoRewards: CryptoReward[]; // in the tax year
       appendix8Part3: DividendRow[];
       appendix6: Appendix6Interest;
       appendix9Part2: InterestCreditRow[];

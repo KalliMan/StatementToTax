@@ -8,6 +8,7 @@ import { downloadText } from '../../lib/download';
 import { DeclarationView } from './declaration/DeclarationView';
 import { BeforeYouStart } from './BeforeYouStart';
 import { ChosenCountries } from './ChosenCountries';
+import { CryptoSummary } from './CryptoSummary';
 import { csvDownload } from './exportCsv';
 import { ExplainPanel } from './ExplainPanel';
 import { FormMirror } from './FormMirror';
@@ -85,6 +86,7 @@ export function ResultsStep() {
           ) : section ? (
             <FormMirror section={section} />
           ) : null}
+          <CryptoSummary result={result} />
           <OpenQuestionsPanel result={result} />
         </div>
         {view === 'fields' ? <ExplainPanel result={result} field={selected} /> : null}

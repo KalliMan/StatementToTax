@@ -47,20 +47,25 @@ const text = (id: string, labelKey: FieldLabelKey, value: string): ResultField =
 
 /** Turns the engine's result into the rows and fields of the NAP form. */
 export function buildSections(result: OkCalcResult): ResultSection[] {
-  const a5 = result.appendix5;
+  // Appendix 5, Table 2: row code 508 (shares, ETFs) and row code 5082 (crypto). Each row only when it has sales,
+  // except that a result without any sale keeps the empty 508 row.
+  const isCryptoSale = (instrument: { kind?: string }): boolean => instrument.kind === 'crypto';
+  const cryptoSales = result.sales.filter((sale) => isCryptoSale(sale.instrument)).length;
+  const row5 = (table: OkCalcResult['appendix5'], idPrefix: string): ResultBlock => ({
+    id: idPrefix,
+    titleParams: { code: table.code },
+    fields: [
+      amount(`${idPrefix}.salePrice`, 'salePrice', table.salePrice.value),
+      amount(`${idPrefix}.acquisitionCost`, 'acquisitionCost', table.acquisitionCost.value),
+      amount(`${idPrefix}.profit`, 'profit', table.profit.value),
+      amount(`${idPrefix}.loss`, 'loss', table.loss.value),
+    ],
+  });
   const app5: ResultSection = {
     id: 'app5',
     blocks: [
-      {
-        id: 'app5',
-        titleParams: { code: a5.code },
-        fields: [
-          amount('app5.salePrice', 'salePrice', a5.salePrice.value),
-          amount('app5.acquisitionCost', 'acquisitionCost', a5.acquisitionCost.value),
-          amount('app5.profit', 'profit', a5.profit.value),
-          amount('app5.loss', 'loss', a5.loss.value),
-        ],
-      },
+      ...(result.sales.length - cryptoSales > 0 || cryptoSales === 0 ? [row5(result.appendix5, 'app5')] : []),
+      ...(cryptoSales > 0 ? [row5(result.appendix5Crypto, 'app5c')] : []),
     ],
   };
 

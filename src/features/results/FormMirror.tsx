@@ -12,7 +12,7 @@ export function FormMirror({ section }: { section: ResultSection }) {
   const { state } = useWizardContext();
   const { toggleCopy, copyFailed, showExplanation, selectField } = useFieldActions();
   const { headings } = m.results;
-  const code = section.blocks[0]?.titleParams.code ?? '';
+  const code = section.blocks.map((block) => block.titleParams.code).join(', ');
 
   const heading = {
     app5: [headings.app5, format(headings.app5Sub, { code })],

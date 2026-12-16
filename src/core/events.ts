@@ -30,7 +30,9 @@ export type EventType =
   | 'TRANSFER_OUT'
   | 'INTERNAL_TRANSFER'
   | 'CASH'
-  | 'CORPORATE_ACTION';
+  | 'CORPORATE_ACTION'
+  | 'REWARD' // crypto received for nothing (staking, learn): quantity only, enters the holding at cost 0
+  | 'TOKEN_MIGRATION'; // crypto: the holding of `instrument` moves to `migrateTo` with its cost, no sale
 
 export interface SourceRef {
   broker: string;
@@ -57,6 +59,7 @@ export interface BrokerEvent {
   quantityAfter?: string; // SPLIT
   splitRatio?: { from: string; to: string }; // SPLIT: `from` old shares become `to` new shares
   interestKind?: InterestKind; // INTEREST: required in the tax year; `instrument` names the payer, not a security
+  migrateTo?: { instrument: Instrument; quantity: string }; // TOKEN_MIGRATION: the new coin and how much of it
   needsReview?: string; // reason code; any value blocks the calculation
 }
 

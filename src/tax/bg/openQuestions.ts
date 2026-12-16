@@ -9,7 +9,12 @@ export type OpenQuestionId =
   | 'revolut-dividend-gross'
   | 'broker-interest-taxable'
   | 'lending-interest-code'
-  | 'interest-credit-cap';
+  | 'interest-credit-cap'
+  | 'crypto-rewards'
+  | 'crypto-holdings-declaration'
+  | 'crypto-cost-method'
+  | 'crypto-transfer-out'
+  | 'crypto-token-migration';
 
 export interface OpenQuestion {
   id: OpenQuestionId;
@@ -37,6 +42,20 @@ export const openQuestions: readonly OpenQuestion[] = [
   },
   { id: 'lending-interest-code', defaultOption: 'code-603', options: ['code-603', 'code-606'] },
   { id: 'interest-credit-cap', defaultOption: 'bulgarian-tax', options: ['bulgarian-tax', 'treaty-rate'] },
+  // Crypto (step 13)
+  {
+    id: 'crypto-rewards',
+    defaultOption: 'zero-cost-taxed-on-sale',
+    options: ['zero-cost-taxed-on-sale', 'income-on-receipt'],
+  },
+  { id: 'crypto-holdings-declaration', defaultOption: 'not-declared', options: ['not-declared'] },
+  {
+    id: 'crypto-cost-method',
+    defaultOption: 'weighted-average-by-analogy',
+    options: ['weighted-average-by-analogy'],
+  },
+  { id: 'crypto-transfer-out', defaultOption: 'own-wallet-no-sale', options: ['own-wallet-no-sale'] },
+  { id: 'crypto-token-migration', defaultOption: 'rename', options: ['rename', 'swap'] },
 ];
 
 export type LevaCostRounding = 'bgn-per-lot' | 'eur-per-lot' | 'none';

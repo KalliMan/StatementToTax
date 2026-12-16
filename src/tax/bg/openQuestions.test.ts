@@ -42,6 +42,8 @@ describe('open questions registry', () => {
       'revolut-dividend-mismatch': ['date', 'pnlNet', 'statementNet', 'symbol'],
       'revolut-tax-correction': ['amount', 'symbol'],
       'revolut-statement-may-be-partial': ['date'],
+      'revolut-crypto-transfer-in': ['coin', 'date', 'quantity'],
+      'revolut-crypto-time-near-midnight': ['date', 'time'],
       'etrade-gl-collapsed': ['file'],
       'etrade-gl-missing': [],
       'etrade-benefit-history-missing': [],

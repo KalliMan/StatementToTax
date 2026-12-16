@@ -27,6 +27,8 @@ export type IssueCode =
   | 'revolut-dividend-mismatch'
   | 'revolut-tax-correction'
   | 'revolut-statement-may-be-partial'
+  | 'revolut-crypto-transfer-in'
+  | 'revolut-crypto-time-near-midnight'
   | 'etrade-gl-collapsed'
   | 'etrade-gl-missing'
   | 'etrade-benefit-history-missing'

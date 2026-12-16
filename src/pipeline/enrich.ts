@@ -137,6 +137,7 @@ export function instrumentsNeedingCountry(
       isin: merged.isin ?? instrument.isin,
       name: merged.name ?? instrument.name,
       country: merged.country ?? instrument.country,
+      kind: merged.kind ?? instrument.kind,
     });
     const quantity = quantities.get(key) ?? new Dec(0);
     if (event.type === 'BUY' || event.type === 'VEST' || event.type === 'ESPP_PURCHASE') {
@@ -170,7 +171,8 @@ export function instrumentsNeedingCountry(
   const missing: MissingCountry[] = [];
   for (const key of needed) {
     const instrument = instruments.get(key);
-    if (!instrument || instrument.country !== undefined) continue;
+    // Crypto has no issuer and no country: Appendix 5 and the crypto table do not need one.
+    if (!instrument || instrument.country !== undefined || instrument.kind === 'crypto') continue;
     const entry: MissingCountry = { symbol: instrument.symbol };
     if (instrument.isin !== undefined) entry.isin = instrument.isin;
     if (instrument.name !== undefined) entry.name = instrument.name;

@@ -17,7 +17,7 @@ export function OpenQuestionsPanel({ result }: { result: OkCalcResult }) {
       </h2>
       <ul className="open-questions-list">
         {result.openQuestionsUsed.map((use) => (
-          <li key={use.id} className="open-question">
+          <li key={`${use.id}|${use.option}`} className="open-question">
             <h3 className="open-question-title">{m.openQuestions[use.id].title}</h3>
             <p>{m.openQuestions[use.id].explanation}</p>
             <p className="open-question-choice">

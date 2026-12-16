@@ -3,7 +3,7 @@ import type { Messages } from '../../i18n/bg';
 import { Dec } from '../../core/decimal';
 import type { Conversion } from '../../tax/bg/conversion';
 import { EUR_BGN } from '../../tax/bg/rules';
-import type { SourceRef } from '../../core/events';
+import type { Instrument, SourceRef } from '../../core/events';
 import type {
   DividendRow,
   HoldingRow,
@@ -90,6 +90,9 @@ function conversionLines(c: Conversion): ExplainLine[] {
   return []; // euro in 2026 or later: nothing to convert
 }
 
+/** What the user knows a coin or share as: a crypto instrument's symbol carries an internal prefix. */
+const symbolOf = (i: Instrument): string => (i.kind === 'crypto' ? (i.name ?? i.symbol) : i.symbol);
+
 const isPositive = (value: string): boolean => new Dec(value).gt(0);
 const isNegative = (value: string): boolean => new Dec(value).lt(0);
 
@@ -97,7 +100,7 @@ function saleProceedsLines(sale: SaleDetail): ExplainLine[] {
   return [
     line('saleProceeds', {
       date: sale.date,
-      symbol: sale.instrument.symbol,
+      symbol: symbolOf(sale.instrument),
       quantity: sale.quantity,
     }),
     ...sale.salePrice.conversions.flatMap(conversionLines),
@@ -108,7 +111,7 @@ function saleProceedsLines(sale: SaleDetail): ExplainLine[] {
 function saleCostLines(sale: SaleDetail): ExplainLine[] {
   return [
     line('saleCost', {
-      symbol: sale.instrument.symbol,
+      symbol: symbolOf(sale.instrument),
       quantity: sale.quantity,
       average: sale.cost.averageEurPerShareBefore,
       cost: sale.cost.eur,
@@ -119,26 +122,23 @@ function saleCostLines(sale: SaleDetail): ExplainLine[] {
 
 function saleGainLines(sale: SaleDetail): ExplainLine[] {
   return [
-    line('saleGain', { date: sale.date, symbol: sale.instrument.symbol, gain: sale.gain }),
+    line('saleGain', { date: sale.date, symbol: symbolOf(sale.instrument), gain: sale.gain }),
     sourceLine(sale.source),
   ];
 }
 
-function appendix5Lines(result: OkCalcResult, field: string): ExplainLine[] {
+function appendix5Lines(sales: SaleDetail[], field: string): ExplainLine[] {
   switch (field) {
     case 'salePrice':
-      return [
-        line('salesCount', { count: String(result.sales.length) }),
-        ...result.sales.flatMap(saleProceedsLines),
-      ];
+      return [line('salesCount', { count: String(sales.length) }), ...sales.flatMap(saleProceedsLines)];
     case 'acquisitionCost':
-      return result.sales.flatMap(saleCostLines);
+      return sales.flatMap(saleCostLines);
     case 'profit': {
-      const gains = result.sales.filter((s) => isPositive(s.gain));
+      const gains = sales.filter((s) => isPositive(s.gain));
       return [line('gainsCount', { count: String(gains.length) }), ...gains.flatMap(saleGainLines)];
     }
     case 'loss': {
-      const losses = result.sales.filter((s) => isNegative(s.gain));
+      const losses = sales.filter((s) => isNegative(s.gain));
       return [line('lossesCount', { count: String(losses.length) }), ...losses.flatMap(saleGainLines)];
     }
     default:
@@ -269,7 +269,16 @@ export function explainField(
   fieldId: string,
   options: ExplainOptions = {},
 ): ExplainLine[] {
-  if (fieldId.startsWith('app5.')) return appendix5Lines(result, fieldId.slice('app5.'.length));
+  const isCrypto = (sale: SaleDetail): boolean => sale.instrument.kind === 'crypto';
+  if (fieldId.startsWith('app5.')) {
+    return appendix5Lines(
+      result.sales.filter((sale) => !isCrypto(sale)),
+      fieldId.slice('app5.'.length),
+    );
+  }
+  if (fieldId.startsWith('app5c.')) {
+    return appendix5Lines(result.sales.filter(isCrypto), fieldId.slice('app5c.'.length));
+  }
   if (fieldId.startsWith('app6.')) return appendix6Lines(result, fieldId.slice(fieldId.lastIndexOf('.') + 1));
   const row = splitRowId(fieldId);
   if (row === null) return [];
