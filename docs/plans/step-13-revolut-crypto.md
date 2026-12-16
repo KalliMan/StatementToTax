@@ -45,7 +45,7 @@ found. Re-check against the official 2026 return template when NAP publishes it 
   - (a) income when received, 10% of the gross euro value, Appendix 6 (code 606 "other income" for staking and
     airdrops); that value becomes the coin's cost (FinOro).
   - (b) not income when received; the coins enter with cost 0 and are taxed only when sold (Tax Monkey).
-  → new open question `crypto-rewards`.
+    → new open question `crypto-rewards`.
 - **Holdings on 31 December:** both advisers say crypto holdings are **not declared** in the annual return
   today. Appendix 8 Part I is for shares and units in foreign entities, and crypto is not that. What changes in
   2026 is the **reporting by the provider**: under DAC8 (Directive (EU) 2023/2226), from 1 January 2026
@@ -68,7 +68,7 @@ Published by open-source tools (not yet checked against a real file):
   is named. Known `Type` values include `Buy`, `Sell`, `Send` (and, per users, receive, staking and reward
   rows; exact spellings unknown). Source: cgt-calc/capital-gains-calculator PR 1316.
 - An older format (account-statement style, `Type, Product, Started Date, Completed Date, Description, Amount,
-  Currency, Fiat amount, ...`) existed before 2025. Whether Revolut still produces it is unknown.
+Currency, Fiat amount, ...`) existed before 2025. Whether Revolut still produces it is unknown.
 
 **MAINTAINER:** before implementation, export your own crypto statement and tell us **only the header line and
 the distinct `Type` values** (no amounts, dates or coins). The reader is designed from that, and fixtures are
@@ -83,15 +83,15 @@ made up.
    needs none). The same coin from another future reader (Binance, Kraken) uses the same key so the weighted
    average spans all of them.
 3. **Row mapping:**
-   | Revolut `Type` | Event | Notes |
-   |---|---|---|
-   | `Buy` | BUY | gross = `Value`, fees = `Fees` |
-   | `Sell` | SELL | gross = `Value`, fees = `Fees` |
+   | Revolut `Type`                                | Event                                             | Notes                                                                          |
+   | --------------------------------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------ |
+   | `Buy`                                         | BUY                                               | gross = `Value`, fees = `Fees`                                                 |
+   | `Sell`                                        | SELL                                              | gross = `Value`, fees = `Fees`                                                 |
    | swap/exchange (if the file has it as one row) | SELL of the coin given + BUY of the coin received | both valued at the fiat `Value` of the row; if the file has two rows, map each |
-   | `Send` | stop, unless the user answers | see 5 |
-   | receive / deposit | stop, unless the user answers | see 5 |
-   | staking, reward, Learn | `REWARD` (new event type) | see 6 |
-   | anything else | stop the run | row number and the `Type` text |
+   | `Send`                                        | stop, unless the user answers                     | see 5                                                                          |
+   | receive / deposit                             | stop, unless the user answers                     | see 5                                                                          |
+   | staking, reward, Learn                        | `REWARD` (new event type)                         | see 6                                                                          |
+   | anything else                                 | stop the run                                      | row number and the `Type` text                                                 |
 4. **Engine:** `kind: 'crypto'` sales go to a **second Appendix 5 row, code 5082**; everything else stays on 508.
    `Appendix5Table2` becomes a list of rows (`code: '508' | '5082'`). The taxable base sums both rows. Weighted
    average, conversion and explanations are reused unchanged.
