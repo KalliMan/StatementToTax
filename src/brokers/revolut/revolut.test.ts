@@ -470,13 +470,24 @@ describe('Revolut crypto statement', () => {
     ]);
   });
 
-  it('warns about a row close to midnight, because the file has no time zone', () => {
+  it('does not warn about a late-evening euro row that stays in the same tax year', () => {
     const text = `${HEADER}\nBTC,Buy,1,€1.00,€1.00,0,"Feb 10, 2026, 11:30:00${NB}PM"\n`;
+    expect(cryptoRead(text).issues).toEqual([]);
+  });
+
+  it('warns once, for the whole file, when the time zone would change the tax year', () => {
+    const t = (day: string) => `"Dec ${day}, 2026, 11:30:00${NB}PM"`;
+    const text = `${HEADER}\nBTC,Buy,1,€1.00,€1.00,0,${t('31')}\nBTC,Buy,1,€1.00,€1.00,0,${t('31')}\nBTC,Buy,1,€1.00,€1.00,0,${t('30')}\n`;
     const result = cryptoRead(text);
     expect(blocking(result)).toEqual([]);
-    expect(result.issues.map((i) => [i.severity, i.code, i.params.time])).toEqual([
-      ['warning', 'revolut-crypto-time-near-midnight', '23:30:00'],
+    expect(result.issues.map((i) => [i.severity, i.code, i.source?.row, i.params.count])).toEqual([
+      ['warning', 'revolut-crypto-time-near-midnight', 2, '2'],
     ]);
+  });
+
+  it('warns when a foreign-currency row could fall on another day, so another BNB rate', () => {
+    const text = `${HEADER}\nBTC,Buy,1,$1.00,$1.00,0,"Feb 10, 2026, 11:30:00${NB}PM"\n`;
+    expect(cryptoRead(text).issues.map((i) => i.code)).toEqual(['revolut-crypto-time-near-midnight']);
   });
 
   it('refuses a changed header', () => {

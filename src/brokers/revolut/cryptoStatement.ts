@@ -1,3 +1,4 @@
+import { sofiaDate, yearOf } from '../../core/dates';
 import { dec } from '../../core/decimal';
 import type { BrokerEvent, Instrument, Money } from '../../core/events';
 import type { Issue } from '../../core/issues';
@@ -28,15 +29,13 @@ const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', '
 const CURRENCY_MARKS: Record<string, string> = { '€': 'EUR', $: 'USD', '£': 'GBP' };
 const SUPPORTED_CURRENCIES = ['EUR', 'BGN', 'USD', 'GBP'];
 
-/** A row within this many hours of midnight may fall on the neighbouring Sofia day (the file has no time zone). */
-const NEAR_MIDNIGHT_HOURS = 3;
 /** A buy and a sell in the same second are a possible token migration when their values differ by at most this. */
 const MIGRATION_VALUE_TOLERANCE = '0.01';
 
 interface CryptoTime {
   iso: string; // read as UTC
   clock: string; // 'HH:MM:SS'
-  nearMidnight: boolean;
+  writtenDate: string; // the date as written in the file
 }
 
 /**
@@ -68,7 +67,7 @@ export function parseCryptoDate(text: string): CryptoTime | null {
   return {
     iso: `${date}T${clock}Z`,
     clock,
-    nearMidnight: hour < NEAR_MIDNIGHT_HOURS || hour >= 24 - NEAR_MIDNIGHT_HOURS,
+    writtenDate: date,
   };
 }
 
@@ -164,6 +163,7 @@ export function readCryptoStatement(file: DetectedFile): CryptoStatementResult {
     kind: 'crypto',
   });
   const events: BrokerEvent[] = [];
+  const ambiguous: ParsedRow[] = [];
   const base = (r: ParsedRow, type: BrokerEvent['type']): BrokerEvent => ({
     id: `${BROKER}:${file.name}:${r.line}`,
     source: { broker: BROKER, file: file.name, row: r.line },
@@ -174,13 +174,12 @@ export function readCryptoStatement(file: DetectedFile): CryptoStatementResult {
   });
 
   for (const r of parsed) {
-    if (r.time.nearMidnight) {
-      issues.push({
-        severity: 'warning',
-        code: 'revolut-crypto-time-near-midnight',
-        source: { broker: BROKER, file: file.name, row: r.line },
-        params: { date: r.time.iso.slice(0, 10), time: r.time.clock },
-      });
+    // The file has no time zone: read as UTC, but it may already be local time. That only matters when the other
+    // reading gives another tax year, or another BNB rate (a foreign currency; euro and leva have a fixed rate).
+    const sofia = sofiaDate(r.time.iso);
+    const foreign = r.value !== undefined && r.value.currency !== 'EUR' && r.value.currency !== 'BGN';
+    if (sofia !== r.time.writtenDate && (yearOf(sofia) !== yearOf(r.time.writtenDate) || foreign)) {
+      ambiguous.push(r);
     }
     switch (r.type) {
       case 'Buy':
@@ -213,6 +212,17 @@ export function readCryptoStatement(file: DetectedFile): CryptoStatementResult {
       default:
         issues.push(rowIssue(BROKER, 'unknown-row-type', file.name, r.line, { type: r.type || '-' }));
     }
+  }
+
+  // One notice for the whole file, naming the first row.
+  const [first] = ambiguous;
+  if (first) {
+    issues.push({
+      severity: 'warning',
+      code: 'revolut-crypto-time-near-midnight',
+      source: { broker: BROKER, file: file.name, row: first.line },
+      params: { count: String(ambiguous.length), date: first.time.writtenDate, time: first.time.clock },
+    });
   }
 
   return {

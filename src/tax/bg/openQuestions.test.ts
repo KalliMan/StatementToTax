@@ -43,7 +43,7 @@ describe('open questions registry', () => {
       'revolut-tax-correction': ['amount', 'symbol'],
       'revolut-statement-may-be-partial': ['date'],
       'revolut-crypto-transfer-in': ['coin', 'date', 'quantity'],
-      'revolut-crypto-time-near-midnight': ['date', 'time'],
+      'revolut-crypto-time-near-midnight': ['count', 'date', 'time'],
       'etrade-gl-collapsed': ['file'],
       'etrade-gl-missing': [],
       'etrade-benefit-history-missing': [],
