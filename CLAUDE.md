@@ -144,6 +144,8 @@ stop the run) → enrich (ISIN, country, Sofia date) → tax module → results 
    `docs/plans/step-11-trading212-ibkr-readers.md`. To be checked against real exports locally by the maintainer.
 7. Revolut crypto account statement (CSV) → Appendix 5, Table 2, code 5082; crypto held on 31 December shown
    as information; see `docs/plans/step-13-revolut-crypto.md`.
+8. Binance and KuCoin crypto exports (coin-to-coin trades, fees in another coin, transfers between exchanges),
+   same code 5082; see `docs/plans/step-14-binance-kucoin-crypto.md` (draft, awaiting the maintainer's decisions).
 
 ## Reference material (the maintainer's private Claude artifacts)
 
