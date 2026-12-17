@@ -1,7 +1,7 @@
 # Step 14: Crypto from Binance and KuCoin
 
-Status: **draft for the maintainer's review** (17 Dec 2026). No code yet. Two decisions are the maintainer's (marked
-**DECIDE**); the formats must be checked against the maintainer's own exports before the readers are written
+Status: **draft for the maintainer's review** (17 Dec 2026). No code yet. Decision 4 settled by the maintainer
+(17 Dec 2026); the formats must be checked against the maintainer's own exports before the readers are written
 (marked **VERIFY**), exactly as step 13 did for Revolut.
 
 ## Goal
@@ -100,7 +100,7 @@ this plan; fixtures stay made up.
    the weighted average, following decision 4. The engine refuses a crypto-priced amount it cannot value (blocking
    issue naming file and row), so nothing reaches Appendix 5 without a euro value.
 
-4. **DECIDE: euro value of a coin-to-coin trade.** The law says the value of the coin received (чл. 33, ал. 5–6); the
+4. **Euro value of a coin-to-coin trade** (decided by the maintainer 17 Dec 2026). The law says the value of the coin received (чл. 33, ал. 5–6); the
    file only gives quantities. Step 13's rule is "never use a crypto price from anywhere except the user's file".
    Proposed default (`crypto-trade-value`, new open question):
    - **(a) Quote is a fiat currency:** use it, BNB rate of the Sofia date. No question.
@@ -118,8 +118,8 @@ this plan; fixtures stay made up.
    - **Use the exchange's own USDT valuation** where the file has one (KuCoin's USDT volume column, if step 0
      confirms it). Still the user's file, still a broker figure. Binance has no such column.
 
-   **Recommendation:** (a) + (b) + (c) for v1, and add the KuCoin USDT column as a pre-filled suggestion in (c) if
-   it exists. Revisit a price file only if users report many (c) questions.
+   **Decided:** (a) + (b) + (c). The KuCoin USDT column is not used, not even as a suggestion. Revisit a price
+   file only if users report many (c) questions.
 
 5. **Fees.**
    - Fee in the coin received (buy BTC, fee in BTC): the user received less; quantity is net, cost is the full
@@ -213,8 +213,8 @@ this plan; fixtures stay made up.
 
 ## Edge cases & don'ts
 
-- Never fetch a price. Never use Binance's or KuCoin's own euro or P&L figures as the tax value (decision 4 allows a
-  KuCoin USDT column only as a pre-filled suggestion the user confirms).
+- Never fetch a price. Never use Binance's or KuCoin's own euro or P&L figures as the tax value (not even KuCoin's USDT
+  column, decision 4).
 - Never split an ambiguous same-second group by guessing (decision 10).
 - A sale with more coins than the pool holds stops the run, with the hint to load every exchange and wallet file
   and the full history (average cost needs all of it).
@@ -230,7 +230,7 @@ this plan; fixtures stay made up.
 
 0. **Maintainer:** export Binance Transaction History (CSV) and the five KuCoin CSVs for all available periods,
    check them locally, and record only the structure here (headers, operation names seen, number and date style,
-   time zone line, whether Binance card purchases and dust rows carry a fiat or BNB amount). Confirm decision 4.
+   time zone line, whether Binance card purchases and dust rows carry a fiat or BNB amount).
 1. Engine: `tradeId`, `Money.asset`, `valueCryptoAmounts` with (a) and (b), fee-coin and network-fee rules, new open
    questions; hand-worked tests (below).
 2. Crypto opening balances in manual entry (decision 9).
