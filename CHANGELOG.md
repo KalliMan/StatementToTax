@@ -12,6 +12,7 @@ has a written plan in [`docs/plans/`](docs/plans).
 - Only the text you type is sent. The form has no file field and cannot see the files loaded into the tool, and
   only this page is allowed to send anything: the tool page still cannot connect outside the site.
 - The "Пишете ни" links in the footers now open this page. The email address is still shown there.
+- When the message server cannot be reached, the form now says so instead of reporting that you are offline.
 
 ### More country suggestions for Japanese shares
 

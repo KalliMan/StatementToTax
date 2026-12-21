@@ -783,6 +783,8 @@ export const en: Messages = {
     sendErrors: {
       offline:
         'There is no internet connection. The message was not sent; your text is still in the field, try again when you are online.',
+      unreachable:
+        'The message server is not answering. The message was not sent; your text is still in the field. Try again shortly or email us at the address below.',
       invalid: 'The message was not accepted. Check the fields and try again.',
       'too-large': 'The message is too long. Shorten it and try again.',
       forbidden: 'The server did not accept the message. Please email us at the address below.',

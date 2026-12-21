@@ -5,8 +5,12 @@ import type {
 } from '../../../workers/contact/src/contract';
 import { CONTACT_API_URL } from '../../lib/links';
 
-/** Why sending failed, as the page explains it: the Worker's own reasons, plus no connection at all. */
-export type SendFailure = ContactErrorCode | 'offline';
+/**
+ * Why sending failed, as the page explains it: the Worker's own reasons, plus two that happen before it answers.
+ * `offline`: the device has no network. `unreachable`: the device is online but the Worker did not answer (not
+ * deployed, DNS, blocked by an extension or a network filter).
+ */
+export type SendFailure = ContactErrorCode | 'offline' | 'unreachable';
 
 function isContactResponse(value: unknown): value is ContactResponse {
   return typeof value === 'object' && value !== null && typeof (value as { ok?: unknown }).ok === 'boolean';
@@ -27,7 +31,8 @@ export async function sendContactMessage(request: ContactRequest): Promise<SendF
       referrerPolicy: 'no-referrer',
     });
   } catch {
-    return 'offline';
+    // fetch gives the same TypeError for every network failure; navigator.onLine tells "no network" apart.
+    return navigator.onLine ? 'unreachable' : 'offline';
   }
   let body: unknown;
   try {
