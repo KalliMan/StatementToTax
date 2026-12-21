@@ -5,6 +5,13 @@ has a written plan in [`docs/plans/`](docs/plans).
 
 ## December 2026
 
+### Crypto from KuCoin (demo)
+
+- Reads KuCoin's exports (spot orders, convert orders, deposits, withdrawals and Earn profit, CSV), with the time
+  zone taken from each file's header. Marked "Демо" until checked against real exports.
+- Uses the same rules as Binance: one average cost per coin across every exchange, stablecoins at par, fees in KCS
+  at their average cost, and moves between KuCoin and other loaded exchanges are not sales.
+
 ### Crypto from Binance (demo)
 
 - Reads Binance's Transaction History (CSV). It is marked "Демо" until it is checked against a real export.

@@ -24,6 +24,14 @@ export const bg = {
       'Вътрешното прехвърляне на {coin} в {time} (UTC) между сметките в Binance (Spot, Funding, Earn) не се изравнява до нула. Изчислението е спряно; проверете дали файлът е пълен.',
     'binance-duplicate-rows':
       '{count} реда се срещат в повече от един файл на Binance (застъпващи се периоди) и са преброени веднъж.',
+    'kucoin-file-not-supported':
+      'Файлът {file} е от KuCoin, но е за маржин или фючърси, които не се поддържат. Изчислението е спряно.',
+    'kucoin-time-zone-missing':
+      'Колоната „{column}“ във файла на KuCoin няма часова зона. Изтеглете файла отново; KuCoin записва избраната зона в заглавието, например „Time(UTC+02:00)“.',
+    'kucoin-status':
+      'Непознато състояние „{status}“ на ред от KuCoin. Изчислението е спряно, за да не се преброи незавършена операция.',
+    'kucoin-duplicate-conflict':
+      'Операция {id} се среща в два файла на KuCoin с различно съдържание. Изчислението е спряно; изтеглете файловете отново.',
     'unsupported-tax-year':
       'Данъчна година {year} не се поддържа. Версията поддържа само данъчна година 2026.',
     'unsupported-event-type':
@@ -281,7 +289,17 @@ export const bg = {
         'Не отваряйте и не редактирайте файловете преди качване.',
       ],
     },
-
+    kucoin: {
+      name: 'KuCoin',
+      files: 'Поръчки, конвертиране, депозити, тегления и Earn (CSV), крипто',
+      howTo: [
+        'Само от сайта на KuCoin (не от приложението): Orders → Export.',
+        'Изтеглете поотделно: Spot Orders → Filled Orders, Convert Orders, Deposit History, Withdrawal History и Earn → Profit History. Формат CSV, часова зона UTC+02:00 или UTC (всяка зона работи).',
+        'Един файл обхваща най-много година: изтеглете всяка година от първата ви покупка. Готовите файлове са в Recent Exports.',
+        'Ако KuCoin вече няма най-старите години, въведете наличното към първия ден на файловете през „Ръчно въвеждане → Покупка“ с вид „Крипто“.',
+        'Не отваряйте и не редактирайте файловете преди качване.',
+      ],
+    },
     revolut: {
       name: 'Revolut',
       files: 'Извлечение по сметка (CSV), Печалба и загуба (CSV) и крипто извлечение (CSV)',
@@ -889,6 +907,12 @@ export const bg = {
   },
   fileKinds: {
     'transaction-history': 'История на транзакциите (Binance)',
+    'spot-orders': 'Spot поръчки (KuCoin)',
+    'convert-orders': 'Конвертиране (KuCoin)',
+    deposits: 'Депозити (KuCoin)',
+    withdrawals: 'Тегления (KuCoin)',
+    'earn-profit': 'Earn доходи (KuCoin)',
+    unsupported: 'Неподдържан файл',
     'account-statement': 'Извлечение по сметка',
     'pnl-statement': 'Печалба и загуба',
     'benefit-history': 'Benefit History',
