@@ -24,6 +24,7 @@ const MESSAGE = 'Имам въпрос за курса на БНБ в събот
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 describe('ContactPage', () => {
@@ -68,20 +69,27 @@ describe('ContactPage', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it('keeps the text and explains when there is no connection', async () => {
-    const user = userEvent.setup();
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async () => Promise.reject(new TypeError('Failed to fetch'))),
-    );
-    renderPage();
+  it.each([
+    [false, bg.contact.sendErrors.offline],
+    [true, bg.contact.sendErrors.unreachable],
+  ])(
+    'keeps the text when fetch fails (online: %s) and says whether the network or the server is missing',
+    async (online, text) => {
+      const user = userEvent.setup();
+      vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(online);
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(async () => Promise.reject(new TypeError('Failed to fetch'))),
+      );
+      renderPage();
 
-    await user.type(screen.getByLabelText(bg.contact.messageLabel), MESSAGE);
-    await user.click(screen.getByRole('button', { name: bg.contact.submit }));
+      await user.type(screen.getByLabelText(bg.contact.messageLabel), MESSAGE);
+      await user.click(screen.getByRole('button', { name: bg.contact.submit }));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(bg.contact.sendErrors.offline);
-    expect(screen.getByLabelText(bg.contact.messageLabel)).toHaveValue(MESSAGE);
-  });
+      expect(await screen.findByRole('alert')).toHaveTextContent(text);
+      expect(screen.getByLabelText(bg.contact.messageLabel)).toHaveValue(MESSAGE);
+    },
+  );
 
   it("shows the Worker's reason when it refuses the message", async () => {
     const user = userEvent.setup();
