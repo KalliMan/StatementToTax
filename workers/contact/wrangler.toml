@@ -1,0 +1,31 @@
+# The contact Worker: receives the contact form of statementtotax.com/kontakt/ and emails it to the maintainer.
+# Deploy by hand from this folder: see README.md. The site itself stays on GitHub Pages.
+name = "statementtotax-contact"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+# The Worker answers at api.statementtotax.com/contact. Cloudflare creates the DNS record and certificate.
+routes = [{ pattern = "api.statementtotax.com", custom_domain = true }]
+
+# No logs of requests are kept by Cloudflare's Workers Logs. handler.ts never logs the message anyway.
+[observability]
+enabled = false
+
+[vars]
+ALLOWED_ORIGINS = "https://statementtotax.com"
+CONTACT_FROM = "formular@statementtotax.com"
+# CONTACT_TO (the inbox the messages go to) is a secret: npx wrangler secret put CONTACT_TO
+
+# Email Routing send binding: sends only to verified destination addresses of the Cloudflare account.
+[[send_email]]
+name = "SEND_EMAIL"
+
+# At most 5 messages a minute from one IP address, per Cloudflare location.
+[[ratelimits]]
+name = "LIMITER"
+namespace_id = "1601"
+
+  [ratelimits.simple]
+  limit = 5
+  period = 60
