@@ -46,7 +46,7 @@ export function bodyFor(request: ContactRequest): string {
     request.message.trim(),
     '',
     '--',
-    'Изпратено от формуляра на statementtotax.com/kontakt/',
+    'Изпратено от формуляра на statementtotax.com/contact/',
   ];
   return lines.join('\n');
 }

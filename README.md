@@ -48,7 +48,7 @@ number was worked out.
   copy and never sees files.
 - **No outgoing connections for your data.** The Content-Security-Policy allows requests only to the site itself
   and to Cloudflare Web Analytics, which serves static files and counts page views. Exchange rates ship with the
-  app as static files. Files are never put into a request. Only the separate contact page (`/kontakt/`) may also
+  app as static files. Files are never put into a request. Only the separate contact page (`/contact/`) may also
   connect to the contact Worker.
 - **Works offline.** After the first visit a service worker (`scripts/service-worker.js`, about 60 lines) keeps a
   copy of every page, the BNB rates and the fonts, so the tool keeps working with the network switched off, which

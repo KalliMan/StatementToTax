@@ -1,4 +1,4 @@
-# The contact Worker: receives the contact form of statementtotax.com/kontakt/ and emails it to the maintainer.
+# The contact Worker: receives the contact form of statementtotax.com/contact/ and emails it to the maintainer.
 # Deploy by hand from this folder: see README.md. The site itself stays on GitHub Pages.
 name = "statementtotax-contact"
 main = "src/index.ts"

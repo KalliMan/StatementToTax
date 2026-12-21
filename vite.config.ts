@@ -59,7 +59,7 @@ export default defineConfig({
       input: {
         main: resolve(import.meta.dirname, 'index.html'),
         nasoki: resolve(GUIDE_DIR, 'index.html'),
-        kontakt: resolve(import.meta.dirname, 'kontakt/index.html'),
+        contact: resolve(import.meta.dirname, 'contact/index.html'),
         ...guidePages,
       },
     },

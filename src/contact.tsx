@@ -1,4 +1,4 @@
-// Entry of the contact page (kontakt/index.html). Shares the header, footer, styles and language switch with the
+// Entry of the contact page (contact/index.html). Shares the header, footer, styles and language switch with the
 // tool, but not the tool itself: this bundle never loads the readers or the tax engine.
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';

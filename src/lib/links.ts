@@ -6,8 +6,8 @@ export const SAFETY_PAGE_URL = '/nasoki/sigurnost/';
 /** The index of the static Bulgarian guide pages (nasoki/). */
 export const GUIDES_PAGE_URL = '/nasoki/';
 
-/** The contact page with the contact form (kontakt/index.html). See docs/plans/step-16-contact-form.md. */
-export const CONTACT_PAGE_URL = '/kontakt/';
+/** The contact page with the contact form (contact/index.html). See docs/plans/step-16-contact-form.md. */
+export const CONTACT_PAGE_URL = '/contact/';
 
 /**
  * Where the contact form posts: the contact Worker (workers/contact/), on its own subdomain. Only the contact
