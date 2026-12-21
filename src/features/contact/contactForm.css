@@ -1,0 +1,129 @@
+.contact-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.contact-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.contact-field label {
+  font-weight: 600;
+}
+
+.contact-optional {
+  font-weight: 400;
+  color: var(--color-muted);
+}
+
+.contact-field input,
+.contact-field textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--color-control-border);
+  border-radius: 6px;
+  background: #ffffff;
+  color: var(--color-ink);
+  font: inherit;
+  font-size: 16px; /* 16px stops iOS Safari from zooming in on focus */
+}
+
+.contact-field textarea {
+  resize: vertical;
+  min-height: 160px;
+}
+
+.contact-field input:focus-visible,
+.contact-field textarea:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 1px;
+}
+
+.contact-field [aria-invalid='true'] {
+  border-color: #b3261e;
+}
+
+.contact-hint,
+.contact-warning,
+.contact-problem,
+.contact-send-error {
+  margin: 0;
+  font-size: 14px;
+}
+
+.contact-hint {
+  color: var(--color-muted);
+}
+
+.contact-counter {
+  text-align: right;
+}
+
+.contact-warning {
+  padding: 10px 12px;
+  border-left: 3px solid var(--color-primary);
+  background: var(--color-primary-softer);
+}
+
+.contact-problem,
+.contact-send-error {
+  color: #b3261e;
+}
+
+.contact-send-error {
+  padding: 10px 12px;
+  border: 1px solid #e8b4b0;
+  border-radius: 6px;
+  background: #fdf0ef;
+}
+
+.contact-form .button {
+  align-self: flex-start;
+}
+
+/* Off-screen rather than display:none, which some bots skip. */
+.contact-honeypot {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.contact-sent p {
+  margin: 0 0 16px;
+}
+
+.contact-page-back {
+  display: inline-block;
+  margin-bottom: 12px;
+  color: var(--color-primary-dark);
+  font-weight: 600;
+}
+
+.contact-privacy {
+  margin: 0 0 24px;
+  padding: 14px 16px;
+  border-radius: 8px;
+  background: var(--color-surface-muted);
+  font-size: 15px;
+}
+
+.contact-privacy h2 {
+  margin: 0 0 6px;
+  font-size: 16px;
+}
+
+.contact-privacy ul {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.contact-alternative {
+  margin: 24px 0 0;
+  font-size: 15px;
+  color: var(--color-muted);
+}
