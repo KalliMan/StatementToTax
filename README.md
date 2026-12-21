@@ -42,11 +42,14 @@ number was worked out.
 
 ## Privacy by design
 
-- **No backend.** The app is a static site on GitHub Pages. Files are read with the File API and processed in
-  memory, so nothing leaves the device.
+- **No backend for your files.** The app is a static site on GitHub Pages. Files are read with the File API and
+  processed in memory, so nothing leaves the device. The only server code is a small Cloudflare Worker
+  ([`workers/contact/`](workers/contact)) that emails the text of the contact form to the maintainer; it keeps no
+  copy and never sees files.
 - **No outgoing connections for your data.** The Content-Security-Policy allows requests only to the site itself
   and to Cloudflare Web Analytics, which serves static files and counts page views. Exchange rates ship with the
-  app as static files. Files are never put into a request.
+  app as static files. Files are never put into a request. Only the separate contact page (`/kontakt/`) may also
+  connect to the contact Worker.
 - **Works offline.** After the first visit a service worker (`scripts/service-worker.js`, about 60 lines) keeps a
   copy of every page, the BNB rates and the fonts, so the tool keeps working with the network switched off, which
   is also the easiest way for a user to check that nothing is sent. The site can be installed as an app.
