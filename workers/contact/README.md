@@ -10,17 +10,25 @@ maintainer through Cloudflare Email Routing. It is the only server code in the p
 - Stores nothing, logs no message text, has no file upload. `website` is a honeypot: when filled, the Worker
   answers ok and sends nothing.
 
-The site's build and tests do not deploy the Worker. The tests (`src/*.test.ts`) run with the rest of the project
+The site's deploy (`deploy.yml`) does not deploy the Worker; `deploy-contact-worker.yml` does. The tests (`src/*.test.ts`) run with the rest of the project
 (`npm test`).
 
-## One-time setup (Cloudflare dashboard)
+## Deploy from GitHub (usual way)
 
-1. **Email Routing** is already on for `statementtotax.com` (it forwards `contact@`). Under Email Routing →
-   Destination addresses, make sure the inbox that should receive the form is **verified**. The Worker can only
-   send to verified destination addresses.
-2. Nothing else: the deploy below creates the `api.statementtotax.com` DNS record and certificate.
+`.github/workflows/deploy-contact-worker.yml` deploys the Worker whenever files under `workers/contact/` change on
+`main`, and can be started by hand (Actions → Deploy contact Worker → Run workflow). One-time setup:
 
-## Deploy
+1. **Email Routing:** under Email Routing → Destination addresses, the inbox that should receive the form must be
+   **verified**. The Worker can only send to verified destination addresses.
+2. **API token:** Cloudflare → My Profile → API Tokens → Create Token → template **Edit Cloudflare Workers**.
+   Under Zone Resources pick `statementtotax.com`. Copy the token.
+3. **Repository secrets** (GitHub → Settings → Secrets and variables → Actions → New repository secret):
+   - `CLOUDFLARE_API_TOKEN`: the token from step 2.
+   - `CLOUDFLARE_ACCOUNT_ID`: the Account ID shown on the domain's Overview page in Cloudflare (right column).
+   - `CONTACT_TO`: the verified inbox from step 1. Kept as a secret so it never appears in the repository.
+4. Run the workflow once by hand. The deploy creates the `api.statementtotax.com` DNS record and certificate.
+
+## Deploy by hand (alternative)
 
 From this folder, with a Cloudflare account that owns the `statementtotax.com` zone:
 
