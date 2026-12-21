@@ -11,7 +11,7 @@ export const GUIDES_PAGE_URL = '/nasoki/';
  * maintainer's inbox, so no personal address is published. A plain mailto link: no form, no third-party service,
  * nothing that changes the CSP (form-action stays 'none').
  */
-export const CONTACT_EMAIL = 'contact@statementtotax.com';
+export const CONTACT_EMAIL = 'statemtotax@gmail.com';
 
 /** A mailto link to CONTACT_EMAIL with a subject and a body that asks the user not to attach their files. */
 export function contactMailto(subject: string, body: string): string {

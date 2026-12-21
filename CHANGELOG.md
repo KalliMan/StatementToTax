@@ -5,6 +5,10 @@ has a written plan in [`docs/plans/`](docs/plans).
 
 ## December 2026
 
+### New contact address
+
+- The contact link in the app and guide footers now writes to statemtotax@gmail.com.
+
 ### More country suggestions for Japanese shares
 
 - 40 large Japanese companies (carmakers, banks, electronics makers and trading houses) were added to the

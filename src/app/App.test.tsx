@@ -81,7 +81,7 @@ describe('App', () => {
     renderApp();
 
     const href = screen.getByRole('link', { name: bg.footer.contact }).getAttribute('href') ?? '';
-    expect(href.startsWith('mailto:contact@statementtotax.com?')).toBe(true);
+    expect(href.startsWith('mailto:statemtotax@gmail.com?')).toBe(true);
     expect(decodeURIComponent(href)).toContain(bg.footer.contactBody.trim());
   });
 
