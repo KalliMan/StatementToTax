@@ -4,7 +4,7 @@ import { Footer } from './layout/Footer';
 import { Header } from './layout/Header';
 import './layout/layout.css';
 
-/** The contact page at /kontakt/ (its own HTML entry, kontakt/index.html). See docs/plans/step-16-contact-form.md. */
+/** The contact page at /contact/ (its own HTML entry, contact/index.html). See docs/plans/step-16-contact-form.md. */
 export function ContactPage() {
   const { m } = useLanguageContext();
 

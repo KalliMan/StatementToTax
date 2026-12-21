@@ -80,7 +80,7 @@ describe('App', () => {
   it('links the footer to the contact page', () => {
     renderApp();
 
-    expect(screen.getByRole('link', { name: bg.footer.contact })).toHaveAttribute('href', '/kontakt/');
+    expect(screen.getByRole('link', { name: bg.footer.contact })).toHaveAttribute('href', '/contact/');
   });
 
   it('switches to English when EN is clicked', async () => {

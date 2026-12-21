@@ -2,7 +2,7 @@
 
 ## Goal
 
-A page at `/kontakt/` where a user writes to the maintainer through a form (name and email optional, message
+A page at `/contact/` where a user writes to the maintainer through a form (name and email optional, message
 required), in Bulgarian and English, without weakening the promise that the user's files never leave the device.
 The plain email address stays on the page as an alternative.
 
@@ -24,7 +24,7 @@ An earlier thread chose a mailto link instead of a form, for three reasons. Each
 
 Other decisions:
 
-- **Separate HTML entry** (`kontakt/index.html` → `src/contact.tsx`), not a route inside the wizard: the app has no
+- **Separate HTML entry** (`contact/index.html` → `src/contact.tsx`), not a route inside the wizard: the app has no
   router, and a separate page is what lets it have its own CSP. It reuses `Header`, `Footer`, the language context
   and the styles.
 - **Worker on its own subdomain** (`api.statementtotax.com`, a Workers custom domain), so it works whether or not
@@ -37,7 +37,7 @@ Other decisions:
   only if spam gets through.
 - **One contract file** (`workers/contact/src/contract.ts`: limits, request and response types, validation) is
   imported by both the page and the Worker, so they cannot disagree.
-- Footer links ("Пишете ни") in the app and the guide pages now point to `/kontakt/`. The safety page explains the
+- Footer links ("Пишете ни") in the app and the guide pages now point to `/contact/`. The safety page explains the
   one exception to "the browser talks only to two places".
 - The Worker is deployed by hand (`workers/contact/README.md`); the GitHub Pages deploy does not touch it.
 
@@ -45,7 +45,7 @@ Other decisions:
 
 - `workers/contact/`: `wrangler.toml`, `tsconfig.json`, `README.md`, `src/contract.ts`, `src/handler.ts`,
   `src/mime.ts`, `src/index.ts`, `src/cloudflare.d.ts`, tests for contract, handler and MIME.
-- `kontakt/index.html`, `src/contact.tsx`, `src/app/ContactPage.tsx`.
+- `contact/index.html`, `src/contact.tsx`, `src/app/ContactPage.tsx`.
 - `src/features/contact/`: `ContactCard.tsx`, `ContactForm.tsx`, `useContactForm.ts`, `sendContactMessage.ts`,
   `contactForm.css`, `ContactForm.test.tsx`.
 - `scripts/lib/csp.ts` (+ test), `vite.config.ts`, `tsconfig.json` (reference to the Worker's tsconfig).
@@ -91,6 +91,6 @@ Answers `{ ok: true }` (200) or `{ ok: false, error }` with `invalid` (400/405/4
 ## Verification
 
 - `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
-- `dist/kontakt/index.html` has `connect-src ... https://api.statementtotax.com`; `dist/index.html` does not.
+- `dist/contact/index.html` has `connect-src ... https://api.statementtotax.com`; `dist/index.html` does not.
 - Page checked at 375px and 1280px.
 - After deploy: the curl check, then one real message from the live page.

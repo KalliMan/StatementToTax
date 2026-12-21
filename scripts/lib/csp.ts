@@ -6,7 +6,7 @@ export const CLOUDFLARE_SCRIPT = 'https://static.cloudflareinsights.com';
 export const CLOUDFLARE_REPORT = 'https://cloudflareinsights.com';
 
 /** The contact page is the only page that may connect to the contact Worker. */
-export const CONTACT_PAGE = '/kontakt/index.html';
+export const CONTACT_PAGE = '/contact/index.html';
 
 /**
  * The CSP of the page at `pagePath` (as Vite gives it, e.g. "/index.html"). Every page may connect only to the site

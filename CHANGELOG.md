@@ -7,7 +7,7 @@ has a written plan in [`docs/plans/`](docs/plans).
 
 ### Contact form
 
-- A new page, **Пишете ни** (`/kontakt/`), lets you write to us through a form, in Bulgarian or English. Name and
+- A new page, **Пишете ни** (`/contact/`), lets you write to us through a form, in Bulgarian or English. Name and
   email are optional; leave an email if you want a reply.
 - Only the text you type is sent. The form has no file field and cannot see the files loaded into the tool, and
   only this page is allowed to send anything: the tool page still cannot connect outside the site.

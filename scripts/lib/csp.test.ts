@@ -15,7 +15,7 @@ describe('csp', () => {
   });
 
   it('lets only the contact page connect to the contact Worker', () => {
-    expect(connectSrc(csp('/kontakt/index.html', true))).toEqual([
+    expect(connectSrc(csp('/contact/index.html', true))).toEqual([
       "'self'",
       'https://cloudflareinsights.com',
       'https://api.statementtotax.com',
@@ -23,7 +23,7 @@ describe('csp', () => {
   });
 
   it('forbids form submission on every page', () => {
-    for (const page of ['/index.html', '/kontakt/index.html'])
+    for (const page of ['/index.html', '/contact/index.html'])
       expect(csp(page, true)).toContain("form-action 'none'");
   });
 });

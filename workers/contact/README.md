@@ -1,6 +1,6 @@
 # Contact Worker
 
-A small Cloudflare Worker that receives the contact form of `statementtotax.com/kontakt/` and emails it to the
+A small Cloudflare Worker that receives the contact form of `statementtotax.com/contact/` and emails it to the
 maintainer through Cloudflare Email Routing. It is the only server code in the project. The plan is in
 [`docs/plans/step-16-contact-form.md`](../../docs/plans/step-16-contact-form.md).
 
