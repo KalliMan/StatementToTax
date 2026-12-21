@@ -14,5 +14,5 @@ export interface AppConfig {
 export const config: AppConfig = {
   freeTierBrokerLimit: null,
   taxYear: 2026,
-  demoBrokers: ['trading212', 'ibkr'],
+  demoBrokers: ['trading212', 'ibkr', 'binance'],
 };

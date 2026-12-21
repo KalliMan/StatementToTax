@@ -29,13 +29,19 @@ export type ManualFieldError = {
     | 'afterTaxYear'
     | 'unknownCurrency'
     | 'unknownCountry'
-    | 'splitSame';
+    | 'splitSame'
+    | 'cryptoNoDividend';
 };
 
 const ISIN = /^[A-Z]{2}[A-Z0-9]{9}[0-9]$/;
 const NUMBER = /^-?\d+([.,]\d+)?$/;
 const DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
-const INSTRUMENT_KINDS: readonly string[] = ['share', 'etf', 'fund'] satisfies ManualInstrumentKind[];
+const INSTRUMENT_KINDS: readonly string[] = [
+  'share',
+  'etf',
+  'fund',
+  'crypto',
+] satisfies ManualInstrumentKind[];
 
 /** Field names in form order, so that errors come in the order the user sees the fields. */
 export const manualFieldOrder = [
@@ -93,14 +99,17 @@ export function validateManualEntry(
 
   const name = (draft.name ?? '').trim();
 
-  const isin = (draft.isin ?? '').trim().toUpperCase();
-  if (isin !== '' && !ISIN.test(isin)) fail('isin', 'invalidIsin');
-
-  const country = (draft.country ?? '').trim();
-  if (!countryCodes.includes(country)) fail('country', 'unknownCountry');
-
   const instrumentKind = (draft.instrumentKind ?? '').trim();
   if (!INSTRUMENT_KINDS.includes(instrumentKind)) fail('instrumentKind', 'required');
+  // A coin has no issuer: no ISIN and no country. It is bought or sold, never pays a dividend here.
+  const crypto = instrumentKind === 'crypto';
+  if (crypto && draft.kind === 'dividend') fail('instrumentKind', 'cryptoNoDividend');
+
+  const isin = crypto ? '' : (draft.isin ?? '').trim().toUpperCase();
+  if (isin !== '' && !ISIN.test(isin)) fail('isin', 'invalidIsin');
+
+  const country = crypto ? '' : (draft.country ?? '').trim();
+  if (!crypto && !countryCodes.includes(country)) fail('country', 'unknownCountry');
 
   const date = (draft.date ?? '').trim();
   if (date === '') fail('date', 'required');

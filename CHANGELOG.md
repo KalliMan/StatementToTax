@@ -5,6 +5,19 @@ has a written plan in [`docs/plans/`](docs/plans).
 
 ## December 2026
 
+### Crypto from Binance (demo)
+
+- Reads Binance's Transaction History (CSV). It is marked "Демо" until it is checked against a real export.
+- Coin-to-coin trades are sales of the coin given. Trades against a stablecoin (USDT, USDC, FDUSD, EURC, EURI)
+  are valued at par and converted at the BNB rate; for any other coin-to-coin trade the check page asks you for
+  its euro value, because the tool never takes crypto prices from elsewhere.
+- Fees in a third coin (BNB on Binance) leave at their average cost and are added to the trade's
+  fee. Network fees reduce the quantity and keep the cost.
+- A withdrawal from one exchange and a deposit on another (also Revolut) that match are offered as the same
+  coins, so moving coins after Binance left the EU is not counted as a sale. Coins received from outside the
+  loaded files no longer stop the run: the check page asks for their cost.
+- Manual entry has a new kind, "Крипто", for coins bought before your files start.
+
 ### More country suggestions for Japanese shares
 
 - 40 large Japanese companies (carmakers, banks, electronics makers and trading houses) were added to the

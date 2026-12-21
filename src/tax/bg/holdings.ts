@@ -84,3 +84,16 @@ export function removeShares(h: HoldingState, quantity: Dec): RemovedShares {
 export function applySplit(h: HoldingState, before: Dec, after: Dec): void {
   h.quantity = h.quantity.times(after).div(before);
 }
+
+/**
+ * Removes coins spent on a network fee: the quantity goes down and the cost stays with the coins that remain
+ * (OPEN QUESTION: crypto-network-fee). The caller has checked that quantity <= h.quantity. When the fee takes every
+ * coin, nothing remains to carry the cost and the holding is emptied.
+ */
+export function removeQuantityKeepCost(h: HoldingState, quantity: Dec): void {
+  if (quantity.equals(h.quantity)) {
+    removeShares(h, quantity);
+    return;
+  }
+  h.quantity = h.quantity.minus(quantity);
+}

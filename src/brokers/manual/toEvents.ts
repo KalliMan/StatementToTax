@@ -1,5 +1,6 @@
 import { dec } from '../../core/decimal';
 import type { BrokerEvent, Instrument } from '../../core/events';
+import { cryptoInstrument } from '../shared/crypto';
 import type { ManualEntry } from './types';
 
 export const MANUAL_BROKER = 'manual';
@@ -7,6 +8,8 @@ export const MANUAL_BROKER = 'manual';
 function instrumentOf(entry: ManualEntry): Instrument {
   // A split has no ISIN, country or kind: it joins the holding with the key SYMBOL:<LABEL>.
   if (entry.kind === 'split') return { symbol: entry.label.toUpperCase() };
+  // A coin joins the holding of the same coin from every exchange file.
+  if (entry.instrumentKind === 'crypto') return cryptoInstrument(entry.label);
   return {
     symbol: entry.label.toUpperCase(),
     ...(entry.name !== undefined ? { name: entry.name } : {}),
@@ -56,6 +59,8 @@ export function manualToEvents(entries: ManualEntry[]): { events: BrokerEvent[];
   return {
     events: entries.map(eventOf),
     // A split gives the readers' information (country, name, ISIN) about nothing.
-    instruments: entries.filter((entry) => entry.kind !== 'split').map(instrumentOf),
+    instruments: entries
+      .filter((entry) => entry.kind !== 'split' && entry.instrumentKind !== 'crypto')
+      .map(instrumentOf),
   };
 }

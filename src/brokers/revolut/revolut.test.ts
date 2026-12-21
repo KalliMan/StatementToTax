@@ -446,13 +446,13 @@ describe('Revolut crypto statement', () => {
     ]);
   });
 
-  it('stops on an incoming transfer until its cost is known', () => {
+  it('reads an incoming transfer as TRANSFER_IN, to be paired or given a cost later', () => {
     const text = `${HEADER}\nBTC,Receive,1,,,,"Feb 10, 2026, 12:00:00${NB}PM"\n`;
     const result = cryptoRead(text);
-    expect(blocking(result).map((i) => [i.code, i.params.coin, i.params.quantity])).toEqual([
-      ['revolut-crypto-transfer-in', 'BTC', '1'],
+    expect(blocking(result)).toEqual([]);
+    expect(result.events.map((e) => [e.type, e.instrument?.symbol, e.quantity])).toEqual([
+      ['TRANSFER_IN', 'CRYPTO:BTC', '1'],
     ]);
-    expect(result.events).toEqual([]);
   });
 
   it('stops on an unknown currency, a bad date and a bad quantity', () => {

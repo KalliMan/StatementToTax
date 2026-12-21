@@ -3,6 +3,7 @@ import { dec } from '../../core/decimal';
 import type { BrokerEvent, Instrument, Money } from '../../core/events';
 import type { Issue } from '../../core/issues';
 import { parseAmount, parseQuantity } from '../shared/amounts';
+import { cryptoInstrument } from '../shared/crypto';
 import { parseCsv } from '../shared/csv';
 import type { CsvRow } from '../shared/csv';
 import { headerMismatch, rowIssue } from '../shared/issues';
@@ -157,11 +158,7 @@ export function readCryptoStatement(file: DetectedFile): CryptoStatementResult {
   // The file is grouped by type, not by time: sort by time, keeping file order for equal times.
   parsed.sort((a, b) => (a.time.iso < b.time.iso ? -1 : a.time.iso > b.time.iso ? 1 : a.line - b.line));
 
-  const instrumentOf = (coin: string): Instrument => ({
-    symbol: `CRYPTO:${coin}`,
-    name: coin,
-    kind: 'crypto',
-  });
+  const instrumentOf = (coin: string): Instrument => cryptoInstrument(coin);
   const events: BrokerEvent[] = [];
   const ambiguous: ParsedRow[] = [];
   const base = (r: ParsedRow, type: BrokerEvent['type']): BrokerEvent => ({
@@ -201,13 +198,9 @@ export function readCryptoStatement(file: DetectedFile): CryptoStatementResult {
         break;
       case 'Receive':
       case 'Deposit':
-        issues.push(
-          rowIssue(BROKER, 'revolut-crypto-transfer-in', file.name, r.line, {
-            coin: r.coin,
-            date: r.time.iso.slice(0, 10),
-            quantity: r.quantity,
-          }),
-        );
+        // Paired with a withdrawal in another loaded file (OPEN QUESTION: crypto-transfer-match), or the user gives
+        // its cost in the check step. Never a cost of 0.
+        events.push(base(r, 'TRANSFER_IN'));
         break;
       default:
         issues.push(rowIssue(BROKER, 'unknown-row-type', file.name, r.line, { type: r.type || '-' }));

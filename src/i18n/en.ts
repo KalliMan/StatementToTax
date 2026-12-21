@@ -12,6 +12,20 @@ export const en: Messages = {
     lead: 'Upload your broker files and see exactly what to fill in Appendix 5 and Appendix 8 on the NAP portal, field by field.',
   },
   issues: {
+    'crypto-transfer-in':
+      'Received {quantity} {coin} on {date} from outside (not from a file you uploaded). Their acquisition cost is not known and the tool does not take it as 0. Upload the file of the exchange or wallet they came from too, or enter their cost in euro on the Check step.',
+    'crypto-not-valued':
+      'An amount in coins ({quantity} {coin}) on {date} has no value in euro. The calculation stopped, because the tool does not use crypto prices from other sources.',
+    'crypto-same-coin-trade':
+      'A trade where the same coin ({coin}) is both given and received. This is not a known kind of trade; the calculation stopped. Check the row in the file.',
+    'binance-operation-not-supported':
+      'The Binance operation "{operation}" is not supported (for example margin, futures, loans, P2P or a new operation). The calculation stopped so that you do not get a wrong amount. If you need it, tell us, without sending the file.',
+    'binance-trade-ambiguous':
+      'At {time} (UTC) there are several trades in the same second, or a row that cannot be tied to a trade. The Binance file has no trade id, so they cannot be split without guessing. The calculation stopped.',
+    'binance-transfer-unbalanced':
+      'The internal move of {coin} at {time} (UTC) between Binance accounts (Spot, Funding, Earn) does not add up to zero. The calculation stopped; check that the file is complete.',
+    'binance-duplicate-rows':
+      '{count} rows appear in more than one Binance file (overlapping periods) and were counted once.',
     'unsupported-tax-year': 'Tax year {year} is not supported. This version supports tax year 2026 only.',
     'unsupported-event-type':
       'An event of type {type} is not calculated yet. The calculation was stopped so that you do not get a wrong amount. Check the row in the file and handle this case by hand, ideally with an accountant.',
@@ -119,12 +133,44 @@ export const en: Messages = {
       'The symbol {symbol} has different ISINs in the files ({isins}). Check the files: one symbol must be one security.',
     'broker-limit':
       'The free version supports at most {limit} brokers at a time. Remove the files of one of the brokers.',
-    'revolut-crypto-transfer-in':
-      'Received {quantity} {coin} on {date} from a wallet outside the statement. The tool does not know their acquisition cost and does not assume it is 0. This version cannot yet take the cost of crypto through "Manual entry", so the calculation is stopped. Have this case worked out with an accountant.',
     'revolut-crypto-time-near-midnight':
       'The Revolut file has no time zone. The times were read as UTC. For {count} rows the other possible reading (the times are already local) gives another tax year or another BNB rate; the first is on {date}, {time}. Check them.',
   },
   openQuestions: {
+    'crypto-trade-value': {
+      title: 'Euro value of a coin-to-coin trade',
+      explanation:
+        'In a swap the sale price is the value of the coin received on the day of the trade (Art. 33(5) and (6) of the Personal Income Tax Act). When neither side is a currency or a stablecoin, the file gives only quantities. The tool does not take crypto prices from other sources. The same applies to the cost of coins received from outside.',
+      defaultChoice:
+        'You enter the euro value on the Check step, one per trade; it is split between the coins involved in proportion to the quantities in the file.',
+    },
+    'crypto-stablecoin-par': {
+      title: 'Stablecoins (USDT, USDC, FDUSD, EURC, EURI) at par',
+      explanation:
+        'Most exchange trades are against a stablecoin. Its market price can drift a little from 1 dollar or 1 euro (for example USDC in March 2023). Another reading: the value is taken at the market price on the day of the trade.',
+      defaultChoice:
+        '1 USDT, USDC or FDUSD = 1 US dollar, and 1 EURC or EURI = 1 euro; dollars are converted to euro at the BNB rate of the day.',
+    },
+    'crypto-fee-coin': {
+      title: 'Fee paid in a third coin (BNB (coin), KCS)',
+      explanation:
+        'Binance and KuCoin can take the fee in their own coin. There is no guidance on whether this is a sale of that coin. Another reading: the fee coins count as sold at their market value.',
+      defaultChoice:
+        'The fee coins leave the holding at their average cost, and that cost is added to the trade fee; there is no gain or loss on them.',
+    },
+    'crypto-network-fee': {
+      title: 'Network fee when sending crypto',
+      explanation:
+        'When coins are sent to another wallet, part of them goes to a network fee. There is no guidance on whether the cost of those coins stays with the rest or is lost.',
+      defaultChoice: 'The quantity goes down and the acquisition cost stays with the remaining coins.',
+    },
+    'crypto-transfer-match': {
+      title: 'Coins moved between your accounts on different exchanges',
+      explanation:
+        'A withdrawal from one exchange and a deposit on another that match by coin, quantity and time are probably the same coins. The files do not say so for certain.',
+      defaultChoice:
+        'You decide for each pair; "Same coins" is preselected: not a sale, and the cost stays in the common average cost.',
+    },
     'leva-cost-rounding': {
       title: 'Rounding of costs paid before 2026',
       explanation:
@@ -227,6 +273,18 @@ export const en: Messages = {
     },
   },
   brokers: {
+    binance: {
+      name: 'Binance',
+      files: 'Transaction History (CSV), crypto',
+      howTo: [
+        'Log in to Binance → Wallet → Overview → Transaction History → Export (Generate all statements).',
+        'Choose the type "Transaction History" for all accounts, format CSV. Binance limits the period of one file (about a year), so download one file per year since your first crypto purchase.',
+        'Upload all files at once. Repeated rows from overlapping periods are counted once.',
+        'If you sent coins to another exchange (for example after Binance left the EU in July 2026), upload its files too: then the transfer is not counted as a sale.',
+        'Do not open or edit the files before uploading.',
+      ],
+    },
+
     revolut: {
       name: 'Revolut',
       files: 'Account statement (CSV), Profit and loss (CSV) and the crypto statement (CSV)',
@@ -282,7 +340,7 @@ export const en: Messages = {
   intro: {
     label: 'What this site is for',
     whoTitle: 'Who it is for.',
-    whoText: 'Bulgarian tax residents with shares or ETFs at {brokers}. More brokers soon.',
+    whoText: 'Bulgarian tax residents with shares, ETFs or crypto at {brokers}. More brokers soon.',
     whatTitle: 'What you get.',
     whatText:
       'The numbers for Appendix 5 and 8 of the annual return at NAP, field by field, each one explained.',
@@ -373,6 +431,18 @@ export const en: Messages = {
     migrationRename: 'Rename: the same coin under a new name, no sale',
     migrationSwap: 'Swap: a sale of {from} (taxable)',
     migrationConfirm: 'Confirm choices',
+    transfersTitle: 'Moves between your own accounts?',
+    transfersLead:
+      'These withdrawals and deposits in different files match by coin, quantity and time. If they are the same coins, this is not a sale. Decide for each pair. The calculation waits until you confirm.',
+    transferPair: '{outQuantity} {coin} sent ({from}) → {inQuantity} {coin} received ({to})',
+    transferSame: 'Same coins, my own move (the difference is a network fee)',
+    transferSeparate: 'Separate operations (the withdrawal is not a sale, and the deposit needs a cost)',
+    valuesTitle: 'Euro values the files do not give',
+    valuesLead:
+      'The tool does not take crypto prices from other sources. Enter the value in euro: for a swap, what the coin received was worth on the day of the trade (for example from the exchange history); for coins received from outside, what you paid for them.',
+    valueTrade: '{date}: swap {given} → {received}. Value in euro:',
+    valueDeposit: '{date}: received {received} from outside. Acquisition cost in euro:',
+    valueInvalid: 'Enter an amount, e.g. 123.45.',
   },
   countries: {
     common: 'Most common',
@@ -658,6 +728,7 @@ export const en: Messages = {
     noRateDay: 'There is no rate for {date}; the last one before it was used ({rateDate}).',
     source: 'File {file}, row {row}',
     manualSource: 'Entered by hand, entry {row}',
+    feeCoin: 'Fee in {coin}: {quantity} at average acquisition cost = {cost} € (reduces the sale price)',
   },
   manualEntry: {
     open: '+ Enter an asset without a file by hand',
@@ -686,6 +757,7 @@ export const en: Messages = {
       share: 'Shares (including SICAV funds)',
       etf: 'Exchange-traded fund (ETF)',
       fund: 'Contractual fund (not declared in Appendix 8, Part I)',
+      crypto: 'Crypto (a coin; no country or ISIN)',
     },
     add: 'Add',
     save: 'Save changes',
@@ -711,6 +783,7 @@ export const en: Messages = {
       unknownCurrency: 'Choose a currency from the list.',
       unknownCountry: 'Choose a country from the list.',
       splitSame: 'The number of old and new shares cannot be the same.',
+      cryptoNoDividend: 'Crypto has no dividend. Choose another kind.',
     },
     table: {
       caption: 'Entries',
@@ -721,10 +794,20 @@ export const en: Messages = {
     },
     splitHint:
       'Example: for a 1-for-10 split enter 1 and 10. The ticker must be the same as in the broker file, and purchases of these shares entered by hand must have no ISIN.',
+    cryptoHint:
+      'Crypto bought before your files start or outside them: enter the coin (e.g. BTC), the quantity, the date and the total price you paid. The ticker is the coin symbol, as on the exchange.',
     vmwareHint:
       'Broadcom shares from the VMware exchange: enter them as a purchase with the date and cost you settled with a tax adviser.',
   },
   openQuestionOptions: {
+    'value-given-by-user': 'the value is entered by you',
+    'par-value': '1 stablecoin = 1 dollar or 1 euro',
+    'average-cost-added-to-fee': 'at average cost, added to the fee',
+    'sold-at-market-value': 'sold at market value',
+    'cost-stays-with-holding': 'the cost stays with the remaining coins',
+    'cost-lost': 'the cost of the fee is lost',
+    'same-coins': 'same coins, not a sale',
+    separate: 'separate operations',
     'bgn-per-lot': 'rounding in leva for each purchase',
     'eur-per-lot': 'rounding in euro for each purchase',
     none: 'no intermediate rounding',
@@ -760,6 +843,7 @@ export const en: Messages = {
     license: 'AGPL-3.0 licence',
   },
   fileKinds: {
+    'transaction-history': 'Transaction History (Binance)',
     'account-statement': 'Account statement',
     'pnl-statement': 'Profit and loss',
     'benefit-history': 'Benefit History',

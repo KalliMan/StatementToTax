@@ -8,6 +8,7 @@ import { openQuestions } from '../tax/bg/openQuestions';
 import type { OpenQuestionUse } from '../tax/bg/results';
 import { detectFiles } from './detectFiles';
 import type { InputFile } from './detectFiles';
+import { findTransferCandidates } from './transfers';
 import type { PreparedInput } from './types';
 
 /** Same id and option: the event ids are joined (without repeats). A question answered two ways stays two uses. The order follows the open-questions registry. */
@@ -70,6 +71,7 @@ export function prepare(
     events.push(...manual.events);
     instruments.push(...manual.instruments);
   }
+  const transferCandidates = findTransferCandidates(events);
   return {
     taxYear,
     files: reports,
@@ -78,5 +80,6 @@ export function prepare(
     issues,
     openQuestionUses: mergeOpenQuestionUses(...uses),
     migrationCandidates,
+    transferCandidates,
   };
 }

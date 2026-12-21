@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useMemo, type Dispatch } from 'react';
 import type { ManualEntry } from '../../brokers/manual';
-import type { ComputeOutcome, MigrationAnswer, PreparedInput } from '../../pipeline';
+import type { ComputeOutcome, MigrationAnswer, PreparedInput, TransferAnswer } from '../../pipeline';
 import type { ResultSectionId } from '../../features/results/resultSections';
 import type { UploadedFile, WizardAction, WizardStep } from './WizardActionTypes';
 import type { WizardState } from './WizardReducer';
@@ -58,6 +58,14 @@ export function useWizardContext() {
     (answers: Record<string, MigrationAnswer>) => dispatch({ type: 'SET_MIGRATION', answers }),
     [dispatch],
   );
+  const setTransfers = useCallback(
+    (answers: Record<string, TransferAnswer>) => dispatch({ type: 'SET_TRANSFERS', answers }),
+    [dispatch],
+  );
+  const setCryptoValue = useCallback(
+    (id: string, value: string | null) => dispatch({ type: 'SET_CRYPTO_VALUE', id, value }),
+    [dispatch],
+  );
   const setHistoryStart = useCallback(
     (brokerId: string, date: string | null) => dispatch({ type: 'SET_HISTORY_START', brokerId, date }),
     [dispatch],
@@ -96,6 +104,8 @@ export function useWizardContext() {
       setPrepared,
       setCountry,
       setMigrations,
+      setTransfers,
+      setCryptoValue,
       setHistoryStart,
       calculationStarted,
       calculationFinished,
@@ -118,6 +128,8 @@ export function useWizardContext() {
       setPrepared,
       setCountry,
       setMigrations,
+      setTransfers,
+      setCryptoValue,
       setHistoryStart,
       calculationStarted,
       calculationFinished,
