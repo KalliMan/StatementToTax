@@ -141,6 +141,20 @@ export function wizardReducer(state: WizardState, action: WizardAction): WizardS
         ...staleResults(state),
       };
 
+    case 'SET_TRANSFERS':
+      return {
+        ...state,
+        answers: { ...state.answers, transfers: { ...state.answers.transfers, ...action.answers } },
+        ...staleResults(state),
+      };
+
+    case 'SET_CRYPTO_VALUE': {
+      const cryptoValues = { ...state.answers.cryptoValues };
+      if (action.value === null) delete cryptoValues[action.id];
+      else cryptoValues[action.id] = action.value;
+      return { ...state, answers: { ...state.answers, cryptoValues }, ...staleResults(state) };
+    }
+
     case 'SET_HISTORY_START': {
       const historyStart = { ...state.historyStart };
       if (action.date === null) delete historyStart[action.brokerId];

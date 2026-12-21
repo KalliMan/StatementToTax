@@ -6,7 +6,9 @@ import { canAdvance } from '../../contexts/wizard/WizardReducer';
 import { format } from '../../i18n/format';
 import { CountryForm } from './CountryForm';
 import { CryptoHoldings } from './CryptoHoldings';
+import { CryptoValueForm } from './CryptoValueForm';
 import { MigrationForm } from './MigrationForm';
+import { TransferForm } from './TransferForm';
 import { holdingsAtYearEnd } from './holdingsAtYearEnd';
 import { YearEndHoldings } from './YearEndHoldings';
 import { useCalculation } from './useCalculation';
@@ -15,7 +17,15 @@ import './check.css';
 export function CheckStep() {
   const { m } = useLanguageContext();
   const { state, goToStep } = useWizardContext();
-  const { calculating, error, outcome, countryQuestions, migrationQuestions } = useCalculation();
+  const {
+    calculating,
+    error,
+    outcome,
+    countryQuestions,
+    migrationQuestions,
+    transferQuestions,
+    valueQuestions,
+  } = useCalculation();
   // Under "ok" the holdings table has a picker for every share it lists; the form keeps only the questions that
   // have no row there (for example a dividend-only payer), so no share is asked twice.
   const inTable =
@@ -49,6 +59,10 @@ export function CheckStep() {
         ) : null}
 
         {migrationQuestions.length > 0 ? <MigrationForm questions={migrationQuestions} /> : null}
+
+        {transferQuestions.length > 0 ? <TransferForm questions={transferQuestions} /> : null}
+
+        {valueQuestions.length > 0 ? <CryptoValueForm questions={valueQuestions} /> : null}
 
         {formQuestions.length > 0 ? <CountryForm questions={formQuestions} /> : null}
 

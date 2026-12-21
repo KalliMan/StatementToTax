@@ -310,3 +310,37 @@ describe('entriesToJson / entriesFromJson', () => {
     expect(entriesFromJson(JSON.stringify(other), 2026)).toEqual({ error: 'invalidEntry', index: 3 });
   });
 });
+
+describe('manual crypto entry', () => {
+  const draft: ManualDraft = {
+    kind: 'lot',
+    label: 'btc',
+    instrumentKind: 'crypto',
+    country: '',
+    isin: 'US0378331005',
+    date: '2025-06-01',
+    currency: 'EUR',
+    quantity: '0.5',
+    totalCost: '20000',
+  };
+
+  it('needs no country or ISIN and becomes a purchase of the shared coin instrument', () => {
+    const result = validateManualEntry(draft, 2026, 'x');
+    expect('entry' in result).toBe(true);
+    if (!('entry' in result)) return;
+    expect(result.entry).toMatchObject({ country: '', instrumentKind: 'crypto' });
+    expect('isin' in result.entry).toBe(false);
+    const { events, instruments } = manualToEvents([result.entry]);
+    expect(events[0]?.instrument).toEqual({ symbol: 'CRYPTO:BTC', name: 'BTC', kind: 'crypto' });
+    expect(instruments).toEqual([]);
+  });
+
+  it('refuses a crypto dividend', () => {
+    const result = validateManualEntry(
+      { ...draft, kind: 'dividend', gross: '1', taxWithheld: '0' },
+      2026,
+      'x',
+    );
+    expect('errors' in result && result.errors.map((e) => e.key)).toEqual(['cryptoNoDividend']);
+  });
+});

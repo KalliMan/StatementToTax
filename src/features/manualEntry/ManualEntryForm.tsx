@@ -7,7 +7,7 @@ import { manualCurrencies } from '../../rates/currencies';
 import type { ManualEntryForm as FormState, ManualField } from './useManualEntryForm';
 
 const kinds: readonly ManualKind[] = ['lot', 'sale', 'dividend', 'split'];
-const instrumentKinds = ['share', 'etf', 'fund'] as const;
+const instrumentKinds = ['share', 'etf', 'fund', 'crypto'] as const;
 const amountFields: Record<ManualKind, readonly ManualField[]> = {
   lot: ['quantity', 'totalCost'],
   sale: ['quantity', 'proceeds'],
@@ -38,6 +38,7 @@ export function ManualEntryForm({ form }: { form: FormState }) {
   const { m } = useLanguageContext();
   const { draft, errors, editingId } = form;
   const t = m.manualEntry;
+  const crypto = draft.instrumentKind === 'crypto' && draft.kind !== 'split';
 
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -101,27 +102,31 @@ export function ManualEntryForm({ form }: { form: FormState }) {
         {draft.kind === 'split' ? null : (
           <>
             {text('name')}
-            {text('isin')}
-            {withField('country', (common) => (
-              <CountryPicker
-                id={common.id}
-                value={common.value}
-                invalid={common['aria-invalid'] === true}
-                describedBy={common['aria-describedby']}
-                onChange={(code) => form.setField('country', code)}
-              />
-            ))}
+            {crypto ? null : text('isin')}
+            {crypto
+              ? null
+              : withField('country', (common) => (
+                  <CountryPicker
+                    id={common.id}
+                    value={common.value}
+                    invalid={common['aria-invalid'] === true}
+                    describedBy={common['aria-describedby']}
+                    onChange={(code) => form.setField('country', code)}
+                  />
+                ))}
             {withField('instrumentKind', (common) => (
               <select
                 {...common}
                 className="manual-input"
                 onChange={(event) => form.setField('instrumentKind', event.target.value)}
               >
-                {instrumentKinds.map((kind) => (
-                  <option key={kind} value={kind}>
-                    {t.instrumentKinds[kind]}
-                  </option>
-                ))}
+                {instrumentKinds
+                  .filter((kind) => kind !== 'crypto' || draft.kind !== 'dividend')
+                  .map((kind) => (
+                    <option key={kind} value={kind}>
+                      {t.instrumentKinds[kind]}
+                    </option>
+                  ))}
               </select>
             ))}
           </>
@@ -155,7 +160,8 @@ export function ManualEntryForm({ form }: { form: FormState }) {
         {amountFields[draft.kind].map((field) => text(field, { inputMode: 'decimal' }))}
       </div>
 
-      {draft.kind === 'lot' ? <p className="manual-hint">{t.vmwareHint}</p> : null}
+      {draft.kind === 'lot' && crypto ? <p className="manual-hint">{t.cryptoHint}</p> : null}
+      {draft.kind === 'lot' && !crypto ? <p className="manual-hint">{t.vmwareHint}</p> : null}
       {draft.kind === 'split' ? <p className="manual-hint">{t.splitHint}</p> : null}
 
       <div className="manual-actions">

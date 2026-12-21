@@ -104,6 +104,16 @@ function saleProceedsLines(sale: SaleDetail): ExplainLine[] {
       quantity: sale.quantity,
     }),
     ...sale.salePrice.conversions.flatMap(conversionLines),
+    // OPEN QUESTION: crypto-fee-coin
+    ...(sale.feeCoin
+      ? [
+          line('feeCoin', {
+            quantity: sale.feeCoin.quantity,
+            coin: sale.feeCoin.coin,
+            cost: sale.feeCoin.costEur,
+          }),
+        ]
+      : []),
     sourceLine(sale.source),
   ];
 }

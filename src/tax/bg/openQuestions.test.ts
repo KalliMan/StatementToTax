@@ -16,6 +16,12 @@ describe('open questions registry', () => {
     expect(Object.keys(bg.openQuestions).sort()).toEqual(openQuestions.map((q) => q.id).sort());
   });
 
+  it('never writes bare BNB in Bulgarian: the bank is БНБ, the coin is "монета BNB"', () => {
+    const all = JSON.stringify(bg);
+    const bare = [...all.matchAll(/(.{0,12})BNB/g)].filter((m) => !/монета $/.test(m[1] ?? ''));
+    expect(bare.map((m) => m[0])).toEqual([]);
+  });
+
   it('has an issue text with the contract placeholders for every issue code', () => {
     const contract: Record<string, string[]> = {
       'unsupported-tax-year': ['year'],
@@ -42,7 +48,13 @@ describe('open questions registry', () => {
       'revolut-dividend-mismatch': ['date', 'pnlNet', 'statementNet', 'symbol'],
       'revolut-tax-correction': ['amount', 'symbol'],
       'revolut-statement-may-be-partial': ['date'],
-      'revolut-crypto-transfer-in': ['coin', 'date', 'quantity'],
+      'crypto-transfer-in': ['coin', 'date', 'quantity'],
+      'crypto-not-valued': ['coin', 'date', 'quantity'],
+      'crypto-same-coin-trade': ['coin'],
+      'binance-operation-not-supported': ['operation'],
+      'binance-trade-ambiguous': ['time'],
+      'binance-transfer-unbalanced': ['coin', 'time'],
+      'binance-duplicate-rows': ['count'],
       'revolut-crypto-time-near-midnight': ['count', 'date', 'time'],
       'etrade-gl-collapsed': ['file'],
       'etrade-gl-missing': [],

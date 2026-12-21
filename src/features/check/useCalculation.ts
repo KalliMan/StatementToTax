@@ -49,7 +49,17 @@ export function useCalculation() {
   const current = outcome ?? (calculating ? lastOutcome : null);
   const countryQuestions =
     current?.status === 'needs-input' || current?.status === 'ok' ? current.countryQuestions : [];
-  const migrationQuestions =
-    current?.status === 'needs-input' || current?.status === 'ok' ? (current.migrationQuestions ?? []) : [];
-  return { calculating, error, outcome: shown, countryQuestions, migrationQuestions };
+  const asked = current?.status === 'needs-input' || current?.status === 'ok' ? current : null;
+  const migrationQuestions = asked?.migrationQuestions ?? [];
+  const transferQuestions = asked?.transferQuestions ?? [];
+  const valueQuestions = asked?.valueQuestions ?? [];
+  return {
+    calculating,
+    error,
+    outcome: shown,
+    countryQuestions,
+    migrationQuestions,
+    transferQuestions,
+    valueQuestions,
+  };
 }

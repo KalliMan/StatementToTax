@@ -14,7 +14,12 @@ export type OpenQuestionId =
   | 'crypto-holdings-declaration'
   | 'crypto-cost-method'
   | 'crypto-transfer-out'
-  | 'crypto-token-migration';
+  | 'crypto-token-migration'
+  | 'crypto-trade-value'
+  | 'crypto-stablecoin-par'
+  | 'crypto-fee-coin'
+  | 'crypto-network-fee'
+  | 'crypto-transfer-match';
 
 export interface OpenQuestion {
   id: OpenQuestionId;
@@ -56,6 +61,20 @@ export const openQuestions: readonly OpenQuestion[] = [
   },
   { id: 'crypto-transfer-out', defaultOption: 'own-wallet-no-sale', options: ['own-wallet-no-sale'] },
   { id: 'crypto-token-migration', defaultOption: 'rename', options: ['rename', 'swap'] },
+  // Crypto from exchanges (step 14)
+  { id: 'crypto-trade-value', defaultOption: 'value-given-by-user', options: ['value-given-by-user'] },
+  { id: 'crypto-stablecoin-par', defaultOption: 'par-value', options: ['par-value', 'value-given-by-user'] },
+  {
+    id: 'crypto-fee-coin',
+    defaultOption: 'average-cost-added-to-fee',
+    options: ['average-cost-added-to-fee', 'sold-at-market-value'],
+  },
+  {
+    id: 'crypto-network-fee',
+    defaultOption: 'cost-stays-with-holding',
+    options: ['cost-stays-with-holding', 'cost-lost'],
+  },
+  { id: 'crypto-transfer-match', defaultOption: 'same-coins', options: ['same-coins', 'separate'] },
 ];
 
 export type LevaCostRounding = 'bgn-per-lot' | 'eur-per-lot' | 'none';

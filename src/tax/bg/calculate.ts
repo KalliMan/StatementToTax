@@ -7,7 +7,7 @@ import type { RateTable } from '../../rates/RateTable';
 import type { RateNeed } from '../../rates/loadRates';
 import { toEur } from './conversion';
 import type { Conversion } from './conversion';
-import { addPurchase, applySplit, emptyHolding, removeShares } from './holdings';
+import { addPurchase, applySplit, emptyHolding, removeQuantityKeepCost, removeShares } from './holdings';
 import type { HoldingState, LotRecord } from './holdings';
 import { openQuestions } from './openQuestions';
 import type { LevaCostRounding, OpenQuestionId } from './openQuestions';
@@ -22,6 +22,7 @@ import type {
   CryptoTransferOut,
   DividendItem,
   DividendRow,
+  FeeCoinDetail,
   FieldValue,
   HoldingRow,
   InterestCreditRow,
@@ -123,8 +124,36 @@ function prepare(events: BrokerEvent[], taxYear: number): { events: Prepared[]; 
     }
     // A transfer out of a crypto holding only reduces it (`crypto-transfer-out`); for anything else it is not understood.
     const unsupportedTransferOut = event.type === 'TRANSFER_OUT' && !isCrypto(event.instrument);
-    if (UNSUPPORTED_TYPES.has(event.type) || unsupportedTransferOut) {
+    const cryptoTransferIn = event.type === 'TRANSFER_IN' && isCrypto(event.instrument);
+    if (cryptoTransferIn) {
+      // Coins from outside the loaded files: their cost is unknown and never taken as 0. The pipeline pairs them with a
+      // withdrawal or asks the user for the cost before the engine runs.
+      issues.push(
+        issue(
+          'blocking',
+          'crypto-transfer-in',
+          {
+            coin: instrumentLabel(event.instrument as Instrument),
+            date,
+            quantity: event.quantity ?? '',
+          },
+          event.source,
+        ),
+      );
+    } else if (UNSUPPORTED_TYPES.has(event.type) || unsupportedTransferOut) {
       issues.push(issue('blocking', 'unsupported-event-type', { type: event.type }, event.source));
+    }
+    // A number of coins as a price must be valued in fiat before the engine (valueCrypto.ts); never guessed here.
+    const unvalued = [event.gross, event.price, event.fees].find((m) => m?.asset === 'crypto');
+    if (unvalued) {
+      issues.push(
+        issue(
+          'blocking',
+          'crypto-not-valued',
+          { coin: unvalued.currency, quantity: unvalued.amount, date },
+          event.source,
+        ),
+      );
     }
     for (const field of missingFields(event, date >= firstDay)) {
       issues.push(issue('blocking', 'missing-field', { field }, event.source));
@@ -157,6 +186,14 @@ function missingFields(e: BrokerEvent, inTaxYear: boolean): string[] {
       optionalMoney('gross');
       optionalMoney('price');
       optionalMoney('fees');
+      if (e.feeCoin !== undefined) {
+        const valid =
+          isPositive(e.feeCoin.quantity) &&
+          isCrypto(e.feeCoin.instrument) &&
+          isCrypto(e.instrument) &&
+          e.feeCoin.instrument.symbol !== e.instrument?.symbol;
+        if (!valid) missing.push('feeCoin');
+      }
       break;
     case 'DIVIDEND':
       needInstrument();
@@ -190,8 +227,10 @@ function missingFields(e: BrokerEvent, inTaxYear: boolean): string[] {
       break;
     case 'REWARD':
     case 'TRANSFER_OUT':
+    case 'NETWORK_FEE':
       needInstrument();
       if (!isPositive(e.quantity)) missing.push('quantity');
+      if (e.type === 'NETWORK_FEE' && !isCrypto(e.instrument)) missing.push('instrument');
       break;
     case 'TOKEN_MIGRATION':
       needInstrument();
@@ -298,6 +337,37 @@ function walk(prepared: Prepared[], taxYear: number, rates: RateTable, policy: L
     }
   };
 
+  /**
+   * A fee paid in a third coin: those coins leave their holding at its average cost, and that cost is returned to be
+   * added to the trade (OPEN QUESTION: crypto-fee-coin). No gain or loss on the fee coin. Undefined after an issue.
+   */
+  const takeFeeCoin = (e: BrokerEvent, date: string): FeeCoinDetail | undefined => {
+    const fee = e.feeCoin as NonNullable<BrokerEvent['feeCoin']>;
+    const key = instrumentKey(fee.instrument);
+    instruments.set(key, { ...definedOnly(fee.instrument), ...instruments.get(key) } as Instrument);
+    const label = instrumentLabel(fee.instrument);
+    const h = holdings.get(key);
+    const quantity = dec(fee.quantity);
+    if (!h || quantity.greaterThan(h.quantity)) {
+      issues.push(
+        issue(
+          'blocking',
+          'holding-negative',
+          { instrument: label, date, quantity: h ? h.quantity.toFixed() : '0' },
+          e.source,
+        ),
+      );
+      return undefined;
+    }
+    const lotsBefore = [...h.lots];
+    const removed = removeShares(h, quantity);
+    if (date >= firstDay) {
+      markLots(lotsBefore);
+      markUse('crypto-fee-coin', e.id);
+    }
+    return { coin: label, quantity: quantity.toFixed(), costEur: removed.costEur.toFixed() };
+  };
+
   for (const { event: e, date } of prepared) {
     const instrument = e.instrument;
     if (instrument) {
@@ -352,14 +422,19 @@ function walk(prepared: Prepared[], taxYear: number, rates: RateTable, policy: L
         );
       }
       const conversions = parts.map((m) => convert(m, date, e));
-      if (mixed || conversions.some((c) => c === undefined)) {
+      const feeCoin = e.feeCoin !== undefined ? takeFeeCoin(e, date) : undefined;
+      if (mixed || conversions.some((c) => c === undefined) || (e.feeCoin !== undefined && !feeCoin)) {
         // The run is blocked; keep the quantity so that later events do not cascade into false issues.
         addPurchase(h, lot, quantity, new Dec(0), new Dec(0), crypto ? 'EUR' : gross.currency);
         continue;
       }
       const done = conversions as Conversion[];
       lot.conversions = done;
-      const costEur = done.reduce((sum, c) => sum.plus(dec(c.eur)), new Dec(0));
+      let costEur = done.reduce((sum, c) => sum.plus(dec(c.eur)), new Dec(0));
+      if (feeCoin) {
+        costEur = costEur.plus(dec(feeCoin.costEur));
+        lot.feeCoin = feeCoin;
+      }
       if (crypto) {
         lot.costOriginal = { amount: costEur.toFixed(), currency: 'EUR' };
         addPurchase(h, lot, quantity, costEur, costEur, 'EUR');
@@ -386,7 +461,9 @@ function walk(prepared: Prepared[], taxYear: number, rates: RateTable, policy: L
       }
       const lotsBefore = [...h.lots];
       const removed = removeShares(h, quantity);
+      const feeCoin = e.feeCoin !== undefined ? takeFeeCoin(e, date) : undefined;
       if (date < firstDay) continue;
+      if (e.feeCoin !== undefined && !feeCoin) continue;
       // OPEN QUESTION: sale-fees
       const parts: Money[] = [grossOf(e)];
       if (isNonZero(e.fees)) {
@@ -395,9 +472,12 @@ function walk(prepared: Prepared[], taxYear: number, rates: RateTable, policy: L
       const conversions = parts.map((m) => convert(m, date, e));
       if (conversions.some((c) => c === undefined)) continue;
       const done = conversions as Conversion[];
-      const salePriceEur = round2(done.reduce((sum, c) => sum.plus(dec(c.eur)), new Dec(0)));
+      const salePriceEur = round2(
+        done.reduce((sum, c) => sum.plus(dec(c.eur)), new Dec(0)).minus(dec(feeCoin?.costEur ?? '0')),
+      );
       const costEur = round2(removed.costEur);
       sales.push({
+        ...(feeCoin ? { feeCoin } : {}),
         eventId: e.id,
         source: e.source,
         date,
@@ -472,6 +552,25 @@ function walk(prepared: Prepared[], taxYear: number, rates: RateTable, policy: L
         quantity: quantity.toFixed(),
         costEur: fmt2(removed.costEur),
       });
+    } else if (e.type === 'NETWORK_FEE') {
+      // OPEN QUESTION: crypto-network-fee (default: the cost stays with the coins that remain)
+      const key = instrumentKey(instrument as Instrument);
+      const label = instrumentLabel(instrument as Instrument);
+      const h = holdings.get(key);
+      const quantity = dec(e.quantity as string);
+      if (!h || quantity.greaterThan(h.quantity)) {
+        issues.push(
+          issue(
+            'blocking',
+            'holding-negative',
+            { instrument: label, date, quantity: h ? h.quantity.toFixed() : '0' },
+            e.source,
+          ),
+        );
+        continue;
+      }
+      removeQuantityKeepCost(h, quantity);
+      if (date >= firstDay) markUse('crypto-network-fee', e.id);
     } else if (e.type === 'TOKEN_MIGRATION') {
       // OPEN QUESTION: crypto-token-migration (answer "rename": the holding and its cost move to the new ticker)
       const migrateTo = e.migrateTo as NonNullable<BrokerEvent['migrateTo']>;
@@ -628,6 +727,7 @@ function walk(prepared: Prepared[], taxYear: number, rates: RateTable, policy: L
           quantity: lot.quantity,
           costOriginal: lot.costOriginal,
           conversions: lot.conversions,
+          ...(lot.feeCoin ? { feeCoin: lot.feeCoin } : {}),
         })),
       });
       continue;
@@ -853,7 +953,8 @@ export function requiredRates(events: BrokerEvent[], taxYear: number): RateNeed[
     if (year > taxYear) continue;
     firstYear = Math.min(firstYear, year);
     for (const m of [e.price, e.gross, e.fees, e.taxWithheld, e.fmv]) {
-      if (m && m.currency !== 'EUR' && m.currency !== 'BGN') currencies.add(m.currency);
+      if (m && m.asset !== 'crypto' && m.currency !== 'EUR' && m.currency !== 'BGN')
+        currencies.add(m.currency);
     }
   }
   const needs: RateNeed[] = [];

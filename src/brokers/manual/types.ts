@@ -1,5 +1,6 @@
 export type ManualKind = 'lot' | 'sale' | 'dividend' | 'split';
-export type ManualInstrumentKind = 'share' | 'etf' | 'fund';
+/** 'crypto': a coin held before the files start (an opening balance) or bought outside them; no country or ISIN. */
+export type ManualInstrumentKind = 'share' | 'etf' | 'fund' | 'crypto';
 
 export interface ManualEntryBase {
   id: string; // crypto.randomUUID()
@@ -7,7 +8,7 @@ export interface ManualEntryBase {
   label: string; // trimmed, upper-cased when used as symbol
   name?: string;
   isin?: string;
-  country: string; // ISO alpha-2
+  country: string; // ISO alpha-2; '' for crypto
   instrumentKind: ManualInstrumentKind;
   date: string; // YYYY-MM-DD
   currency: string;

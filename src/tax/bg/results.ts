@@ -13,6 +13,15 @@ export interface SaleDetail {
   salePrice: { conversions: Conversion[]; eur: string }; // eur rounded to 2 decimals; conversions: gross, and fees (negative)
   cost: { averageEurPerShareBefore: string; holdingQuantityBefore: string; eur: string }; // eur rounded to 2 decimals
   gain: string; // salePrice.eur − cost.eur, 2 decimals, may be negative
+  /** Crypto: a fee paid in a third coin; its cost (full precision) is taken off the sale price (`crypto-fee-coin`). */
+  feeCoin?: FeeCoinDetail;
+}
+
+/** Coins of a third coin spent on a trade's fee, at their average cost. */
+export interface FeeCoinDetail {
+  coin: string;
+  quantity: string;
+  costEur: string; // full precision
 }
 
 export interface FieldValue {
@@ -35,6 +44,7 @@ export interface LotDetail {
   quantity: string;
   costOriginal: Money;
   conversions: Conversion[];
+  feeCoin?: FeeCoinDetail; // crypto: a fee in a third coin, its cost added to this purchase (`crypto-fee-coin`)
 }
 
 /** Appendix 8 Part I */
