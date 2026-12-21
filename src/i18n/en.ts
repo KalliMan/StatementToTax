@@ -26,6 +26,14 @@ export const en: Messages = {
       'The internal move of {coin} at {time} (UTC) between Binance accounts (Spot, Funding, Earn) does not add up to zero. The calculation stopped; check that the file is complete.',
     'binance-duplicate-rows':
       '{count} rows appear in more than one Binance file (overlapping periods) and were counted once.',
+    'kucoin-file-not-supported':
+      'The file {file} is from KuCoin but covers margin or futures, which are not supported. The calculation stopped.',
+    'kucoin-time-zone-missing':
+      'The column "{column}" in the KuCoin file has no time zone. Download the file again; KuCoin writes the chosen zone in the header, for example "Time(UTC+02:00)".',
+    'kucoin-status':
+      'Unknown status "{status}" on a KuCoin row. The calculation stopped so that an unfinished operation is not counted.',
+    'kucoin-duplicate-conflict':
+      'Operation {id} appears in two KuCoin files with different content. The calculation stopped; download the files again.',
     'unsupported-tax-year': 'Tax year {year} is not supported. This version supports tax year 2026 only.',
     'unsupported-event-type':
       'An event of type {type} is not calculated yet. The calculation was stopped so that you do not get a wrong amount. Check the row in the file and handle this case by hand, ideally with an accountant.',
@@ -284,7 +292,17 @@ export const en: Messages = {
         'Do not open or edit the files before uploading.',
       ],
     },
-
+    kucoin: {
+      name: 'KuCoin',
+      files: 'Orders, convert, deposits, withdrawals and Earn (CSV), crypto',
+      howTo: [
+        'From the KuCoin website only (not the app): Orders → Export.',
+        'Download separately: Spot Orders → Filled Orders, Convert Orders, Deposit History, Withdrawal History and Earn → Profit History. Format CSV, time zone UTC+02:00 or UTC (any zone works).',
+        'One file covers at most a year: download every year since your first purchase. Ready files are under Recent Exports.',
+        'If KuCoin no longer has the oldest years, enter what you held on the first day of the files through "Manual entry → Purchase" with the kind "Crypto".',
+        'Do not open or edit the files before uploading.',
+      ],
+    },
     revolut: {
       name: 'Revolut',
       files: 'Account statement (CSV), Profit and loss (CSV) and the crypto statement (CSV)',
@@ -844,6 +862,12 @@ export const en: Messages = {
   },
   fileKinds: {
     'transaction-history': 'Transaction History (Binance)',
+    'spot-orders': 'Spot orders (KuCoin)',
+    'convert-orders': 'Convert orders (KuCoin)',
+    deposits: 'Deposits (KuCoin)',
+    withdrawals: 'Withdrawals (KuCoin)',
+    'earn-profit': 'Earn profit (KuCoin)',
+    unsupported: 'Unsupported file',
     'account-statement': 'Account statement',
     'pnl-statement': 'Profit and loss',
     'benefit-history': 'Benefit History',

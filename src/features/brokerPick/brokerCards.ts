@@ -9,6 +9,7 @@ export const brokerCards = [
   { id: 'trading212', available: true },
   { id: 'ibkr', available: true },
   { id: 'binance', available: true },
+  { id: 'kucoin', available: true },
   { id: 'manual', available: true },
 ] as const;
 

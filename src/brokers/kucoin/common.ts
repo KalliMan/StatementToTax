@@ -1,0 +1,82 @@
+import { dec } from '../../core/decimal';
+import type { BrokerEvent } from '../../core/events';
+import type { Issue } from '../../core/issues';
+import { cryptoInstrument } from '../shared/crypto';
+import { rowIssue } from '../shared/issues';
+import type { DetectedFile } from '../types';
+
+export const BROKER = 'kucoin';
+
+export interface FileResult {
+  events: BrokerEvent[];
+  issues: Issue[];
+  rowCount: number;
+}
+
+export const emptyResult = (): FileResult => ({ events: [], issues: [], rowCount: 0 });
+
+export function sourceOf(file: DetectedFile, row: number): { broker: string; file: string; row: number } {
+  return { broker: BROKER, file: file.name, row };
+}
+
+export function baseId(file: DetectedFile, row: number): string {
+  return `${BROKER}:${file.name}:${row}`;
+}
+
+export function invalid(file: DetectedFile, row: number, column: string, value: string): Issue {
+  return rowIssue(BROKER, 'invalid-value', file.name, row, { column, value });
+}
+
+// rowIssue takes the file name; wrapper keeps call sites short.
+export function issueAt(
+  file: DetectedFile,
+  row: number,
+  code: Parameters<typeof rowIssue>[1],
+  params: Record<string, string> = {},
+): Issue {
+  return rowIssue(BROKER, code, file.name, row, params);
+}
+
+/** A plain decimal string (scientific notation accepted, written out in full), or null when not a number. */
+export function number(cell: string): string | null {
+  const t = cell.trim().replace(/,/g, '');
+  if (!/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(t)) return null;
+  try {
+    return dec(t).toFixed();
+  } catch {
+    return null;
+  }
+}
+
+export function positive(cell: string): string | null {
+  const n = number(cell);
+  return n !== null && dec(n).greaterThan(0) ? n : null;
+}
+
+export function nonNegative(cell: string): string | null {
+  const n = number(cell);
+  return n !== null && !dec(n).isNegative() ? n : null;
+}
+
+export { cryptoInstrument };
+
+/**
+ * Remembers what each id looked like in the files read so far. An identical row seen again (overlapping exports)
+ * counts once; the same id with other content stops the run. Rows without an id (`byId` false) are the same only
+ * when they come from different files: two identical rows inside one file are two real events.
+ */
+export class Dedupe {
+  private seen = new Map<string, { file: string; signature: string }>();
+
+  /** 'new' to read the row, 'skip' for a repeat, 'conflict' when the same id has different content. */
+  check(key: string, signature: string, file: string, byId: boolean): 'new' | 'skip' | 'conflict' {
+    const previous = this.seen.get(key);
+    if (!previous) {
+      this.seen.set(key, { file, signature });
+      return 'new';
+    }
+    if (previous.signature !== signature) return 'conflict';
+    if (!byId && previous.file === file) return 'new';
+    return 'skip';
+  }
+}

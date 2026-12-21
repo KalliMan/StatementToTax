@@ -44,7 +44,7 @@ describe('App', () => {
     renderApp();
 
     const intro = screen.getByRole('list', { name: bg.intro.label });
-    expect(intro).toHaveTextContent('Revolut, E*Trade, Trading 212, Interactive Brokers или Binance');
+    expect(intro).toHaveTextContent('Revolut, E*Trade, Trading 212, Interactive Brokers, Binance или KuCoin');
     expect(within(intro).getByRole('link', { name: bg.intro.safeLink })).toHaveAttribute(
       'href',
       '/nasoki/sigurnost/',

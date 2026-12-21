@@ -12,7 +12,7 @@ import { HistoryStartField } from './HistoryStartField';
 import { useUploadedFiles } from './useUploadedFiles';
 import './upload.css';
 
-const fileBrokerIds = ['revolut', 'etrade', 'trading212', 'ibkr', 'binance'] as const;
+const fileBrokerIds = ['revolut', 'etrade', 'trading212', 'ibkr', 'binance', 'kucoin'] as const;
 
 export function UploadStep() {
   const { m } = useLanguageContext();
