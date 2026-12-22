@@ -3,7 +3,7 @@ import { Dec, dec, fmt2 } from '../../../core/decimal';
 import { bg } from '../../../i18n/bg';
 import { en } from '../../../i18n/en';
 import { fixtureResult, fixtureResultWithInterest } from '../fixtureResult';
-import { buildSections, visibleSections, type OkCalcResult } from '../resultSections';
+import { buildSections, visibleSections, type OkCalcResult } from '../../../lib/resultSections';
 import {
   buildDeclaration,
   declText,

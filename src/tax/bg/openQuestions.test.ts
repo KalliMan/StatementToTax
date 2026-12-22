@@ -29,6 +29,8 @@ describe('open questions registry', () => {
       'event-needs-review': ['reason'],
       'holding-negative': ['date', 'instrument', 'quantity'],
       'split-mismatch': ['actual', 'expected', 'instrument'],
+      'split-conflict': ['date', 'instrument'],
+      'split-counted-once': ['count', 'date', 'instrument'],
       'missing-rate': ['currency', 'date'],
       'rates-not-yet-loaded': ['currency', 'date', 'through'],
       'missing-field': ['field'],

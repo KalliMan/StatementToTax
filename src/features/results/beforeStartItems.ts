@@ -2,7 +2,7 @@ import { Dec, dec, fmt2 } from '../../core/decimal';
 import type { Messages } from '../../i18n/bg';
 import { format } from '../../i18n/format';
 import { table2Totals } from './declaration/declarationLayout';
-import type { OkCalcResult, ResultSection } from './resultSections';
+import type { OkCalcResult, ResultSection } from '../../lib/resultSections';
 
 export type AppendixRow = '5' | '6' | '8' | '9';
 

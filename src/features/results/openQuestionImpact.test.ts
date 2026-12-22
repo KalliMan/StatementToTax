@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { bg } from '../../i18n/bg';
 import { impactLines, optionLabel } from './openQuestionImpact';
-import type { OkCalcResult } from './resultSections';
+import type { OkCalcResult } from '../../lib/resultSections';
 
 const zero = { salePrice: '0.00', acquisitionCost: '0.00', profit: '0.00', loss: '0.00' };
 

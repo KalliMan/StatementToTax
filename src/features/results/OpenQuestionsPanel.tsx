@@ -2,7 +2,7 @@ import { useLanguageContext } from '../../contexts/language/useLanguageContext';
 import { format } from '../../i18n/format';
 import { formatSignedAmount } from '../../lib/formatNumber';
 import { impactLines, optionLabel } from './openQuestionImpact';
-import type { OkCalcResult } from './resultSections';
+import type { OkCalcResult } from '../../lib/resultSections';
 
 /** The open legal questions that affected the numbers, each with the choice the tool made. */
 export function OpenQuestionsPanel({ result }: { result: OkCalcResult }) {

@@ -3,7 +3,7 @@ import { useWizardContext } from '../../contexts/wizard/useWizardContext';
 import { displayValue } from './fieldText';
 import { explainField } from './explain';
 import { renderExplainLine } from './renderExplain';
-import type { OkCalcResult, ResultField } from './resultSections';
+import type { OkCalcResult, ResultField } from '../../lib/resultSections';
 
 /** The side panel: where the selected field's number comes from. */
 export function ExplainPanel({ result, field }: { result: OkCalcResult; field: ResultField | undefined }) {

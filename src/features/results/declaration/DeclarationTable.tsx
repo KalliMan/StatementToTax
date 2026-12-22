@@ -4,7 +4,7 @@ import { useWizardContext } from '../../../contexts/wizard/useWizardContext';
 import { format } from '../../../i18n/format';
 import { formatAmount } from '../../../lib/formatNumber';
 import { displayValue } from '../fieldText';
-import { findField, type ResultField, type ResultSection } from '../resultSections';
+import { findField, type ResultField, type ResultSection } from '../../../lib/resultSections';
 import { useFieldActions } from '../useFieldActions';
 import { declText, type DeclCell, type DeclTable } from './declarationLayout';
 
