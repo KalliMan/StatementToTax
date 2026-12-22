@@ -1,6 +1,6 @@
 # StatementToTax
 
-[![CI](https://github.com/KalliMan/StatementToTax/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/KalliMan/StatementToTax/actions/workflows/ci.yml) [![Live demo](https://img.shields.io/badge/live%20demo-try%20it-2ea44f)](https://statementtotax.com)
+[![Deploy](https://github.com/KalliMan/StatementToTax/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/KalliMan/StatementToTax/actions/workflows/deploy.yml) [![Live demo](https://img.shields.io/badge/live%20demo-try%20it-2ea44f)](https://statementtotax.com)
 
 **From broker statement to the Bulgarian annual tax return, in the browser, with no upload.**
 
@@ -56,6 +56,8 @@ number was worked out.
 - **Explained to users.** [`/nasoki/sigurnost/`](https://statementtotax.com/nasoki/sigurnost/) explains in Bulgarian
   what happens to the files, what the analytics beacon sends, and how to check it (Network tab, offline test,
   source code).
+- **No embedding.** The tool and the contact form do not start inside another site's frame. GitHub Pages cannot
+  send the header that forbids framing, so the pages check it themselves.
 - **No accounts, no cookies.** Visits are counted with Cloudflare Web Analytics, which uses no cookies and does not
   see the files you open.
 - **No real data in the repository.** Tests, fixtures and the in-app example use invented portfolios only.
@@ -90,7 +92,7 @@ number was worked out.
 - **Tests:** 640+ unit and component tests: the tax engine against hand-worked examples, each broker reader,
   the pipeline end to end, and the UI flows.
 - **CI/CD:** GitHub Actions run lint, format check, typecheck, tests and build on every pull request, and
-  deploy to GitHub Pages from `main`.
+  again before every deployment to GitHub Pages from `main`.
 - **Process:** every step has a written plan in [`docs/plans/`](docs/plans) (goal, decisions, contracts, edge
   cases, verification) and lands as one reviewed pull request. The project rules are in
   [CLAUDE.md](CLAUDE.md).
@@ -107,6 +109,7 @@ Requires Node 24 (see `.nvmrc`).
 npm ci
 npm run dev          # start the dev server
 npm test             # unit and component tests
+npm run e2e          # browser tests of the built site (first: npx playwright install chromium)
 npm run lint         # ESLint
 npm run typecheck    # TypeScript
 npm run build        # production build into dist/

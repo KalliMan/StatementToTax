@@ -64,7 +64,9 @@ export function readConvertOrders(file: DetectedFile, dedupe: Dedupe): FileResul
     }
     // No order id in this export: the whole row identifies it.
     const wholeRow = JSON.stringify(row.cells);
-    if (dedupe.check(`convert:${wholeRow}`, wholeRow, file.name, false) === 'skip') continue;
+    const rowKey = `convert:${wholeRow}`;
+    if (dedupe.skips(out, file, row.line, { key: rowKey, signature: wholeRow, byId: false, id: wholeRow }))
+      continue;
 
     const built = buildTradeEvents({ given, received, fees: [] });
     if (!built.ok) {

@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useMemo, type Dispatch } from 'react';
 import type { ManualEntry } from '../../brokers/manual';
 import type { ComputeOutcome, MigrationAnswer, PreparedInput, TransferAnswer } from '../../pipeline';
-import type { ResultSectionId } from '../../features/results/resultSections';
+import type { ResultSectionId } from '../../lib/resultSections';
 import type { UploadedFile, WizardAction, WizardStep } from './WizardActionTypes';
 import type { WizardState } from './WizardReducer';
 

@@ -1,6 +1,6 @@
 import type { BrokerEvent, Instrument } from '../../core/events';
 import type { Issue } from '../../core/issues';
-import type { OpenQuestionUse } from '../../tax/bg/results';
+import type { OpenQuestionUse } from '../../core/openQuestionUse';
 import { parseCsv } from '../shared/csv';
 import { fileIssue } from '../shared/issues';
 import type {

@@ -7,6 +7,10 @@ export const en: Messages = {
     privacyBadge: 'Your files never leave your device',
     languageSwitchLabel: 'Language',
   },
+  framed: {
+    text: 'Another site is showing StatementToTax inside its own page. For your safety the tool does not run like this.',
+    open: 'Open StatementToTax in a new tab',
+  },
   home: {
     title: 'From broker statement to the annual tax return',
     lead: 'Upload your broker files and see exactly what to fill in Appendix 5 and Appendix 8 on the NAP portal, field by field.',
@@ -42,7 +46,11 @@ export const en: Messages = {
     'holding-negative':
       'On {date} you sell {instrument}, but according to the files you hold only {quantity} before the sale. The files probably do not cover the whole history since the first purchase. Upload the full "All time" statement from every broker where you bought this security. Or add the missing purchase from "Manual entry".',
     'split-mismatch':
-      'Split of {instrument}: the event expects {expected} shares before the split, but the files give {actual}. Part of the history is probably missing; upload the full statement for the whole period.',
+      'Split of {instrument}: the event expects {expected} shares before the split, but the files give {actual}. Part of the history is probably missing; upload the full statement for the whole period. If you entered shares by hand, enter the split by hand too.',
+    'split-conflict':
+      'The split of {instrument} around {date} is given with different ratios (in different files or entered by hand). Check which one is right and correct or remove the one you entered.',
+    'split-counted-once':
+      'The split of {instrument} ({date}) is given {count} times (in different files or entered by hand). It is applied only once.',
     'missing-rate':
       'There is no BNB rate for {currency} on {date} (nor in the 10 days before). Update the rate data or check the date and currency of the row.',
     'rates-not-yet-loaded':
@@ -172,6 +180,12 @@ export const en: Messages = {
         'When coins are sent to another wallet, part of them goes to a network fee. There is no guidance on whether the cost of those coins stays with the rest or is lost.',
       defaultChoice: 'The quantity goes down and the acquisition cost stays with the remaining coins.',
     },
+    'same-day-order': {
+      title: 'A purchase and a sale on the same day without a time',
+      explanation:
+        'Some files (for example from E*Trade) and manual entries give only the date. Which came first is then unknown, and it can change the average cost of the shares sold.',
+      defaultChoice: 'The purchases of the day come before the sales and count in the average cost.',
+    },
     'crypto-transfer-match': {
       title: 'Coins moved between your accounts on different exchanges',
       explanation:
@@ -214,6 +228,13 @@ export const en: Messages = {
       title: 'Fees paid on a sale',
       explanation: 'There is no explicit guidance on how fees paid on a sale are treated.',
       defaultChoice: 'Fees reduce the sale price, i.e. the sale price is after fees.',
+    },
+    'fee-other-currency': {
+      title: 'A fee in another currency than the price',
+      explanation:
+        'There is no explicit guidance on how Appendix 8 shows the cost in the original currency when the fee was charged in another currency. The cost in euro is not affected: it uses the fee as charged.',
+      defaultChoice:
+        'The fee is converted into the currency of the price at the BNB rates of the purchase day and added to the cost in that currency.',
     },
     'employee-share-cost': {
       title: 'Cost of RSU and ESPP shares',
@@ -747,6 +768,8 @@ export const en: Messages = {
     noRateDay: 'There is no rate for {date}; the last one before it was used ({rateDate}).',
     source: 'File {file}, row {row}',
     manualSource: 'Entered by hand, entry {row}',
+    convertedFee:
+      'Fee {fee} {feeCurrency} = {converted} {currency} at the BNB rates for {date}; included in the cost in {currency}',
     feeCoin: 'Fee in {coin}: {quantity} at average acquisition cost = {cost} € (reduces the sale price)',
   },
   manualEntry: {
@@ -835,6 +858,8 @@ export const en: Messages = {
     'one-row-per-instrument': 'one row for each security',
     include: 'included in the list',
     'reduce-sale-price': 'fees reduce the sale price',
+    'converted-at-bnb-rate': 'converted at the BNB rate',
+    'left-out-of-original': 'left out of the cost in the original currency',
     'fmv-on-acquisition': 'market value on the day of acquisition',
     'derive-from-withholding-ratio': 'the gross is derived from the withholding ratio',
     'taxable-603': 'taxable, code 603',

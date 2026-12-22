@@ -3,7 +3,7 @@ import { useLanguageContext } from '../../contexts/language/useLanguageContext';
 import { format } from '../../i18n/format';
 import { formatAmount, formatQuantity } from '../../lib/formatNumber';
 import { formatDate } from '../../lib/formatDate';
-import type { OkCalcResult } from './resultSections';
+import type { OkCalcResult } from '../../lib/resultSections';
 
 /**
  * What the crypto statement adds beyond Appendix 5, code 5082: the coins held on 31 December (for the user's

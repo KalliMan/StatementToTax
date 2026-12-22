@@ -1,8 +1,13 @@
 name: CI
 on:
   pull_request:
-  push:
-    branches: [main]
+  # Called by deploy.yml, so nothing goes live from main unless every check passes.
+  workflow_call:
+    inputs:
+      ref:
+        description: Commit to check (the rate refresh passes its own commit).
+        type: string
+        required: false
 permissions:
   contents: read
 jobs:
@@ -10,6 +15,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
@@ -20,3 +27,5 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e -- --trace off

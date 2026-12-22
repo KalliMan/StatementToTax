@@ -1,25 +1,6 @@
-export type OpenQuestionId =
-  | 'leva-cost-rounding'
-  | 'no-rate-day'
-  | 'vmware-broadcom-exchange'
-  | 'app8-part1-grouping'
-  | 'etf-in-appendix8'
-  | 'sale-fees'
-  | 'employee-share-cost'
-  | 'revolut-dividend-gross'
-  | 'broker-interest-taxable'
-  | 'lending-interest-code'
-  | 'interest-credit-cap'
-  | 'crypto-rewards'
-  | 'crypto-holdings-declaration'
-  | 'crypto-cost-method'
-  | 'crypto-transfer-out'
-  | 'crypto-token-migration'
-  | 'crypto-trade-value'
-  | 'crypto-stablecoin-par'
-  | 'crypto-fee-coin'
-  | 'crypto-network-fee'
-  | 'crypto-transfer-match';
+import type { OpenQuestionId } from '../../core/openQuestionUse';
+
+export type { OpenQuestionId };
 
 export interface OpenQuestion {
   id: OpenQuestionId;
@@ -34,6 +15,11 @@ export const openQuestions: readonly OpenQuestion[] = [
   { id: 'app8-part1-grouping', defaultOption: 'one-row-per-instrument', options: ['one-row-per-instrument'] },
   { id: 'etf-in-appendix8', defaultOption: 'include', options: ['include'] },
   { id: 'sale-fees', defaultOption: 'reduce-sale-price', options: ['reduce-sale-price'] },
+  {
+    id: 'fee-other-currency',
+    defaultOption: 'converted-at-bnb-rate',
+    options: ['converted-at-bnb-rate', 'left-out-of-original'],
+  },
   { id: 'employee-share-cost', defaultOption: 'fmv-on-acquisition', options: ['fmv-on-acquisition'] },
   {
     id: 'revolut-dividend-gross',
@@ -75,6 +61,7 @@ export const openQuestions: readonly OpenQuestion[] = [
     options: ['cost-stays-with-holding', 'cost-lost'],
   },
   { id: 'crypto-transfer-match', defaultOption: 'same-coins', options: ['same-coins', 'separate'] },
+  { id: 'same-day-order', defaultOption: 'purchases-first', options: ['purchases-first', 'sales-first'] },
 ];
 
 export type LevaCostRounding = 'bgn-per-lot' | 'eur-per-lot' | 'none';

@@ -2,7 +2,7 @@ import { sofiaDate, yearOf } from '../../core/dates';
 import { Dec, dec, fmt2, round2 } from '../../core/decimal';
 import type { BrokerEvent, EventType, Money } from '../../core/events';
 import type { Issue } from '../../core/issues';
-import type { OpenQuestionUse } from '../../tax/bg/results';
+import type { OpenQuestionUse } from '../../core/openQuestionUse';
 import { parseAmount, parseQuantity } from '../shared/amounts';
 import { parseCsv } from '../shared/csv';
 import type { CsvRow } from '../shared/csv';
