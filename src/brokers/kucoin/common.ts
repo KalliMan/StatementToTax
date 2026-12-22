@@ -1,4 +1,4 @@
-import { dec } from '../../core/decimal';
+import { Dec, dec } from '../../core/decimal';
 import type { BrokerEvent } from '../../core/events';
 import type { Issue } from '../../core/issues';
 import { cryptoInstrument } from '../shared/crypto';
@@ -37,15 +37,15 @@ export function issueAt(
   return rowIssue(BROKER, code, file.name, row, params);
 }
 
+// A comma is only a thousands separator, and only with a dot decimal: '0,5' and '1,234' are refused, never guessed.
+const PLAIN = /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d{1,2})?$/;
+const GROUPED = /^[+-]?[1-9]\d{0,2}(,\d{3})+\.\d+$/;
+
 /** A plain decimal string (scientific notation accepted, written out in full), or null when not a number. */
 export function number(cell: string): string | null {
-  const t = cell.trim().replace(/,/g, '');
-  if (!/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(t)) return null;
-  try {
-    return dec(t).toFixed();
-  } catch {
-    return null;
-  }
+  let t = cell.trim();
+  if (GROUPED.test(t)) t = t.replaceAll(',', '');
+  return PLAIN.test(t) ? new Dec(t).toFixed() : null;
 }
 
 export function positive(cell: string): string | null {
