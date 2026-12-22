@@ -109,6 +109,7 @@ Requires Node 24 (see `.nvmrc`).
 npm ci
 npm run dev          # start the dev server
 npm test             # unit and component tests
+npm run e2e          # browser tests of the built site (first: npx playwright install chromium)
 npm run lint         # ESLint
 npm run typecheck    # TypeScript
 npm run build        # production build into dist/
