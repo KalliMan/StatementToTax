@@ -60,6 +60,12 @@ has a written plan in [`docs/plans/`](docs/plans).
 - A purchase whose fee is in another currency than the price (for example a US share bought on a euro Trading 212
   account, with the conversion fee in euro) is now calculated. Before, it stopped with "different currencies".
 
+### Guide pages for Binance and KuCoin
+
+- Two new guides in Bulgarian, [crypto from Binance](https://statementtotax.com/nasoki/binance-kripto/) and
+  [crypto from KuCoin](https://statementtotax.com/nasoki/kucoin-kripto/): which files to download, how coin-to-coin
+  trades, fees and moves between exchanges are counted under code 5082, and what stops the calculation.
+
 ### Fixes for KuCoin numbers and files with the same name
 
 - A KuCoin number written with a decimal comma (`0,5`) now stops the calculation with the file and row. Before,
