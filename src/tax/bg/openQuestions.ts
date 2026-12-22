@@ -20,7 +20,8 @@ export type OpenQuestionId =
   | 'crypto-stablecoin-par'
   | 'crypto-fee-coin'
   | 'crypto-network-fee'
-  | 'crypto-transfer-match';
+  | 'crypto-transfer-match'
+  | 'same-day-order';
 
 export interface OpenQuestion {
   id: OpenQuestionId;
@@ -81,6 +82,7 @@ export const openQuestions: readonly OpenQuestion[] = [
     options: ['cost-stays-with-holding', 'cost-lost'],
   },
   { id: 'crypto-transfer-match', defaultOption: 'same-coins', options: ['same-coins', 'separate'] },
+  { id: 'same-day-order', defaultOption: 'purchases-first', options: ['purchases-first', 'sales-first'] },
 ];
 
 export type LevaCostRounding = 'bgn-per-lot' | 'eur-per-lot' | 'none';

@@ -5,6 +5,17 @@ has a written plan in [`docs/plans/`](docs/plans).
 
 ## December 2026
 
+### Stock splits and the order of trades
+
+- A split of a share held at two brokers no longer stops the calculation: each broker's split is checked against
+  its own shares.
+- A split given twice (by a broker's file and by hand, or by two brokers) is applied once, with a notice. Two
+  different ratios for it stop the run.
+- Trades from exchanges in different time zones are ordered by the actual moment.
+- When a purchase and a sale of the same share have the same date and no time (E*Trade, manual entry), the
+  purchase now comes first, so renaming a file can no longer change the result. The results list this as an open
+  question.
+
 ### Purchases with a fee in another currency
 
 - A purchase whose fee is in another currency than the price (for example a US share bought on a euro Trading 212
