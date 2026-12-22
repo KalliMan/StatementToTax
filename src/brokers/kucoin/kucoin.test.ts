@@ -249,3 +249,31 @@ describe('KuCoin other files', () => {
     expect(out.events.every((e) => !e.id.includes('100'))).toBe(true);
   });
 });
+
+describe('KuCoin number style', () => {
+  const withAmount = (amount: string): ReaderOutput =>
+    read(['w.csv', WITHDRAWAL('UTC').replace(',BTC,0.5,', `,BTC,${amount},`)]);
+
+  it.each(['"0,5"', '"1,234"', '"1,23.4"', '"0,500.5"', '"1.234,5"', '1E-999999'])(
+    'stops on %s instead of guessing',
+    (amount) => {
+      const out = withAmount(amount);
+      expect(out.events).toEqual([]);
+      expect(out.issues[0]).toMatchObject({
+        code: 'invalid-value',
+        source: { file: 'w.csv', row: 2 },
+        params: { column: 'Amount' },
+      });
+    },
+  );
+
+  it.each([
+    ['1E-7', '0.0002001'],
+    ['2.5e-3', '0.0027'],
+    ['"1,234.50"', '1234.5002'],
+  ])('reads %s', (amount, quantity) => {
+    const out = withAmount(amount);
+    expect(out.issues).toEqual([]);
+    expect(ev(out, 'TRANSFER_OUT').quantity).toBe(quantity);
+  });
+});

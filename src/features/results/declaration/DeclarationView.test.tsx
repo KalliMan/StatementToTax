@@ -7,7 +7,7 @@ import { useWizardContext } from '../../../contexts/wizard/useWizardContext';
 import { bg } from '../../../i18n/bg';
 import { format } from '../../../i18n/format';
 import { fixtureResult, fixtureResultWithInterest } from '../fixtureResult';
-import type { OkCalcResult } from '../resultSections';
+import type { OkCalcResult } from '../../../lib/resultSections';
 import { ResultsStep } from '../ResultsStep';
 
 let result: OkCalcResult;
@@ -68,6 +68,15 @@ describe('DeclarationView', () => {
     const scrollers = document.querySelectorAll('.decl-table-scroll');
     expect(scrollers).toHaveLength(3);
     for (const scroller of scrollers) expect(scroller.querySelector('table')).not.toBeNull();
+  });
+
+  it('names the ticker of each Part I row', async () => {
+    renderResults();
+    await screen.findByRole('button', { name: bg.declaration.viewForm });
+
+    const part1 = screen.getByText(bg.declaration.app8.part1Cols.c1).closest('table')!;
+    const tickers = [...part1.querySelectorAll('.decl-row-note')].map((node) => node.textContent);
+    expect(tickers).toEqual(result.appendix8Part1.map((holding) => holding.instrument.symbol));
   });
 
   it('shows the computed rows without a copy button', async () => {

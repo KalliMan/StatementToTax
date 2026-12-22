@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { config } from '../../../config';
 import { useLanguageContext } from '../../../contexts/language/useLanguageContext';
 import { format } from '../../../i18n/format';
-import type { OkCalcResult, ResultSection } from '../resultSections';
+import type { OkCalcResult, ResultSection } from '../../../lib/resultSections';
 import { DeclarationTable } from './DeclarationTable';
 import { buildDeclaration, declText } from './declarationLayout';
 import './declaration.css';

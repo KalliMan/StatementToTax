@@ -3,7 +3,7 @@ import { bg } from '../../i18n/bg';
 import { en } from '../../i18n/en';
 import { csvDownload, resultsToCsv } from './exportCsv';
 import { fixtureResult, fixtureResultWithInterest } from './fixtureResult';
-import { buildSections, type ResultSection } from './resultSections';
+import { buildSections, type ResultSection } from '../../lib/resultSections';
 
 let sections: ResultSection[];
 
@@ -18,17 +18,17 @@ describe('resultsToCsv', () => {
     expect(csv.endsWith('\r\n')).toBe(true);
   });
 
-  it('writes a known line with a dot as the decimal separator', () => {
+  it('writes a known line with a comma as the decimal separator', () => {
     const lines = resultsToCsv(sections, bg).split('\r\n');
     expect(lines).toContain(
-      'Приложение 5 · Таблица 2;Код 508;Общ размер на продажните цени при продажба или замяна на финансови активи;213.91',
+      'Приложение 5 · Таблица 2;Код 508;Общ размер на продажните цени при продажба или замяна на финансови активи;213,91',
     );
   });
 
   it('writes the currency after an amount that is not in euro, dates as day.month.year and the text of a value', () => {
     const lines = resultsToCsv(sections, bg).split('\r\n');
     expect(lines).toContain(
-      'Приложение 8 · Част I;Ред 1 · AAPL · Apple Inc;Обща цена на придобиване в съответната валута;200.00 USD',
+      'Приложение 8 · Част I;Ред 1 · AAPL · Apple Inc;Обща цена на придобиване в съответната валута;200,00 USD',
     );
     expect(lines).toContain(
       'Приложение 8 · Част I;Ред 1 · AAPL · Apple Inc;Дата и година на придобиване;01.12.2025',
@@ -40,7 +40,7 @@ describe('resultsToCsv', () => {
     const csv = resultsToCsv(sections, en);
     expect(csv.split('\r\n')[0]).toBe('Section;Row;Field;Value');
     expect(csv).toContain(
-      'Appendix 5 · Table 2;Code 508;Total sale prices on the sale or exchange of financial assets;213.91',
+      'Appendix 5 · Table 2;Code 508;Total sale prices on the sale or exchange of financial assets;213,91',
     );
   });
 
@@ -78,14 +78,14 @@ describe('resultsToCsv, interest', () => {
     const result = await fixtureResultWithInterest();
     const lines = resultsToCsv(buildSections(result), bg).split('\r\n');
     expect(lines).toContain(
-      `Приложение 6 · Част I;Код 603;Лихви, брутна сума (без разходи);${result.appendix6.gross.value}`,
+      `Приложение 6 · Част I;Код 603;Лихви, брутна сума (без разходи);${result.appendix6.gross.value.replace('.', ',')}`,
     );
     expect(lines).toContain(
-      'Приложение 9 · Част II;Ред 1 · Broker X;Размер на признатия данъчен кредит;0.86',
+      'Приложение 9 · Част II;Ред 1 · Broker X;Размер на признатия данъчен кредит;0,86',
     );
     expect(lines).toContain('Приложение 9 · Част II;Ред 1 · Broker X;Държава;IE');
     expect(resultsToCsv(buildSections(result), en)).toContain(
-      'Appendix 9 · Part II;Row 1 · Broker X;Tax paid abroad;1.71',
+      'Appendix 9 · Part II;Row 1 · Broker X;Tax paid abroad;1,71',
     );
   });
 });

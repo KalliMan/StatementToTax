@@ -3,7 +3,7 @@ import { useLanguageContext } from '../../contexts/language/useLanguageContext';
 import { useWizardContext } from '../../contexts/wizard/useWizardContext';
 import { copyText } from '../../lib/clipboard';
 import { copyValue } from './fieldText';
-import type { ResultField } from './resultSections';
+import type { ResultField } from '../../lib/resultSections';
 
 const STACKED_QUERY = '(max-width: 899px)';
 

@@ -1,6 +1,6 @@
 import { Dec, dec, fmt2, round2 } from '../../../core/decimal';
 import type { Messages } from '../../../i18n/bg';
-import type { OkCalcResult, ResultBlock, ResultSection, FieldLabelKey } from '../resultSections';
+import type { OkCalcResult, ResultBlock, ResultSection, FieldLabelKey } from '../../../lib/resultSections';
 
 /** A dotted path into m.declaration, e.g. 'app5.row4' (resolved by declText). */
 export type DeclTextKey = string;
@@ -8,7 +8,7 @@ export type DeclTextKey = string;
 export type DeclCell =
   | { kind: 'field'; fieldId: string } // copyable; id from buildSections
   | { kind: 'computed'; value: string } // decimal string, 2 dp; shown, not copied
-  | { kind: 'fixed'; text: string } // printed on the form: row numbers, '508', '5082', '509'
+  | { kind: 'fixed'; text: string; note?: string } // printed on the form: row numbers, '508'; `note` is ours
   | { kind: 'label'; textKey: DeclTextKey; span: number } // row text that spans `span` columns
   | { kind: 'blank' }; // empty on the form
 
@@ -154,7 +154,7 @@ function app6Table(block: ResultBlock | undefined): DeclTable {
   };
 }
 
-function app8Part1Table(section: ResultSection): DeclTable {
+function app8Part1Table(result: OkCalcResult, section: ResultSection): DeclTable {
   return {
     id: 'app8p1',
     titleKeys: ['app8.part1'],
@@ -171,7 +171,8 @@ function app8Part1Table(section: ResultSection): DeclTable {
     rows: section.blocks.map((block, index) => ({
       id: block.id,
       cells: [
-        fixed(String(index + 1)),
+        // The form has no column for the ticker; it sits under the row number so the rows can be told apart.
+        { kind: 'fixed', text: String(index + 1), note: result.appendix8Part1[index]?.instrument.symbol },
         fieldCell(block, 'kind'),
         fieldCell(block, 'country'),
         fieldCell(block, 'quantity'),
@@ -280,7 +281,7 @@ export function buildDeclaration(result: OkCalcResult, sections: ResultSection[]
   const part1 = sections.find((s) => s.id === 'app8p1');
   const part3 = sections.find((s) => s.id === 'app8p3');
   const tables: DeclTable[] = [];
-  if (part1) tables.push(app8Part1Table(part1));
+  if (part1) tables.push(app8Part1Table(result, part1));
   if (part3) tables.push(app8Part3Table(result, part3));
   if (tables.length > 0) {
     pages.push({

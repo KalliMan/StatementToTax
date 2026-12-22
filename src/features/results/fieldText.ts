@@ -5,7 +5,7 @@ import { copyNumber } from '../../lib/clipboard';
 import { countryName } from '../../lib/countries';
 import { formatDate } from '../../lib/formatDate';
 import { formatAmount, formatQuantity } from '../../lib/formatNumber';
-import type { ResultBlock, ResultField, ResultSectionId } from './resultSections';
+import type { ResultBlock, ResultField, ResultSectionId } from '../../lib/resultSections';
 
 /** The value as it is shown on screen. */
 export function displayValue(field: ResultField, m: Messages, lang: Language): string {

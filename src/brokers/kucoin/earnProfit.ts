@@ -55,12 +55,15 @@ export function readEarnProfit(file: DetectedFile, dedupe: Dedupe): FileResult {
       continue;
     }
     const signature = JSON.stringify([amount, cell(col('Staked Coin')), cell(col('Product Type'))]);
-    const verdict = dedupe.check(`earn:${orderId}|${iso}|${coin.toUpperCase()}`, signature, file.name, true);
-    if (verdict === 'skip') continue;
-    if (verdict === 'conflict') {
-      out.issues.push(issueAt(file, row.line, 'kucoin-duplicate-conflict', { id: orderId }));
+    if (
+      dedupe.skips(out, file, row.line, {
+        key: `earn:${orderId}|${iso}|${coin.toUpperCase()}`,
+        signature,
+        byId: true,
+        id: orderId,
+      })
+    )
       continue;
-    }
     if (isFiat(coin)) continue; // interest in cash is not a coin reward
     const event: BrokerEvent = {
       id: baseId(file, row.line),

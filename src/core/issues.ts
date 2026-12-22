@@ -8,6 +8,8 @@ export type IssueCode =
   | 'event-needs-review'
   | 'holding-negative'
   | 'split-mismatch'
+  | 'split-conflict'
+  | 'split-counted-once'
   | 'missing-rate'
   | 'rates-not-yet-loaded'
   | 'missing-field'

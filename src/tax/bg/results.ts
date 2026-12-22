@@ -1,7 +1,8 @@
 import type { Instrument, InterestKind, Money, SourceRef } from '../../core/events';
 import type { Issue } from '../../core/issues';
 import type { Conversion } from './conversion';
-import type { LevaCostRounding, OpenQuestionId } from './openQuestions';
+import type { OpenQuestionUse } from '../../core/openQuestionUse';
+import type { LevaCostRounding } from './openQuestions';
 
 export interface SaleDetail {
   eventId: string;
@@ -44,6 +45,8 @@ export interface LotDetail {
   quantity: string;
   costOriginal: Money;
   conversions: Conversion[];
+  /** A fee in another currency than the price, and what it adds to `costOriginal` (`fee-other-currency`). */
+  convertedFee?: { fee: Money; amount: string };
   feeCoin?: FeeCoinDetail; // crypto: a fee in a third coin, its cost added to this purchase (`crypto-fee-coin`)
 }
 
@@ -140,11 +143,7 @@ export interface InterestCreditRow {
   items: InterestItem[];
 }
 
-export interface OpenQuestionUse {
-  id: OpenQuestionId;
-  option: string;
-  eventIds: string[];
-}
+export type { OpenQuestionUse };
 
 /** Difference vs the chosen policy, signed, 2 decimals. */
 export interface LevaRoundingImpact {

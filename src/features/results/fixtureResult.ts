@@ -4,7 +4,7 @@ import type { BrokerEvent } from '../../core/events';
 import { compute, prepare } from '../../pipeline';
 import { calculate } from '../../tax/bg/calculate';
 import { testRateTable } from '../../tax/bg/testRates';
-import type { OkCalcResult } from './resultSections';
+import type { OkCalcResult } from '../../lib/resultSections';
 
 const encode = (text: string): Uint8Array => new TextEncoder().encode(text);
 

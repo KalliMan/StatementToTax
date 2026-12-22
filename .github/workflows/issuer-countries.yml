@@ -1,0 +1,39 @@
+name: Fetch issuer countries
+# Started by hand (Actions tab -> this workflow -> Run workflow). Fills src/reference/issuerCountries.json from SEC
+# EDGAR and pushes it to a new branch for review; it never writes to main.
+# Needs the repository secret SEC_USER_AGENT: a name and a contact email, which the SEC requires of automated
+# clients, for example "Your Name you@example.com".
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Fetch countries
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: npm run countries:fetch
+      - name: Refuse a partial table
+        run: node -e 'const n = Object.keys(require("./src/reference/issuerCountries.json").countries).length; if (n < 3000) { console.error(`Only ${n} tickers`); process.exit(1); }'
+      - run: npx prettier --write src/reference/issuerCountries.json
+      - run: npm test
+      - name: Push a branch to review
+        run: |
+          branch="data/issuer-countries-${GITHUB_RUN_ID}"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -c "$branch"
+          git add src/reference/issuerCountries.json
+          git commit -m "Fill the SEC issuer country table ($(date +%F))"
+          git push origin "$branch"
+          echo "Open a pull request: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$branch" >> "$GITHUB_STEP_SUMMARY"

@@ -1,5 +1,5 @@
-import type { Messages } from '../../i18n/bg';
-import type { CalcResult } from '../../tax/bg/results';
+import type { Messages } from '../i18n/bg';
+import type { CalcResult } from '../tax/bg/results';
 
 export type OkCalcResult = Extract<CalcResult, { status: 'ok' }>;
 

@@ -3,7 +3,7 @@ import { Dec, dec, fmt2 } from '../../../core/decimal';
 import { bg } from '../../../i18n/bg';
 import { en } from '../../../i18n/en';
 import { fixtureResult, fixtureResultWithInterest } from '../fixtureResult';
-import { buildSections, visibleSections, type OkCalcResult } from '../resultSections';
+import { buildSections, visibleSections, type OkCalcResult } from '../../../lib/resultSections';
 import {
   buildDeclaration,
   declText,
@@ -177,7 +177,7 @@ describe('buildDeclaration', () => {
     expect(table.groupHeader).toEqual({ labelKey: 'app8.part1Cols.cost', fromColumn: 5, span: 2 });
     expect(table.rows).toHaveLength(2);
     expect(table.rows[0]?.cells).toEqual([
-      { kind: 'fixed', text: '1' },
+      { kind: 'fixed', text: '1', note: 'AAPL' },
       { kind: 'field', fieldId: 'app8p1.US0378331005.kind' },
       { kind: 'field', fieldId: 'app8p1.US0378331005.country' },
       { kind: 'field', fieldId: 'app8p1.US0378331005.quantity' },

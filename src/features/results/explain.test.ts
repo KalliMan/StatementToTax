@@ -4,7 +4,7 @@ import { en } from '../../i18n/en';
 import { explainField } from './explain';
 import { fixtureResult, fixtureResultWithInterest } from './fixtureResult';
 import { renderExplainLine } from './renderExplain';
-import type { OkCalcResult } from './resultSections';
+import type { OkCalcResult } from '../../lib/resultSections';
 
 let result: OkCalcResult;
 let withInterest: OkCalcResult;
