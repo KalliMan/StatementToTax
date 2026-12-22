@@ -770,7 +770,7 @@ describe('App', () => {
         screen.getByLabelText(t.loadFile),
         new File([entriesToJson(saved)], 'manual.json', { type: 'application/json' }),
       );
-      expect(await within(screen.getByRole('table')).findByText('DSK1')).toBeInTheDocument();
+      expect(await within(await screen.findByRole('table')).findByText('DSK1')).toBeInTheDocument();
       expect(nextButton()).toBeEnabled();
 
       await user.upload(
