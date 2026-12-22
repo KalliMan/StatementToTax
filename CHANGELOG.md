@@ -10,6 +10,7 @@ has a written plan in [`docs/plans/`](docs/plans).
 - The tool now opens in English at `statementtotax.com/en/`, so the English version can be found in search engines
   and shared as a link. The language buttons work as before.
 - The start page says in its first lines that it helps with shares, dividends and crypto.
+- The other tax guides now link to the Trading 212 and Interactive Brokers guides under „Още ръководства“.
 
 ### The same share at two brokers, and a changed ISIN
 

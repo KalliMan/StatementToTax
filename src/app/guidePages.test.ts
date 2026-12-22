@@ -57,6 +57,12 @@ describe('guide pages', () => {
     for (const question of faq?.mainEntity ?? []) expect(html).toContain(`<h3>${question.name}</h3>`);
   });
 
+  // Google finds a page sooner, and trusts it more, when other pages link to it. The safety page is linked by the app.
+  it.each(slugs.filter((slug) => slug !== 'sigurnost'))('%s is linked from other guides', (slug) => {
+    const others = slugs.filter((other) => other !== slug && read(other).includes(`href="/nasoki/${slug}/"`));
+    expect(others.length).toBeGreaterThanOrEqual(2);
+  });
+
   it.each(slugs)('%s links only to pages that exist', (slug) => {
     const links = [...read(slug).matchAll(/href="\/nasoki\/([^"/]*)\/"/g)].map((match) => match[1]);
     for (const link of links) if (link) expect(slugs).toContain(link);
