@@ -60,3 +60,25 @@ export function toEur(
   const bgn = roundLeva(amount.times(quote.rate).div(quote.unit), policy);
   return { original: m, date, quote, bgn: bgn.toFixed(), eur: bgnToEur(bgn, policy).toFixed() };
 }
+
+/** Units of a currency per 1 euro on a date, unrounded. Before 2026 it goes through the leva. */
+function unitsPerEur(currency: string, date: string, rates: RateTable): Dec | undefined {
+  if (currency === 'EUR') return new Dec(1);
+  if (currency === 'BGN') return new Dec(EUR_BGN);
+  const quote = rates.quote(currency, date);
+  if (!quote) return undefined;
+  if (date >= EURO_START) return new Dec(quote.rate);
+  return new Dec(EUR_BGN).times(quote.unit).div(quote.rate);
+}
+
+/**
+ * An amount in another currency at the BNB rates of the date, to 2 decimals. Only for showing a cost in one original
+ * currency: euro amounts are always converted from the original amount, never from this.
+ */
+// OPEN QUESTION: fee-other-currency
+export function toCurrency(m: Money, currency: string, date: string, rates: RateTable): string | undefined {
+  const from = unitsPerEur(m.currency, date, rates);
+  const to = unitsPerEur(currency, date, rates);
+  if (!from || !to) return undefined;
+  return round2(dec(m.amount).times(to).div(from)).toFixed();
+}

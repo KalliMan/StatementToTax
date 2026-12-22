@@ -5,6 +5,11 @@ has a written plan in [`docs/plans/`](docs/plans).
 
 ## December 2026
 
+### Purchases with a fee in another currency
+
+- A purchase whose fee is in another currency than the price (for example a US share bought on a euro Trading 212
+  account, with the conversion fee in euro) is now calculated. Before, it stopped with "different currencies".
+
 ### Fixes for KuCoin numbers and files with the same name
 
 - A KuCoin number written with a decimal comma (`0,5`) now stops the calculation with the file and row. Before,
