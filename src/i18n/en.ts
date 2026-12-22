@@ -225,6 +225,13 @@ export const en: Messages = {
       explanation: 'There is no explicit guidance on how fees paid on a sale are treated.',
       defaultChoice: 'Fees reduce the sale price, i.e. the sale price is after fees.',
     },
+    'fee-other-currency': {
+      title: 'A fee in another currency than the price',
+      explanation:
+        'There is no explicit guidance on how Appendix 8 shows the cost in the original currency when the fee was charged in another currency. The cost in euro is not affected: it uses the fee as charged.',
+      defaultChoice:
+        'The fee is converted into the currency of the price at the BNB rates of the purchase day and added to the cost in that currency.',
+    },
     'employee-share-cost': {
       title: 'Cost of RSU and ESPP shares',
       explanation:
@@ -756,6 +763,8 @@ export const en: Messages = {
     noRateDay: 'There is no rate for {date}; the last one before it was used ({rateDate}).',
     source: 'File {file}, row {row}',
     manualSource: 'Entered by hand, entry {row}',
+    convertedFee:
+      'Fee {fee} {feeCurrency} = {converted} {currency} at the BNB rates for {date}; included in the cost in {currency}',
     feeCoin: 'Fee in {coin}: {quantity} at average acquisition cost = {cost} € (reduces the sale price)',
   },
   manualEntry: {
@@ -844,6 +853,8 @@ export const en: Messages = {
     'one-row-per-instrument': 'one row for each security',
     include: 'included in the list',
     'reduce-sale-price': 'fees reduce the sale price',
+    'converted-at-bnb-rate': 'converted at the BNB rate',
+    'left-out-of-original': 'left out of the cost in the original currency',
     'fmv-on-acquisition': 'market value on the day of acquisition',
     'derive-from-withholding-ratio': 'the gross is derived from the withholding ratio',
     'taxable-603': 'taxable, code 603',

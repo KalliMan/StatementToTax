@@ -8,7 +8,7 @@ import type { BrokerEvent, Instrument, InterestKind, Money } from '../../core/ev
 import type { Issue, IssueCode } from '../../core/issues';
 import type { RateTable } from '../../rates/RateTable';
 import type { RateNeed } from '../../rates/loadRates';
-import { toEur } from './conversion';
+import { toCurrency, toEur } from './conversion';
 import type { Conversion } from './conversion';
 import { addPurchase, applySplit, emptyHolding, removeQuantityKeepCost, removeShares } from './holdings';
 import type { HoldingState, LotRecord } from './holdings';
@@ -381,7 +381,6 @@ function walk(
       const parts: Money[] = [gross];
       if (e.type === 'BUY' && isNonZero(e.fees)) parts.push(e.fees);
       const label = instrumentLabel(instrument as Instrument);
-      const currencies = [...new Set(parts.map((m) => m.currency))];
       const lot: LotRecord = {
         eventId: e.id,
         source: e.source,
@@ -395,19 +394,7 @@ function walk(
       const crypto = isCrypto(instruments.get(key));
       // A coin is held in euro whatever the statement's currency was (leva before 2026): its cost is not shown in a
       // foreign currency anywhere, so mixed currencies are harmless.
-      if (crypto) {
-        // nothing to check
-      } else if (currencies.length > 1) {
-        mixed = true;
-        issues.push(
-          issue(
-            'blocking',
-            'mixed-currency-holding',
-            { instrument: label, currencies: currencies.join(',') },
-            e.source,
-          ),
-        );
-      } else if (!h.quantity.isZero() && h.currency !== gross.currency) {
+      if (!crypto && !h.quantity.isZero() && h.currency !== gross.currency) {
         mixed = true;
         issues.push(
           issue(
@@ -437,7 +424,18 @@ function walk(
         addPurchase(h, lot, quantity, costEur, costEur, 'EUR');
         continue;
       }
-      const costOriginal = parts.reduce((sum, m) => sum.plus(dec(m.amount)), new Dec(0));
+      // OPEN QUESTION: fee-other-currency (a fee in another currency is shown in the currency of the price)
+      let costOriginal = dec(gross.amount);
+      const fee = parts[1];
+      if (fee) {
+        let amount = fee.amount;
+        if (fee.currency !== gross.currency) {
+          // Both rates exist: the conversions to euro above needed them.
+          amount = toCurrency(fee, gross.currency, date, rates) as string;
+          lot.convertedFee = { fee, amount };
+        }
+        costOriginal = costOriginal.plus(dec(amount));
+      }
       lot.costOriginal = { amount: costOriginal.toFixed(), currency: gross.currency };
       addPurchase(h, lot, quantity, costEur, costOriginal, gross.currency);
     } else if (e.type === 'SELL') {
@@ -736,6 +734,8 @@ function walk(
     if (h.lots.length > 1) for (const lot of h.lots) markUse('app8-part1-grouping', lot.eventId);
     // OPEN QUESTION: etf-in-appendix8
     if (instrument.kind === 'etf') for (const lot of h.lots) markUse('etf-in-appendix8', lot.eventId);
+    // OPEN QUESTION: fee-other-currency
+    for (const lot of h.lots) if (lot.convertedFee) markUse('fee-other-currency', lot.eventId);
     holdingRows.push({
       instrumentKey: key,
       instrument,
@@ -751,6 +751,7 @@ function walk(
         quantity: lot.quantity,
         costOriginal: lot.costOriginal,
         conversions: lot.conversions,
+        ...(lot.convertedFee ? { convertedFee: lot.convertedFee } : {}),
       })),
     });
   }
