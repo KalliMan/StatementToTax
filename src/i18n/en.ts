@@ -7,6 +7,10 @@ export const en: Messages = {
     privacyBadge: 'Your files never leave your device',
     languageSwitchLabel: 'Language',
   },
+  framed: {
+    text: 'Another site is showing StatementToTax inside its own page. For your safety the tool does not run like this.',
+    open: 'Open StatementToTax in a new tab',
+  },
   home: {
     title: 'From broker statement to the annual tax return',
     lead: 'Upload your broker files and see exactly what to fill in Appendix 5 and Appendix 8 on the NAP portal, field by field.',

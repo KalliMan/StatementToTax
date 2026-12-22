@@ -5,6 +5,11 @@ has a written plan in [`docs/plans/`](docs/plans).
 
 ## December 2026
 
+### Safer against other sites
+
+- The tool and the contact form no longer run inside another site's frame. They show a link to open
+  StatementToTax on its own instead.
+
 ### Crypto from KuCoin (demo)
 
 - Reads KuCoin's exports (spot orders, convert orders, deposits, withdrawals and Earn profit, CSV), with the time
