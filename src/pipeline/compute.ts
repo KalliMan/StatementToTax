@@ -6,9 +6,10 @@ import type { CalcOptions } from '../tax/bg/results';
 import { enrich, instrumentsNeedingCountry } from './enrich';
 import { applyMigrations, migrationUses, unansweredMigrations } from './migrations';
 import { mergeOpenQuestionUses } from './prepare';
+import { resolveSecurities } from './securities';
 import { applyTransfers, transferUses, unansweredTransfers } from './transfers';
 import { valueCryptoAmounts } from '../tax/bg/valueCrypto';
-import type { ComputeOutcome, CryptoQuestions, PreparedInput, UserAnswers } from './types';
+import type { ComputeOutcome, CryptoQuestions, PreparedInput, SecurityInfo, UserAnswers } from './types';
 
 const hasBlocking = (issues: Issue[]): boolean => issues.some((i) => i.severity === 'blocking');
 
@@ -34,14 +35,30 @@ export async function compute(
     ...(transferQuestions.length > 0 ? { transferQuestions } : {}),
     ...(valueQuestions.length > 0 ? { valueQuestions } : {}),
   };
-  const enriched = enrich(events, prepared.instruments, answers);
+  // Which rows of which files are the same security; everything after this step relies on the answer.
+  const resolved = resolveSecurities(events, prepared.instruments, answers);
+  const security: SecurityInfo = {
+    ...(resolved.questions.length > 0 ? { securityQuestions: resolved.questions } : {}),
+    // The join block needs two to join, or a join to undo.
+    ...(resolved.securities.length > 1 || resolved.joins.length > 0
+      ? { securities: resolved.securities }
+      : {}),
+    ...(resolved.joins.length > 0 ? { joins: resolved.joins } : {}),
+  };
+  if (resolved.unanswered.length > 0) {
+    return { status: 'needs-input', countryQuestions: [], ...crypto, ...security };
+  }
+  if (hasBlocking(resolved.issues)) {
+    return { status: 'blocked', issues: [...prepared.issues, ...resolved.issues], ...security };
+  }
+  const enriched = enrich(resolved.events, resolved.instruments, answers);
   if (hasBlocking(enriched.issues)) {
-    return { status: 'blocked', issues: [...prepared.issues, ...enriched.issues] };
+    return { status: 'blocked', issues: [...prepared.issues, ...enriched.issues], ...security };
   }
 
   // The questions do not depend on the answers: an answer never removes its question, so the user can see and
   // change it. They come from the events as the files alone give them.
-  const unanswered = enrich(events, prepared.instruments, { countries: {} });
+  const unanswered = enrich(resolved.events, resolved.instruments, { countries: {} });
   const countryQuestions = instrumentsNeedingCountry(unanswered.events, prepared.taxYear, issuerTable);
   // Still open: a question the answers (valid ones only) do not settle.
   // Every crypto question must be answered (a default is shown preselected, but the user confirms it).
@@ -51,14 +68,14 @@ export async function compute(
     unansweredTransfers(transferQuestions, answers).length > 0 ||
     valued.unanswered.length > 0
   ) {
-    return { status: 'needs-input', countryQuestions, ...crypto };
+    return { status: 'needs-input', countryQuestions, ...crypto, ...security };
   }
 
   const rates = await loadRateTable(requiredRates(enriched.events, prepared.taxYear));
   const warnings = [...prepared.issues, ...enriched.issues].filter((i) => i.severity === 'warning');
   const result = calculate({ events: enriched.events, taxYear: prepared.taxYear, rates, options });
   if (result.status === 'blocked') {
-    return { status: 'blocked', issues: [...result.issues, ...warnings] };
+    return { status: 'blocked', issues: [...result.issues, ...warnings], ...security };
   }
   return {
     status: 'ok',
@@ -75,5 +92,6 @@ export async function compute(
     issues: [...result.issues, ...warnings],
     countryQuestions,
     ...crypto,
+    ...security,
   };
 }

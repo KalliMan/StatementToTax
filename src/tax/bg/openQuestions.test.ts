@@ -90,7 +90,7 @@ describe('open questions registry', () => {
       'ibkr-statement-gap': ['from', 'to'],
       'ibkr-statement-ends-early': ['date'],
       'history-start-applied': ['broker', 'count', 'date'],
-      'instrument-conflict': ['isins', 'symbol'],
+      'instrument-conflict': ['broker', 'isins', 'symbol'],
       'country-conflict': ['countries', 'symbol'],
       'broker-limit': ['limit'],
     };

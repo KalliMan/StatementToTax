@@ -493,6 +493,94 @@ describe('App', () => {
     });
   });
 
+  describe('the same ticker at two brokers', () => {
+    const revolutStatement = [
+      'Date,Ticker,Type,Quantity,Price per share,Total Amount,Currency,FX Rate',
+      '2026-01-02T09:00:00.000Z,,CASH TOP-UP,,,EUR 900,EUR,1.00',
+      '2026-01-05T15:00:00.000Z,ACME,BUY - MARKET,2,EUR 100.00,EUR 200.00,EUR,1.00',
+      '',
+    ].join('\n');
+    const t212 = [
+      'Action,Time,ISIN,Ticker,Name,No. of shares,Price / share,Currency (Price / share),Total,Currency (Total),ID',
+      'Market buy,2026-02-02 10:00:00,US0000000001,ACME,Acme Corp,3,200.00,EUR,600.00,EUR,T1',
+      '',
+    ].join('\n');
+    const t = bg.check;
+
+    async function toCheck(user: ReturnType<typeof userEvent.setup>) {
+      renderApp();
+      await user.click(screen.getByRole('button', { name: /Revolut/ }));
+      await user.click(screen.getByRole('button', { name: /Trading 212/ }));
+      await user.click(nextButton());
+      await user.upload(screen.getByLabelText(bg.upload.choose), [
+        csv('account-statement.csv', revolutStatement),
+        csv('t212.csv', t212),
+      ]);
+      await waitFor(() => expect(screen.getAllByText(bg.upload.status.recognized)).toHaveLength(2));
+      await user.click(nextButton());
+      await screen.findByRole('heading', { name: t.securitiesTitle });
+    }
+
+    it('waits for the confirmation of the preselected answer, then lets it be changed', async () => {
+      const user = userEvent.setup();
+      await toCheck(user);
+
+      const same = screen.getByRole('radio', {
+        name: format(t.securitySame, { target: 'ACME от Trading 212 (ISIN US0000000001)' }),
+      });
+      expect(same).toBeChecked();
+      expect(nextButton()).toBeDisabled();
+      await user.click(screen.getByRole('button', { name: t.migrationConfirm }));
+      await chooseCountry(user, await screen.findByRole('combobox', { name: /ACME/ }), 'US');
+      expect(await screen.findByText(t.allGood)).toBeInTheDocument();
+      expect(same).toBeChecked();
+
+      // Another security: applies at once, and it needs its own country.
+      await user.click(screen.getByRole('radio', { name: t.securitySeparate }));
+      expect(await screen.findByRole('combobox', { name: 'ACME (revolut)' })).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: t.migrationConfirm })).not.toBeInTheDocument();
+      expect(nextButton()).toBeDisabled();
+    });
+
+    it('offers to join two securities, and to undo it', async () => {
+      const user = userEvent.setup();
+      await toCheck(user);
+      await user.click(screen.getByRole('radio', { name: t.securitySeparate }));
+      await user.click(screen.getByRole('button', { name: t.migrationConfirm }));
+
+      await user.click(await screen.findByText(t.joinSummary));
+      const join = screen.getByRole('button', { name: t.joinButton });
+      expect(join).toBeDisabled();
+      await user.selectOptions(screen.getByLabelText(t.joinFirst), 'broker:revolut|ACME');
+      await user.selectOptions(screen.getByLabelText(t.joinSecond), 'isin:US0000000001');
+      await user.click(join);
+
+      expect(await screen.findByText(t.joinedTitle)).toBeInTheDocument();
+      await user.click(screen.getByRole('button', { name: t.joinRemove }));
+      await waitFor(() => expect(screen.queryByText(t.joinedTitle)).not.toBeInTheDocument());
+    });
+
+    it('has no preselected answer to confirm when there are two ISINs', async () => {
+      const user = userEvent.setup();
+      const other = t212.replace('US0000000001', 'US0000000002').replace('T1', 'T2');
+      renderApp();
+      await user.click(screen.getByRole('button', { name: /Trading 212/ }));
+      await user.click(nextButton());
+      await user.upload(screen.getByLabelText(bg.upload.choose), [
+        csv('t212.csv', t212),
+        csv('t212-other.csv', other),
+      ]);
+      await waitFor(() => expect(screen.getAllByText(bg.upload.status.recognized)).toHaveLength(2));
+      await user.click(nextButton());
+
+      const confirm = await screen.findByRole('button', { name: t.migrationConfirm });
+      expect(confirm).toBeDisabled();
+      expect(screen.getAllByRole('radio').filter((r) => (r as HTMLInputElement).checked)).toEqual([]);
+      await user.click(screen.getByRole('radio', { name: t.securitySeparate }));
+      expect(confirm).toBeEnabled();
+    });
+  });
+
   it('warns on the check page when the Revolut statement starts with a trade, not a top-up', async () => {
     const user = userEvent.setup();
     const statement = [

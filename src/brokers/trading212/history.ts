@@ -447,19 +447,26 @@ function splitEvents(
   instrumentOf: (r: T212Row) => Instrument | null,
   base: (r: T212Row, type: EventType) => BrokerEvent,
 ): void {
-  const groups = new Map<string, SplitRow[]>();
-  for (const s of splitRows) {
-    const key = `${s.row.isin || s.row.ticker}|${s.row.time.slice(0, 16)}`;
-    const group = groups.get(key) ?? [];
-    group.push(s);
-    groups.set(key, group);
-  }
-  for (const group of groups.values()) {
-    const closes = group.filter((s) => s.isClose);
-    const opens = group.filter((s) => !s.isClose);
-    const close = closes[0];
-    const open = opens[0];
-    if (closes.length !== 1 || opens.length !== 1 || !close || !open) {
+  const byMinute = (rows: SplitRow[], name: (r: T212Row) => string): SplitRow[][] => {
+    const groups = new Map<string, SplitRow[]>();
+    for (const s of rows) {
+      const key = `${name(s.row)}|${s.row.time.slice(0, 16)}`;
+      const group = groups.get(key) ?? [];
+      group.push(s);
+      groups.set(key, group);
+    }
+    return [...groups.values()];
+  };
+  const isPair = (group: SplitRow[]): boolean =>
+    group.length === 2 && group[0]?.isClose !== group[1]?.isClose;
+
+  const byIsin = byMinute(splitRows, (r) => r.isin || r.ticker);
+  // A reverse split can change the ISIN: what found no partner by ISIN is paired by ticker.
+  const rest = byIsin.filter((group) => !isPair(group)).flat();
+  for (const group of [...byIsin.filter(isPair), ...byMinute(rest, (r) => r.ticker)]) {
+    const close = group.find((s) => s.isClose);
+    const open = group.find((s) => !s.isClose);
+    if (!isPair(group) || !close || !open) {
       for (const s of group) {
         issues.push(
           rowIssue(BROKER, 't212-split-unpaired', s.row.file, s.row.line, { symbol: s.row.ticker }),
@@ -467,6 +474,7 @@ function splitEvents(
       }
       continue;
     }
+    // The ISIN of the new shares.
     const instrument = instrumentOf(open.row);
     if (instrument === null) continue;
     if (!new Dec(close.quantity).greaterThan(0) || !new Dec(open.quantity).greaterThan(0)) {

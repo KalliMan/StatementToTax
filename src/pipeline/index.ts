@@ -3,6 +3,8 @@ export { checkBrokerLimit, detectFiles } from './detectFiles';
 export type { InputFile } from './detectFiles';
 export { enrich, instrumentsNeedingCountry } from './enrich';
 export { prepare } from './prepare';
+export { resolveSecurities, SEPARATE } from './securities';
+export type { SecurityQuestion, SecurityRef } from './securities';
 export type {
   ComputeOutcome,
   CryptoQuestions,
@@ -11,6 +13,8 @@ export type {
   TransferAnswer,
   MissingCountry,
   PreparedInput,
+  SecurityInfo,
+  SourcedInstrument,
   UserAnswers,
 } from './types';
 export type { TransferCandidate } from './transfers';

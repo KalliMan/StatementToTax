@@ -44,7 +44,7 @@ export const en: Messages = {
     'event-needs-review':
       'This row needs a review (reason: {reason}). The calculation was stopped until the reason is resolved.',
     'holding-negative':
-      'On {date} you sell {instrument}, but according to the files you hold only {quantity} before the sale. The files probably do not cover the whole history since the first purchase. Upload the full "All time" statement from every broker where you bought this security. Or add the missing purchase from "Manual entry".',
+      'On {date} you sell {instrument}, but according to the files you hold only {quantity} before the sale. The files probably do not cover the whole history since the first purchase. Upload the full "All time" statement from every broker where you bought this security. Or add the missing purchase from "Manual entry". If a company changed its ticker, join the two tickers below.',
     'split-mismatch':
       'Split of {instrument}: the event expects {expected} shares before the split, but the files give {actual}. Part of the history is probably missing; upload the full statement for the whole period. If you entered shares by hand, enter the split by hand too.',
     'split-conflict':
@@ -144,7 +144,7 @@ export const en: Messages = {
     'country-conflict':
       'Different countries are given for {symbol}: {countries}. Check your manual entries and files and keep one country.',
     'instrument-conflict':
-      'The symbol {symbol} has different ISINs in the files ({isins}). Check the files: one symbol must be one security.',
+      '{symbol} has two ISINs ({isins}) in the files of {broker}, and some rows have no ISIN, so it is not known which security they belong to. Choose above that it is the same security, or enter these shares by hand with a history start date.',
     'broker-limit':
       'The free version supports at most {limit} brokers at a time. Remove the files of one of the brokers.',
     'revolut-crypto-time-near-midnight':
@@ -475,6 +475,27 @@ export const en: Messages = {
       country: 'Country',
     },
     warningsTitle: 'Notes',
+    securitiesTitle: 'Is it the same security?',
+    securitiesLead:
+      'Shares from different brokers are calculated together only if they are the same security. The files do not show this for certain for these tickers. The calculation does not continue until you confirm.',
+    securityRef: '{symbol} from {brokers}',
+    securityRefIsin: '{symbol} from {brokers} (ISIN {isin})',
+    securitySubjectNoIsin: '{symbol} from {brokers}: the file gives no ISIN',
+    securitySubjectIsin: '{symbol} from {brokers} has ISIN {isin}',
+    securitySame: 'The same as {target}',
+    securitySameNewIsin:
+      'The same security as {target}, with a changed ISIN (for example after a reverse split or a conversion)',
+    securitySeparate: 'Another security, calculated separately',
+    joinSummary: 'One company under two tickers?',
+    joinText:
+      'If a company changed its ticker and the files show it under two names, join them so that they are calculated together. If the number of shares also changed and the files have no split, add it from "Manual entry".',
+    joinFirst: 'One name',
+    joinSecond: 'The other name',
+    joinChoose: 'Choose',
+    joinButton: 'Join',
+    joinedTitle: 'Joined by you',
+    joinedPair: '{first} and {second}',
+    joinRemove: 'Remove',
     migrationsTitle: 'Token rename or swap?',
     migrationsLead:
       'These pairs (a purchase of one token and a sale of another in the same second, with no fee) look like a token changing its name. Decide for each pair. The calculation does not continue until you confirm.',

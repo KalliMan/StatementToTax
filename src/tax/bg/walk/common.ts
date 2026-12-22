@@ -15,7 +15,8 @@ export const isCrypto = (i: Instrument | undefined): boolean => i?.kind === 'cry
 
 export function instrumentLabel(i: Instrument): string {
   if (isCrypto(i)) return i.name ?? i.symbol;
-  return i.isin ? `${i.symbol} (${i.isin})` : i.symbol;
+  // A ticker shared by several securities already ends with its ISIN.
+  return i.isin && !i.symbol.endsWith(`(${i.isin})`) ? `${i.symbol} (${i.isin})` : i.symbol;
 }
 
 export function compareStrings(a: string, b: string): number {

@@ -253,6 +253,11 @@ describe('compute', () => {
     expect(first).toEqual({
       status: 'needs-input',
       countryQuestions: [{ symbol: 'AAPL' }, { symbol: 'MSFT' }],
+      // Two securities, so the check step can offer to join them.
+      securities: [
+        { key: 'broker:revolut|AAPL', symbol: 'AAPL', brokers: ['revolut'] },
+        { key: 'broker:revolut|MSFT', symbol: 'MSFT', brokers: ['revolut'] },
+      ],
     });
 
     const second = await compute(prepared, { countries: { AAPL: 'US', MSFT: 'US' } });
@@ -387,20 +392,6 @@ describe('enrich', () => {
     instrument: { symbol, ...extra },
     quantity: '1',
     gross: { amount: '1', currency: 'EUR' },
-  });
-
-  it('blocks when one symbol has two ISINs', () => {
-    const { issues } = enrich(
-      [],
-      [
-        { symbol: 'X', isin: 'US1' },
-        { symbol: 'X', isin: 'US2' },
-      ],
-      { countries: {} },
-    );
-    expect(issues).toMatchObject([
-      { severity: 'blocking', code: 'instrument-conflict', params: { symbol: 'X' } },
-    ]);
   });
 
   it('blocks when one symbol has two countries', () => {
@@ -751,7 +742,9 @@ describe('Revolut, Trading 212 and Interactive Brokers files of the same ISIN', 
   });
 
   it('pools them into one weighted-average holding keyed by the ISIN', async () => {
-    const outcome = await compute(prepare(files, 2026), { countries: { ACME: 'US' } });
+    // The Revolut statement has no ISIN, so the user says that its ACME is the same share.
+    const securities = { 'ACME|broker:revolut|ACME': 'isin:US0000000001' };
+    const outcome = await compute(prepare(files, 2026), { countries: { ACME: 'US' }, securities });
     if (outcome.status !== 'ok') throw new Error(`expected ok, got ${JSON.stringify(outcome)}`);
     const { result } = outcome;
     // 2 (Revolut) + 1 (Trading 212) + 1 (IBKR, another ticker, same ISIN) - 2 sold at Trading 212.

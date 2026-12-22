@@ -1,15 +1,15 @@
-import { manualToEvents } from '../brokers/manual';
+import { MANUAL_BROKER, manualToEvents } from '../brokers/manual';
 import type { ManualEntry } from '../brokers/manual';
 import { brokerById } from '../brokers/registry';
 import type { DetectedFile, MigrationCandidate } from '../brokers/types';
-import type { BrokerEvent, Instrument } from '../core/events';
+import type { BrokerEvent } from '../core/events';
 import type { Issue } from '../core/issues';
 import { openQuestions } from '../tax/bg/openQuestions';
 import type { OpenQuestionUse } from '../tax/bg/results';
 import { detectFiles } from './detectFiles';
 import type { InputFile } from './detectFiles';
 import { findTransferCandidates } from './transfers';
-import type { PreparedInput } from './types';
+import type { PreparedInput, SourcedInstrument } from './types';
 
 /** Same id and option: the event ids are joined (without repeats). A question answered two ways stays two uses. The order follows the open-questions registry. */
 export function mergeOpenQuestionUses(...lists: OpenQuestionUse[][]): OpenQuestionUse[] {
@@ -40,7 +40,7 @@ export function prepare(
   const { detected, reports, issues: detectionIssues } = detectFiles(files);
   const issues: Issue[] = [...detectionIssues];
   const events: BrokerEvent[] = [];
-  const instruments: Instrument[] = [];
+  const instruments: SourcedInstrument[] = [];
   const uses: OpenQuestionUse[][] = [];
   const migrationCandidates: MigrationCandidate[] = [];
 
@@ -57,7 +57,7 @@ export function prepare(
     const startDate = module.supportsStartDate ? historyStart[brokerId] : undefined;
     const output = module.read(group, startDate === undefined ? { taxYear } : { taxYear, startDate });
     events.push(...output.events);
-    instruments.push(...output.instruments);
+    instruments.push(...output.instruments.map((instrument) => ({ broker: brokerId, instrument })));
     issues.push(...output.issues);
     uses.push(output.openQuestionUses);
     migrationCandidates.push(...(output.migrationCandidates ?? []));
@@ -69,7 +69,7 @@ export function prepare(
   if (manualEntries.length > 0) {
     const manual = manualToEvents(manualEntries);
     events.push(...manual.events);
-    instruments.push(...manual.instruments);
+    instruments.push(...manual.instruments.map((instrument) => ({ broker: MANUAL_BROKER, instrument })));
   }
   const transferCandidates = findTransferCandidates(events);
   return {
