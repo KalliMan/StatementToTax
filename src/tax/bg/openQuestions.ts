@@ -20,6 +20,11 @@ export const openQuestions: readonly OpenQuestion[] = [
     defaultOption: 'converted-at-bnb-rate',
     options: ['converted-at-bnb-rate', 'left-out-of-original'],
   },
+  {
+    id: 'mixed-currency-cost',
+    defaultOption: 'first-purchase-currency',
+    options: ['first-purchase-currency', 'one-row-per-currency'],
+  },
   { id: 'employee-share-cost', defaultOption: 'fmv-on-acquisition', options: ['fmv-on-acquisition'] },
   {
     id: 'revolut-dividend-gross',

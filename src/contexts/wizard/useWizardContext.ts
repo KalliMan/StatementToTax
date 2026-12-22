@@ -66,6 +66,18 @@ export function useWizardContext() {
     (id: string, value: string | null) => dispatch({ type: 'SET_CRYPTO_VALUE', id, value }),
     [dispatch],
   );
+  const setSecurities = useCallback(
+    (answers: Record<string, string>) => dispatch({ type: 'SET_SECURITIES', answers }),
+    [dispatch],
+  );
+  const joinSecurities = useCallback(
+    (pair: [string, string]) => dispatch({ type: 'JOIN_SECURITIES', pair }),
+    [dispatch],
+  );
+  const unjoinSecurities = useCallback(
+    (pair: [string, string]) => dispatch({ type: 'UNJOIN_SECURITIES', pair }),
+    [dispatch],
+  );
   const setHistoryStart = useCallback(
     (brokerId: string, date: string | null) => dispatch({ type: 'SET_HISTORY_START', brokerId, date }),
     [dispatch],
@@ -106,6 +118,9 @@ export function useWizardContext() {
       setMigrations,
       setTransfers,
       setCryptoValue,
+      setSecurities,
+      joinSecurities,
+      unjoinSecurities,
       setHistoryStart,
       calculationStarted,
       calculationFinished,
@@ -130,6 +145,9 @@ export function useWizardContext() {
       setMigrations,
       setTransfers,
       setCryptoValue,
+      setSecurities,
+      joinSecurities,
+      unjoinSecurities,
       setHistoryStart,
       calculationStarted,
       calculationFinished,

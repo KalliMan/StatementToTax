@@ -10,6 +10,7 @@ export type OpenQuestionId =
   | 'etf-in-appendix8'
   | 'sale-fees'
   | 'fee-other-currency'
+  | 'mixed-currency-cost'
   | 'employee-share-cost'
   | 'revolut-dividend-gross'
   | 'broker-interest-taxable'

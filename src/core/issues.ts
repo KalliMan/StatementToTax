@@ -14,7 +14,6 @@ export type IssueCode =
   | 'rates-not-yet-loaded'
   | 'missing-field'
   | 'missing-country'
-  | 'mixed-currency-holding'
   | 'event-after-tax-year'
   | 'file-is-pdf'
   | 'file-not-recognized'

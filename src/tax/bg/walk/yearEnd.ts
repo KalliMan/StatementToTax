@@ -62,6 +62,8 @@ export function yearEndRows(walk: Walk): {
     if (instrument.kind === 'etf') for (const lot of h.lots) walk.markUse('etf-in-appendix8', lot.eventId);
     // OPEN QUESTION: fee-other-currency
     for (const lot of h.lots) if (lot.convertedFee) walk.markUse('fee-other-currency', lot.eventId);
+    // OPEN QUESTION: mixed-currency-cost
+    for (const lot of h.lots) if (lot.convertedCost) walk.markUse('mixed-currency-cost', lot.eventId);
     holdingRows.push({
       instrumentKey: key,
       instrument,
@@ -78,6 +80,7 @@ export function yearEndRows(walk: Walk): {
         costOriginal: lot.costOriginal,
         conversions: lot.conversions,
         ...(lot.convertedFee ? { convertedFee: lot.convertedFee } : {}),
+        ...(lot.convertedCost ? { convertedCost: lot.convertedCost } : {}),
       })),
     });
   }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Dec } from '../../core/decimal';
-import type { BrokerEvent, EventType, Instrument } from '../../core/events';
+import type { BrokerEvent, EventType, Instrument, Money } from '../../core/events';
 import { calculate, requiredRates } from './calculate';
 import type { CalcResult } from './results';
 import { RateTable } from '../../rates/RateTable';
@@ -337,22 +337,12 @@ describe('calculate: blocking issues', () => {
     expect(r.issues[0]?.params).toEqual({ instrument: 'SSS (US0000000004)', expected: '3', actual: '2' });
   });
 
-  it('blocks missing fields and purchases in two currencies', () => {
+  it('blocks missing fields', () => {
     const r = run([
       ev('L1', 'BUY', '2026-01-05', { instrument: X, price: usd('100') }),
       ev('L2', 'DIVIDEND', '2026-01-05', { instrument: X, gross: usd('1') }),
     ]);
     expect(r.issues.map((i) => i.params['field'])).toEqual(['quantity', 'taxWithheld']);
-    const mixed = run([
-      ev('L3', 'BUY', '2026-01-05', { instrument: X, quantity: '1', price: usd('100'), gross: usd('100') }),
-      ev('L4', 'BUY', '2026-01-06', {
-        instrument: X,
-        quantity: '1',
-        price: usd('90'),
-        gross: { amount: '90', currency: 'EUR' },
-      }),
-    ]);
-    expect(mixed.issues.map((i) => i.code)).toEqual(['mixed-currency-holding']);
   });
 });
 
@@ -745,5 +735,108 @@ describe('calculate: a purchase fee in another currency than the price', () => {
     // (201 / 1.1664) + (200 / 1.1707 + 0.30) = 343.46; 500 / 1.1692 − 0.50 = 427.14
     expect(r.sales[0]?.cost.eur).toBe('343.46');
     expect(r.sales[0]?.salePrice.eur).toBe('427.14');
+  });
+});
+
+describe('calculate: one security bought in two currencies', () => {
+  const eur = (amount: string) => ({ amount, currency: 'EUR' });
+  // Made-up rates: pounds per euro in 2026, only up to 8 January.
+  const gbp2026 = {
+    source: 'BNB' as const,
+    currency: 'GBP',
+    year: 2026,
+    regime: 'EUR' as const,
+    unit: 1,
+    through: '2026-01-08',
+    rates: { '2026-01-05': '0.8700', '2026-01-06': '0.8667' },
+  };
+  const rates = new RateTable([usd2025, usd2026, gbp2026]);
+  const runMixed = (events: BrokerEvent[]) => ok(calculate({ events, taxYear: 2026, rates }));
+  const buy = (id: string, date: string, quantity: string, gross: Money, rest: Partial<BrokerEvent> = {}) =>
+    ev(id, 'BUY', date, { instrument: X, quantity, gross, ...rest });
+  const used = (r: ReturnType<typeof runMixed>) =>
+    r.openQuestionsUsed.find((u) => u.id === 'mixed-currency-cost');
+
+  it('shows the holding in the currency of its first purchase', () => {
+    const r = runMixed([buy('N1', '2026-01-05', '2', usd('200')), buy('N2', '2026-01-06', '1', eur('90'))]);
+    const [holding] = r.appendix8Part1;
+    // 90 EUR × 1.1707 = 105.36 USD, so 200 + 105.36 = 305.36 USD
+    expect(holding?.costOriginal).toEqual({ amount: '305.36', currency: 'USD' });
+    // In euro nothing changes: 200 / 1.1664 + 90 = 261.47
+    expect(holding?.costEur).toBe('261.47');
+    expect(holding?.lots.map((l) => [l.costOriginal, l.convertedCost])).toEqual([
+      [usd('200'), undefined],
+      [eur('90'), usd('105.36')],
+    ]);
+    expect(used(r)).toEqual({
+      id: 'mixed-currency-cost',
+      option: 'first-purchase-currency',
+      eventIds: ['N2'],
+    });
+  });
+
+  it('goes through the leva for a lot before 2026', () => {
+    const r = runMixed([buy('N3', '2025-12-01', '1', eur('90')), buy('N4', '2025-12-02', '1', usd('100'))]);
+    const [holding] = r.appendix8Part1;
+    // 100 USD × 1.68403 / 1.95583 = 86.10 EUR, so 90 + 86.10 = 176.10 EUR
+    expect(holding?.costOriginal).toEqual({ amount: '176.10', currency: 'EUR' });
+    // 90 EUR → 176.02 BGN → 89.998 EUR; 100 USD → 168.40 BGN → 86.102 EUR; together 176.10
+    expect(holding?.costEur).toBe('176.10');
+    expect(holding?.lots[1]?.convertedCost).toEqual(eur('86.1'));
+  });
+
+  it('converts a fee in a third currency to the price currency, and the whole purchase from there', () => {
+    const r = runMixed([
+      buy('N5', '2026-01-05', '2', usd('200')),
+      buy('N6', '2026-01-06', '1', eur('90'), { fees: { amount: '2', currency: 'GBP' } }),
+    ]);
+    const [holding] = r.appendix8Part1;
+    // 2 GBP / 0.8667 = 2.31 EUR; 92.31 EUR × 1.1707 = 108.07 USD; 200 + 108.07 = 308.07 USD
+    expect(holding?.lots[1]?.costOriginal).toEqual(eur('92.31'));
+    expect(holding?.lots[1]?.convertedCost).toEqual(usd('108.07'));
+    expect(holding?.costOriginal).toEqual({ amount: '308.07', currency: 'USD' });
+    // 200 / 1.1664 + 90 + 2 / 0.8667 = 263.78
+    expect(holding?.costEur).toBe('263.78');
+  });
+
+  it('takes a later sale from both purchases at the average', () => {
+    const r = runMixed([
+      buy('N7', '2026-01-05', '2', usd('200')),
+      buy('N8', '2026-01-06', '1', eur('90')),
+      ev('N9', 'SELL', '2026-01-12', { instrument: X, quantity: '1', gross: usd('130') }),
+    ]);
+    // A third leaves: 261.4678 / 3 = 87.16 EUR of cost.
+    expect(r.sales[0]?.cost.eur).toBe('87.16');
+    const [holding] = r.appendix8Part1;
+    // Two thirds stay: 305.36 × 2/3 = 203.57 USD and 261.4678 × 2/3 = 174.31 EUR
+    expect(holding?.costOriginal).toEqual({ amount: '203.57', currency: 'USD' });
+    expect(holding?.costEur).toBe('174.31');
+  });
+
+  it('starts again in the new currency after everything is sold, with no open question', () => {
+    const r = runMixed([
+      buy('N10', '2026-01-05', '2', usd('200')),
+      ev('N11', 'SELL', '2026-01-06', { instrument: X, quantity: '2', gross: usd('230') }),
+      buy('N12', '2026-01-07', '1', eur('90')),
+    ]);
+    const [holding] = r.appendix8Part1;
+    expect(holding?.costOriginal).toEqual({ amount: '90.00', currency: 'EUR' });
+    expect(holding?.lots[0]?.convertedCost).toBeUndefined();
+    expect(used(r)).toBeUndefined();
+  });
+
+  it('stops when there is no rate for the currency of the holding that day', () => {
+    const r = calculate({
+      events: [
+        buy('N13', '2026-01-06', '1', { amount: '80', currency: 'GBP' }),
+        buy('N14', '2026-01-12', '1', eur('90')),
+      ],
+      taxYear: 2026,
+      rates,
+    });
+    expect(r.status).toBe('blocked');
+    expect(r.issues.map((i) => [i.code, i.params])).toEqual([
+      ['rates-not-yet-loaded', { currency: 'GBP', date: '2026-01-12', through: '2026-01-08' }],
+    ]);
   });
 });

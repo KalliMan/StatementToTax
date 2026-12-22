@@ -35,7 +35,6 @@ describe('open questions registry', () => {
       'rates-not-yet-loaded': ['currency', 'date', 'through'],
       'missing-field': ['field'],
       'missing-country': ['instrument'],
-      'mixed-currency-holding': ['currencies', 'instrument'],
       'event-after-tax-year': ['date'],
       'file-is-pdf': ['file'],
       'file-not-recognized': ['file'],
@@ -91,7 +90,7 @@ describe('open questions registry', () => {
       'ibkr-statement-gap': ['from', 'to'],
       'ibkr-statement-ends-early': ['date'],
       'history-start-applied': ['broker', 'count', 'date'],
-      'instrument-conflict': ['isins', 'symbol'],
+      'instrument-conflict': ['broker', 'isins', 'symbol'],
       'country-conflict': ['countries', 'symbol'],
       'broker-limit': ['limit'],
     };

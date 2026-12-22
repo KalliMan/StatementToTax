@@ -6,7 +6,7 @@ import { toCurrency } from '../conversion';
 import type { Conversion } from '../conversion';
 import { addPurchase, emptyHolding } from '../holdings';
 import type { LotRecord } from '../holdings';
-import { grossOf, instrumentLabel, isCrypto, isNonZero, issue } from './common';
+import { grossOf, instrumentLabel, isCrypto, isNonZero } from './common';
 import type { Walk } from './context';
 import { takeFeeCoin } from './feeCoin';
 
@@ -19,7 +19,6 @@ export function purchase(walk: Walk, e: BrokerEvent, date: string): void {
   const gross = grossOf(e);
   const parts: Money[] = [gross];
   if (e.type === 'BUY' && isNonZero(e.fees)) parts.push(e.fees);
-  const label = instrumentLabel(e.instrument as Instrument);
   const lot: LotRecord = {
     eventId: e.id,
     source: e.source,
@@ -29,24 +28,10 @@ export function purchase(walk: Walk, e: BrokerEvent, date: string): void {
     conversions: [],
     eventType: e.type,
   };
-  let mixed = false;
   const crypto = isCrypto(walk.instruments.get(key));
-  // A coin is held in euro whatever the statement's currency was (leva before 2026): its cost is not shown in a
-  // foreign currency anywhere, so mixed currencies are harmless.
-  if (!crypto && !h.quantity.isZero() && h.currency !== gross.currency) {
-    mixed = true;
-    walk.issues.push(
-      issue(
-        'blocking',
-        'mixed-currency-holding',
-        { instrument: label, currencies: `${h.currency},${gross.currency}` },
-        e.source,
-      ),
-    );
-  }
   const conversions = parts.map((m) => walk.convert(m, date, e));
   const feeCoin = e.feeCoin !== undefined ? takeFeeCoin(walk, e, date) : undefined;
-  if (mixed || conversions.some((c) => c === undefined) || (e.feeCoin !== undefined && !feeCoin)) {
+  if (conversions.some((c) => c === undefined) || (e.feeCoin !== undefined && !feeCoin)) {
     // The run is blocked; keep the quantity so that later events do not cascade into false issues.
     addPurchase(h, lot, quantity, new Dec(0), new Dec(0), crypto ? 'EUR' : gross.currency);
     return;
@@ -76,6 +61,17 @@ export function purchase(walk: Walk, e: BrokerEvent, date: string): void {
     costOriginal = costOriginal.plus(dec(amount));
   }
   lot.costOriginal = { amount: costOriginal.toFixed(), currency: gross.currency };
+  // OPEN QUESTION: mixed-currency-cost (the holding stays in the currency of its first purchase)
+  if (!h.quantity.isZero() && h.currency !== gross.currency) {
+    const amount = toCurrency(lot.costOriginal, h.currency, date, walk.rates);
+    if (amount === undefined) {
+      walk.missingRate(h.currency, date, e);
+      addPurchase(h, lot, quantity, new Dec(0), new Dec(0), h.currency);
+      return;
+    }
+    lot.convertedCost = { amount, currency: h.currency };
+    costOriginal = dec(amount);
+  }
   addPurchase(h, lot, quantity, costEur, costOriginal, gross.currency);
 }
 

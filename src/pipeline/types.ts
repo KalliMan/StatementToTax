@@ -3,6 +3,7 @@ import type { BrokerEvent, Instrument } from '../core/events';
 import type { Issue } from '../core/issues';
 import type { CalcResult, OpenQuestionUse } from '../tax/bg/results';
 import type { CryptoValueQuestion } from '../tax/bg/valueCrypto';
+import type { SecurityQuestion, SecurityRef } from './securities';
 import type { TransferCandidate } from './transfers';
 
 export interface FileReport {
@@ -13,11 +14,17 @@ export interface FileReport {
   rows?: number; // filled after reading
 }
 
+/** What one broker's files say about a security. */
+export interface SourcedInstrument {
+  broker: string;
+  instrument: Instrument;
+}
+
 export interface PreparedInput {
   taxYear: number;
   files: FileReport[];
   events: BrokerEvent[]; // merged, not yet enriched with the user's answers
-  instruments: Instrument[];
+  instruments: SourcedInstrument[];
   issues: Issue[]; // detection, reader and enrichment issues
   openQuestionUses: OpenQuestionUse[];
   migrationCandidates?: MigrationCandidate[]; // crypto: possible token renames the user must answer
@@ -43,6 +50,8 @@ export interface UserAnswers {
   migrations?: Record<string, MigrationAnswer>; // MigrationCandidate id -> the user's answer
   transfers?: Record<string, TransferAnswer>; // TransferCandidate id -> the user's answer
   cryptoValues?: Record<string, string>; // CryptoValueQuestion id -> euro amount typed by the user
+  securities?: Record<string, string>; // SecurityQuestion id -> the key of a target, or 'separate'
+  sameSecurity?: [string, string][]; // node keys joined by the user (one company under two tickers)
 }
 
 /** The crypto questions of the check step; each list stays on screen with its answers. */
@@ -52,13 +61,21 @@ export interface CryptoQuestions {
   valueQuestions?: CryptoValueQuestion[];
 }
 
+/** The questions about which rows are the same security, and what the join block offers. */
+export interface SecurityInfo {
+  securityQuestions?: SecurityQuestion[];
+  securities?: SecurityRef[];
+  joins?: [SecurityRef, SecurityRef][];
+}
+
 export type ComputeOutcome =
-  | { status: 'blocked'; issues: Issue[] }
-  | ({ status: 'needs-input'; countryQuestions: MissingCountry[] } & CryptoQuestions)
+  | ({ status: 'blocked'; issues: Issue[] } & SecurityInfo)
+  | ({ status: 'needs-input'; countryQuestions: MissingCountry[] } & CryptoQuestions & SecurityInfo)
   | ({
       status: 'ok';
       result: Extract<CalcResult, { status: 'ok' }>;
       issues: Issue[];
       /** The securities the user was asked a country for (may be empty); they stay editable. */
       countryQuestions: MissingCountry[];
-    } & CryptoQuestions);
+    } & CryptoQuestions &
+      SecurityInfo);

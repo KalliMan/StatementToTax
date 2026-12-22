@@ -1,4 +1,5 @@
 import { useScrollOnStepChange } from './useScrollOnStepChange';
+import { useWarnBeforeLeave } from './useWarnBeforeLeave';
 import { StepNav } from '../components/StepNav';
 import { useLanguageContext } from '../contexts/language/useLanguageContext';
 import { useWizardContext } from '../contexts/wizard/useWizardContext';
@@ -15,6 +16,8 @@ export default function App() {
   const { m } = useLanguageContext();
   const { state } = useWizardContext();
   useScrollOnStepChange(state.step);
+  // The made-up example can be loaded again with one click, so it is not work to lose.
+  useWarnBeforeLeave((state.files.length > 0 && !state.example) || state.manualEntries.length > 0);
 
   return (
     <>

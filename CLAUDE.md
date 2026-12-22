@@ -46,7 +46,8 @@ Stack: TypeScript, React, Vite, Vitest. Hosted on GitHub Pages at `statementtota
      cost of the Broadcom shares. The user enters that cost by hand; the tool never derives it.
    - Also in the registry (`src/tax/bg/openQuestions.ts`): `app8-part1-grouping`, `etf-in-appendix8`,
      `same-day-order` (a purchase and a sale on one day with no time of day: purchases first), `sale-fees`,
-     `fee-other-currency` (a fee in another currency than the price), `employee-share-cost`, and `crypto-rewards`,
+     `fee-other-currency` (a fee in another currency than the price), `mixed-currency-cost` (one security bought in
+     different currencies), `employee-share-cost`, and `crypto-rewards`,
      `crypto-holdings-declaration`, `crypto-cost-method`, `crypto-transfer-out`,
      `crypto-token-migration` (step 13), `revolut-dividend-gross` (when Revolut's P&L is in a different
      currency, the dividend's gross is derived from the net amount and the P&L withholding ratio).

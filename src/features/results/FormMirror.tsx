@@ -38,7 +38,8 @@ export function FormMirror({ section }: { section: ResultSection }) {
           {block.fields.map((field) => {
             const entered = state.entered[field.id] === true;
             const selected = state.selectedFieldId === field.id;
-            const labelId = `label-${field.id}`;
+            // A ticker can hold spaces, and aria-describedby is a space-separated list.
+            const labelId = `label-${field.id.replace(/\s/g, '_')}`;
             return (
               <div key={field.id} className={`field-row${selected ? ' is-selected' : ''}`}>
                 <span id={labelId} className="field-label">

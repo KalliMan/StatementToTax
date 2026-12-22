@@ -515,6 +515,28 @@ describe('Trading 212 reader, splits', () => {
     expect(blocking(o2).map((i) => i.code)).toEqual(['t212-split-unpaired', 't212-split-unpaired']);
   });
 
+  // A reverse split that changes the ISIN: the new shares have another one.
+  const newIsin = splits.replace(
+    'Stock split open,2026-06-01 06:00:10,US0000000003',
+    'Stock split open,2026-06-01 06:00:10,US0000000004',
+  );
+
+  it('pairs a close and an open row of two ISINs by ticker, and gives the split the new ISIN', () => {
+    const o = read([['s.csv', newIsin]]);
+    expect(blocking(o)).toEqual([]);
+    const split = o.events.filter((e) => e.type === 'SPLIT');
+    expect(split.map((e) => [e.instrument?.isin, e.quantityBefore, e.quantityAfter])).toEqual([
+      ['US0000000004', '2.0000000000', '8.0000000000'],
+    ]);
+  });
+
+  it('does not pair by ticker when more than one row of a side is left', () => {
+    const close = newIsin.split('\n').find((line) => line.startsWith('Stock split close')) as string;
+    const two = `${newIsin.trimEnd()}\n${close.replace('US0000000003', 'US0000000005')}\n`;
+    const o = read([['s.csv', two]]);
+    expect(blocking(o).map((i) => i.code)).toEqual(Array(3).fill('t212-split-unpaired'));
+  });
+
   it('does not pair rows of different minutes', () => {
     const later = splits.replace(
       'Stock split open,2026-06-01 06:00:10',

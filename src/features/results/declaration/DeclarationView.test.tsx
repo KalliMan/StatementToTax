@@ -70,6 +70,15 @@ describe('DeclarationView', () => {
     for (const scroller of scrollers) expect(scroller.querySelector('table')).not.toBeNull();
   });
 
+  it('names the ticker of each Part I row', async () => {
+    renderResults();
+    await screen.findByRole('button', { name: bg.declaration.viewForm });
+
+    const part1 = screen.getByText(bg.declaration.app8.part1Cols.c1).closest('table')!;
+    const tickers = [...part1.querySelectorAll('.decl-row-note')].map((node) => node.textContent);
+    expect(tickers).toEqual(result.appendix8Part1.map((holding) => holding.instrument.symbol));
+  });
+
   it('shows the computed rows without a copy button', async () => {
     renderResults();
     await screen.findByRole('button', { name: bg.declaration.viewForm });

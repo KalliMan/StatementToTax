@@ -436,6 +436,151 @@ describe('App', () => {
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
   });
 
+  describe('while the tax year is not over', () => {
+    const statement = [
+      'Date,Ticker,Type,Quantity,Price per share,Total Amount,Currency,FX Rate',
+      '2026-01-05T10:00:00.000Z,,CASH TOP-UP,,,USD 1000,USD,1.16',
+      '2026-01-06T10:00:00.000Z,ACME,BUY - MARKET,2,USD 100.00,USD 200.00,USD,1.16',
+      '2026-02-06T10:00:00.000Z,ACME,SELL - MARKET,2,USD 110.00,USD 220.00,USD,1.16',
+      '',
+    ].join('\n');
+    const title = format(bg.yearNotice.title, { year: 2026 });
+
+    async function toCheck(user: ReturnType<typeof userEvent.setup>, text: string) {
+      renderApp();
+      await chooseRevolutAndGoToUpload(user);
+      await user.upload(screen.getByLabelText(bg.upload.choose), csv('account-statement.csv', text));
+      await screen.findByText(bg.upload.status.recognized);
+      await user.click(nextButton());
+      await screen.findByText(bg.check.allGood);
+    }
+
+    it('says that the numbers are preliminary, on the check page and with the results', async () => {
+      vi.setSystemTime(new Date('2026-12-22T12:00:00Z'));
+      const user = userEvent.setup();
+      await toCheck(user, statement);
+
+      expect(screen.getByText(title)).toBeInTheDocument();
+      expect(screen.getByText(format(bg.check.noHoldingsToDate, { date: '22.12.2026' }))).toBeInTheDocument();
+      expect(
+        screen.getByRole('heading', { name: format(bg.check.holdingsTitleToDate, { date: '22.12.2026' }) }),
+      ).toBeInTheDocument();
+
+      await user.click(nextButton());
+      await screen.findByRole('button', { name: bg.declaration.viewForm });
+      expect(screen.getByText(title)).toBeInTheDocument();
+    });
+
+    it('shows no notice and the year-end titles once the year is over', async () => {
+      const user = userEvent.setup();
+      await toCheck(user, statement);
+
+      expect(screen.queryByText(title)).not.toBeInTheDocument();
+      expect(screen.getByText(format(bg.check.noHoldings, { year: 2026 }))).toBeInTheDocument();
+    });
+
+    it('treats the made-up example as a finished year', async () => {
+      vi.setSystemTime(new Date('2026-12-22T12:00:00Z'));
+      const user = userEvent.setup();
+      renderApp();
+      await user.click(screen.getByRole('button', { name: bg.example.start }));
+      await screen.findByText(bg.check.allGood);
+
+      expect(screen.queryByText(title)).not.toBeInTheDocument();
+      expect(
+        screen.getByRole('heading', { name: format(bg.check.holdingsTitle, { year: 2026 }) }),
+      ).toBeInTheDocument();
+    });
+  });
+
+  describe('the same ticker at two brokers', () => {
+    const revolutStatement = [
+      'Date,Ticker,Type,Quantity,Price per share,Total Amount,Currency,FX Rate',
+      '2026-01-02T09:00:00.000Z,,CASH TOP-UP,,,EUR 900,EUR,1.00',
+      '2026-01-05T15:00:00.000Z,ACME,BUY - MARKET,2,EUR 100.00,EUR 200.00,EUR,1.00',
+      '',
+    ].join('\n');
+    const t212 = [
+      'Action,Time,ISIN,Ticker,Name,No. of shares,Price / share,Currency (Price / share),Total,Currency (Total),ID',
+      'Market buy,2026-02-02 10:00:00,US0000000001,ACME,Acme Corp,3,200.00,EUR,600.00,EUR,T1',
+      '',
+    ].join('\n');
+    const t = bg.check;
+
+    async function toCheck(user: ReturnType<typeof userEvent.setup>) {
+      renderApp();
+      await user.click(screen.getByRole('button', { name: /Revolut/ }));
+      await user.click(screen.getByRole('button', { name: /Trading 212/ }));
+      await user.click(nextButton());
+      await user.upload(screen.getByLabelText(bg.upload.choose), [
+        csv('account-statement.csv', revolutStatement),
+        csv('t212.csv', t212),
+      ]);
+      await waitFor(() => expect(screen.getAllByText(bg.upload.status.recognized)).toHaveLength(2));
+      await user.click(nextButton());
+      await screen.findByRole('heading', { name: t.securitiesTitle });
+    }
+
+    it('waits for the confirmation of the preselected answer, then lets it be changed', async () => {
+      const user = userEvent.setup();
+      await toCheck(user);
+
+      const same = screen.getByRole('radio', {
+        name: format(t.securitySame, { target: 'ACME от Trading 212 (ISIN US0000000001)' }),
+      });
+      expect(same).toBeChecked();
+      expect(nextButton()).toBeDisabled();
+      await user.click(screen.getByRole('button', { name: t.migrationConfirm }));
+      await chooseCountry(user, await screen.findByRole('combobox', { name: /ACME/ }), 'US');
+      expect(await screen.findByText(t.allGood)).toBeInTheDocument();
+      expect(same).toBeChecked();
+
+      // Another security: applies at once, and it needs its own country.
+      await user.click(screen.getByRole('radio', { name: t.securitySeparate }));
+      expect(await screen.findByRole('combobox', { name: 'ACME (revolut)' })).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: t.migrationConfirm })).not.toBeInTheDocument();
+      expect(nextButton()).toBeDisabled();
+    });
+
+    it('offers to join two securities, and to undo it', async () => {
+      const user = userEvent.setup();
+      await toCheck(user);
+      await user.click(screen.getByRole('radio', { name: t.securitySeparate }));
+      await user.click(screen.getByRole('button', { name: t.migrationConfirm }));
+
+      await user.click(await screen.findByText(t.joinSummary));
+      const join = screen.getByRole('button', { name: t.joinButton });
+      expect(join).toBeDisabled();
+      await user.selectOptions(screen.getByLabelText(t.joinFirst), 'broker:revolut|ACME');
+      await user.selectOptions(screen.getByLabelText(t.joinSecond), 'isin:US0000000001');
+      await user.click(join);
+
+      expect(await screen.findByText(t.joinedTitle)).toBeInTheDocument();
+      await user.click(screen.getByRole('button', { name: t.joinRemove }));
+      await waitFor(() => expect(screen.queryByText(t.joinedTitle)).not.toBeInTheDocument());
+    });
+
+    it('has no preselected answer to confirm when there are two ISINs', async () => {
+      const user = userEvent.setup();
+      const other = t212.replace('US0000000001', 'US0000000002').replace('T1', 'T2');
+      renderApp();
+      await user.click(screen.getByRole('button', { name: /Trading 212/ }));
+      await user.click(nextButton());
+      await user.upload(screen.getByLabelText(bg.upload.choose), [
+        csv('t212.csv', t212),
+        csv('t212-other.csv', other),
+      ]);
+      await waitFor(() => expect(screen.getAllByText(bg.upload.status.recognized)).toHaveLength(2));
+      await user.click(nextButton());
+
+      const confirm = await screen.findByRole('button', { name: t.migrationConfirm });
+      expect(confirm).toBeDisabled();
+      expect(screen.getAllByRole('radio').filter((r) => (r as HTMLInputElement).checked)).toEqual([]);
+      await user.click(screen.getByRole('radio', { name: t.securitySeparate }));
+      expect(confirm).toBeEnabled();
+    });
+  });
+
   it('warns on the check page when the Revolut statement starts with a trade, not a top-up', async () => {
     const user = userEvent.setup();
     const statement = [
@@ -625,7 +770,7 @@ describe('App', () => {
         screen.getByLabelText(t.loadFile),
         new File([entriesToJson(saved)], 'manual.json', { type: 'application/json' }),
       );
-      expect(await within(screen.getByRole('table')).findByText('DSK1')).toBeInTheDocument();
+      expect(await within(await screen.findByRole('table')).findByText('DSK1')).toBeInTheDocument();
       expect(nextButton()).toBeEnabled();
 
       await user.upload(

@@ -117,6 +117,26 @@ describe('wizardReducer: stale results', () => {
     expect(state).toMatchObject({ outcome: null, entered: {}, maxReachedStep: 3 });
   });
 
+  it('merges the security answers and clears the results', () => {
+    const first = wizardReducer(withResults, { type: 'SET_SECURITIES', answers: { 'ACME|a': 'separate' } });
+    expect(first).toMatchObject({ outcome: null, entered: {}, maxReachedStep: 3 });
+    const second = wizardReducer(first, { type: 'SET_SECURITIES', answers: { 'BETA|b': 'isin:US1' } });
+    expect(second.answers.securities).toEqual({ 'ACME|a': 'separate', 'BETA|b': 'isin:US1' });
+  });
+
+  it('joins two securities once, undoes it in either order, and clears the results', () => {
+    const pair: [string, string] = ['isin:US1', 'broker:revolut|ACME'];
+    const joined = run(
+      withResults,
+      { type: 'JOIN_SECURITIES', pair },
+      { type: 'JOIN_SECURITIES', pair: ['broker:revolut|ACME', 'isin:US1'] },
+    );
+    expect(joined.answers.sameSecurity).toHaveLength(1);
+    expect(joined).toMatchObject({ outcome: null, entered: {}, maxReachedStep: 3 });
+    const undone = wizardReducer(joined, { type: 'UNJOIN_SECURITIES', pair });
+    expect(undone.answers.sameSecurity).toEqual([]);
+  });
+
   it('removes an answer when the empty choice is picked', () => {
     const answered = wizardReducer(withResults, { type: 'SET_COUNTRY', symbol: 'AAPL', country: 'US' });
     expect(wizardReducer(answered, { type: 'SET_COUNTRY', symbol: 'AAPL', country: '' }).answers).toEqual({
