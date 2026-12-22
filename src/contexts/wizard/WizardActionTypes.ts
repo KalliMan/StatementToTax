@@ -1,5 +1,5 @@
 import type { ManualEntry } from '../../brokers/manual';
-import type { ResultSectionId } from '../../features/results/resultSections';
+import type { ResultSectionId } from '../../lib/resultSections';
 import type { ComputeOutcome, MigrationAnswer, PreparedInput, TransferAnswer } from '../../pipeline';
 
 export type WizardStep = 1 | 2 | 3 | 4;

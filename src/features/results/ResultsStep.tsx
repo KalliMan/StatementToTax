@@ -13,7 +13,7 @@ import { csvDownload } from './exportCsv';
 import { ExplainPanel } from './ExplainPanel';
 import { FormMirror } from './FormMirror';
 import { OpenQuestionsPanel } from './OpenQuestionsPanel';
-import { buildSections, findField, firstFieldId, visibleSections } from './resultSections';
+import { buildSections, findField, firstFieldId, visibleSections } from '../../lib/resultSections';
 import { SectionNav } from './SectionNav';
 import './results.css';
 

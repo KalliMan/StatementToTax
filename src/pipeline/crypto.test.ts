@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import cryptoText from '../brokers/revolut/fixtures/crypto-statement.csv?raw';
-import { buildSections, visibleSections } from '../features/results/resultSections';
+import { buildSections, visibleSections } from '../lib/resultSections';
 import { buildDeclaration, table2Totals } from '../features/results/declaration/declarationLayout';
 import { explainField } from '../features/results/explain';
 import { compute, prepare } from './index';

@@ -11,7 +11,7 @@ import type {
   InterestItem,
   SaleDetail,
 } from '../../tax/bg/results';
-import type { OkCalcResult } from './resultSections';
+import type { OkCalcResult } from '../../lib/resultSections';
 
 /** Keys of `m.explain` that are lines (the country source names and the interest kinds are parts of a line). */
 export type ExplainKey = Exclude<

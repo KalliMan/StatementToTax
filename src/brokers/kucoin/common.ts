@@ -79,4 +79,16 @@ export class Dedupe {
     if (!byId && previous.file === file) return 'new';
     return 'skip';
   }
+
+  /** `check` for a row that may be repeated: true when it must not be read, reporting a conflict by its `id`. */
+  skips(
+    out: FileResult,
+    file: DetectedFile,
+    row: number,
+    { key, signature, byId, id }: { key: string; signature: string; byId: boolean; id: string },
+  ): boolean {
+    const verdict = this.check(key, signature, file.name, byId);
+    if (verdict === 'conflict') out.issues.push(issueAt(file, row, 'kucoin-duplicate-conflict', { id }));
+    return verdict !== 'new';
+  }
 }

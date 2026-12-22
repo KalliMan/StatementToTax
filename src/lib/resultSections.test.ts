@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { fixtureResult, fixtureResultWithInterest } from './fixtureResult';
+import { fixtureResult, fixtureResultWithInterest } from '../features/results/fixtureResult';
 import {
   buildSections,
   findField,

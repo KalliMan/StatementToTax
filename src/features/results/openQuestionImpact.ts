@@ -1,7 +1,7 @@
 import { dec } from '../../core/decimal';
 import type { Messages } from '../../i18n/bg';
 import type { LevaCostRounding } from '../../tax/bg/openQuestions';
-import type { FieldLabelKey, OkCalcResult } from './resultSections';
+import type { FieldLabelKey, OkCalcResult } from '../../lib/resultSections';
 
 export interface ImpactLine {
   policy: LevaCostRounding;

@@ -3,7 +3,7 @@ import { bg } from '../../i18n/bg';
 import { en } from '../../i18n/en';
 import { csvDownload, resultsToCsv } from './exportCsv';
 import { fixtureResult, fixtureResultWithInterest } from './fixtureResult';
-import { buildSections, type ResultSection } from './resultSections';
+import { buildSections, type ResultSection } from '../../lib/resultSections';
 
 let sections: ResultSection[];
 

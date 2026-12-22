@@ -1,12 +1,7 @@
 import type { ManualEntry } from '../../brokers/manual';
 import { MANUAL_BROKER } from '../../brokers/manual';
 import { config } from '../../config';
-import {
-  buildSections,
-  firstFieldId,
-  sectionFieldIds,
-  type ResultSectionId,
-} from '../../features/results/resultSections';
+import { buildSections, firstFieldId, sectionFieldIds, type ResultSectionId } from '../../lib/resultSections';
 import type { ComputeOutcome, PreparedInput, UserAnswers } from '../../pipeline';
 import type { UploadedFile, WizardAction, WizardStep } from './WizardActionTypes';
 

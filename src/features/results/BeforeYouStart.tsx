@@ -5,7 +5,7 @@ import { format } from '../../i18n/format';
 import { formatAmount } from '../../lib/formatNumber';
 import { FormIllustration } from './illustrations/FormIllustration';
 import { buildBeforeStart } from './beforeStartItems';
-import type { OkCalcResult, ResultSection } from './resultSections';
+import type { OkCalcResult, ResultSection } from '../../lib/resultSections';
 
 interface BeforeYouStartProps {
   result: OkCalcResult;

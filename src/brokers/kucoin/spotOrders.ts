@@ -117,12 +117,8 @@ export function readSpotOrders(file: DetectedFile, dedupe: Dedupe): FileResult {
     }
 
     const signature = JSON.stringify([base, quote, sideKey, amount, volume, fees, iso]);
-    const verdict = dedupe.check(`spot:${orderId}`, signature, file.name, true);
-    if (verdict === 'skip') continue;
-    if (verdict === 'conflict') {
-      out.issues.push(issueAt(file, row.line, 'kucoin-duplicate-conflict', { id: orderId }));
+    if (dedupe.skips(out, file, row.line, { key: `spot:${orderId}`, signature, byId: true, id: orderId }))
       continue;
-    }
 
     // Filled amount and volume are taken as written; the price column and the USDT-valued volume are never used.
     const baseLeg: Leg = { coin: base, amount };
