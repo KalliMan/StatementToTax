@@ -76,6 +76,7 @@ function unitsPerEur(currency: string, date: string, rates: RateTable): Dec | un
  * currency: euro amounts are always converted from the original amount, never from this.
  */
 // OPEN QUESTION: fee-other-currency
+// OPEN QUESTION: mixed-currency-cost
 export function toCurrency(m: Money, currency: string, date: string, rates: RateTable): string | undefined {
   const from = unitsPerEur(m.currency, date, rates);
   const to = unitsPerEur(currency, date, rates);

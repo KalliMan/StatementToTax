@@ -5,6 +5,12 @@ has a written plan in [`docs/plans/`](docs/plans).
 
 ## December 2026
 
+### One security bought in two currencies
+
+- A security bought in one currency and later in another (for example in dollars and then in euro) is now
+  calculated. Before, it stopped with "different currencies". Appendix 8, Part I shows the cost in the currency of
+  the first purchase, and the results list this as an open question. The cost in euro is the same as before.
+
 ### Preliminary numbers until the year is over
 
 - Until 31 December 2026 the check and results steps say that the numbers are preliminary: trades and dividends

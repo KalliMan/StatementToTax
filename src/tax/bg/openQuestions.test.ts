@@ -35,7 +35,6 @@ describe('open questions registry', () => {
       'rates-not-yet-loaded': ['currency', 'date', 'through'],
       'missing-field': ['field'],
       'missing-country': ['instrument'],
-      'mixed-currency-holding': ['currencies', 'instrument'],
       'event-after-tax-year': ['date'],
       'file-is-pdf': ['file'],
       'file-not-recognized': ['file'],

@@ -54,17 +54,18 @@ export class Walk {
 
   convert(m: Money, date: string, e: BrokerEvent): Conversion | undefined {
     const c = toEur(m, date, this.rates, this.policy);
-    if (!c) {
-      const through = this.rates.coveredThrough(m.currency, date);
-      if (through !== undefined && date > through) {
-        this.issues.push(
-          issue('blocking', 'rates-not-yet-loaded', { currency: m.currency, date, through }, e.source),
-        );
-      } else {
-        this.issues.push(issue('blocking', 'missing-rate', { currency: m.currency, date }, e.source));
-      }
-    }
+    if (!c) this.missingRate(m.currency, date, e);
     return c;
+  }
+
+  /** Reports that there is no BNB rate for `currency` on `date`: none exists, or it is not shipped yet. */
+  missingRate(currency: string, date: string, e: BrokerEvent): void {
+    const through = this.rates.coveredThrough(currency, date);
+    if (through !== undefined && date > through) {
+      this.issues.push(issue('blocking', 'rates-not-yet-loaded', { currency, date, through }, e.source));
+    } else {
+      this.issues.push(issue('blocking', 'missing-rate', { currency, date }, e.source));
+    }
   }
 
   /**

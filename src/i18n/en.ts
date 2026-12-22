@@ -59,8 +59,6 @@ export const en: Messages = {
       'The field "{field}" is missing or invalid in the row. Check the file and upload it again.',
     'missing-country':
       'The issuer country is missing for {instrument}. It is required for Appendix 8. Add the country to continue.',
-    'mixed-currency-holding':
-      'Purchases of {instrument} are in different currencies ({currencies}). This version does not mix currencies in one holding. Check the files.',
     'event-after-tax-year': 'An event dated {date} is after the end of the tax year and was skipped.',
     'file-is-pdf':
       'The file {file} is a PDF. PDF files cannot be read. Download the CSV or Excel file described in step 1 for your broker.',
@@ -235,6 +233,13 @@ export const en: Messages = {
         'There is no explicit guidance on how Appendix 8 shows the cost in the original currency when the fee was charged in another currency. The cost in euro is not affected: it uses the fee as charged.',
       defaultChoice:
         'The fee is converted into the currency of the price at the BNB rates of the purchase day and added to the cost in that currency.',
+    },
+    'mixed-currency-cost': {
+      title: 'One security bought in different currencies',
+      explanation:
+        'Appendix 8, Part I asks for the cost "in the respective currency", but says nothing about purchases in different currencies. The cost in euro does not change: it is the sum of the purchases, each converted on its own day. Another reading: a separate row for each currency.',
+      defaultChoice:
+        'One row in the currency of the first purchase; purchases in another currency are converted into it at the BNB rates of the day of the purchase.',
     },
     'employee-share-cost': {
       title: 'Cost of RSU and ESPP shares',
@@ -775,6 +780,8 @@ export const en: Messages = {
     noRateDay: 'There is no rate for {date}; the last one before it was used ({rateDate}).',
     source: 'File {file}, row {row}',
     manualSource: 'Entered by hand, entry {row}',
+    convertedCost:
+      '{amount} {currency} = {converted} {holdingCurrency} at the BNB rates of {date}; this is how the purchase enters the cost in {holdingCurrency}',
     convertedFee:
       'Fee {fee} {feeCurrency} = {converted} {currency} at the BNB rates for {date}; included in the cost in {currency}',
     feeCoin: 'Fee in {coin}: {quantity} at average acquisition cost = {cost} € (reduces the sale price)',
@@ -863,6 +870,8 @@ export const en: Messages = {
     'previous-published': 'the last rate published before that day',
     'manual-cost': 'the cost is entered by hand',
     'one-row-per-instrument': 'one row for each security',
+    'first-purchase-currency': 'one row in the currency of the first purchase',
+    'one-row-per-currency': 'a separate row for each currency',
     include: 'included in the list',
     'reduce-sale-price': 'fees reduce the sale price',
     'converted-at-bnb-rate': 'converted at the BNB rate',
