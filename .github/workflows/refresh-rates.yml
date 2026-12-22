@@ -1,10 +1,13 @@
 name: Refresh BNB rates
-# Every weekday evening, after BNB publishes its rates (around 17:00 Sofia time): fetch last year and this year,
-# run the checks, and if a rate file changed, commit it to main and deploy. Fetching last year too closes the old
-# year's files (through 31 December) in the first days of January.
+# Every weekday evening, after BNB publishes its rates (around 17:00 Sofia time): fetch what last year's and this
+# year's files do not cover yet, run the checks, and if a rate file changed, commit it to main and deploy. Asking
+# for last year too closes its files (through 31 December) in the first days of January.
+# BNB's firewall rejects many requests, so the script retries for a long time, what did download is committed
+# even when some files failed (the run is then marked failed), and a second run later in the evening tries again.
 on:
   schedule:
     - cron: '30 16 * * 1-5' # 18:30 Sofia in winter, 19:30 in summer
+    - cron: '30 19 * * 1-5' # second try; it downloads nothing when the first one got everything
   workflow_dispatch:
 permissions:
   contents: read
@@ -14,9 +17,11 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
+    timeout-minutes: 90
     permissions:
       contents: write
     outputs:
+      fetched: ${{ steps.fetch.outcome }}
       changed: ${{ steps.commit.outputs.changed }}
       sha: ${{ steps.commit.outputs.sha }}
     steps:
@@ -28,7 +33,9 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - name: Fetch rates
+      - id: fetch
+        name: Fetch rates
+        continue-on-error: true
         run: |
           year=$(TZ=Europe/Sofia date +%Y)
           npm run rates:fetch -- --from $((year - 1)) --to "$year"
@@ -59,3 +66,11 @@ jobs:
     uses: ./.github/workflows/deploy.yml
     with:
       ref: ${{ needs.refresh.outputs.sha }}
+  report:
+    needs: refresh
+    if: needs.refresh.outputs.fetched == 'failure'
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "::error::Some BNB rate files could not be downloaded. See the Fetch rates step."
+          exit 1

@@ -5,6 +5,12 @@ has a written plan in [`docs/plans/`](docs/plans).
 
 ## December 2026
 
+### Exchange rates up to 21 December
+
+- The BNB exchange rates shipped with the app had stopped at 11 December, so a trade or dividend in a foreign
+  currency after that date stopped the calculation. They now reach 21 December, and the daily update that keeps
+  them current works again.
+
 ### Crypto from KuCoin (demo)
 
 - Reads KuCoin's exports (spot orders, convert orders, deposits, withdrawals and Earn profit, CSV), with the time
