@@ -39,6 +39,22 @@ export const initialWizardState: WizardState = {
   example: false,
 };
 
+/**
+ * Appends the files, renaming a repeated name to 'name (2)', 'name (3)'… Rows, trades and the user's answers are
+ * identified by file name, so two files must never share one. A file keeps its name when another is removed.
+ */
+function withUniqueNames(current: UploadedFile[], added: UploadedFile[]): UploadedFile[] {
+  const files = [...current];
+  const taken = new Set(files.map((f) => f.name));
+  for (const file of added) {
+    let name = file.name;
+    for (let n = 2; taken.has(name); n++) name = `${file.name} (${n})`;
+    taken.add(name);
+    files.push({ ...file, name });
+  }
+  return files;
+}
+
 /** The results are out of date: forget them and do not let the user jump ahead to them. */
 function staleResults(
   state: WizardState,
@@ -80,7 +96,7 @@ export function wizardReducer(state: WizardState, action: WizardAction): WizardS
       // The user is now using their own files: the made-up example files must never be mixed with them.
       return {
         ...state,
-        files: state.example ? action.files : [...state.files, ...action.files],
+        files: withUniqueNames(state.example ? [] : state.files, action.files),
         example: false,
         ...staleResults(state),
       };
