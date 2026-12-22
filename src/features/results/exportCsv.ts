@@ -21,8 +21,10 @@ function csvValue(field: ResultField, m: Messages): string {
   switch (field.kind) {
     case 'amount':
     case 'quantity': {
-      dec(field.value); // numbers are written as the engine gave them: '.' decimal, no grouping
-      return field.currency ? `${field.value} ${field.currency}` : field.value;
+      dec(field.value); // throws if it is not a number
+      // Decimal comma, no grouping: a Bulgarian spreadsheet reads '10.12' as a date or as text.
+      const number = field.value.replace('.', ',');
+      return field.currency ? `${number} ${field.currency}` : number;
     }
     case 'date':
       return formatDate(field.value);
@@ -33,7 +35,7 @@ function csvValue(field: ResultField, m: Messages): string {
   }
 }
 
-/** All result rows: section, row, field label, value. ';' separated, CRLF, '.' as the decimal separator. */
+/** All result rows: section, row, field label, value. ';' separated, CRLF, ',' as the decimal separator. */
 export function resultsToCsv(sections: ResultSection[], m: Messages): string {
   const lines: string[] = [m.results.csvHeader];
   for (const section of sections) {

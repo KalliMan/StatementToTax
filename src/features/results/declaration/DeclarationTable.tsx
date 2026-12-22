@@ -122,6 +122,7 @@ export function DeclarationTable({ table, sections }: DeclarationTableProps) {
         return (
           <td key={key} className="decl-fixed">
             {cell.text}
+            {cell.note ? <span className="decl-row-note">{cell.note}</span> : null}
           </td>
         );
       case 'label':

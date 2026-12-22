@@ -438,6 +438,7 @@ export const en: Messages = {
     blockedTitle: 'The calculation was stopped: {count} problem(s)',
     where: '{file}, row {row}',
     whereManual: 'Entered by hand, entry {row}',
+    similarWarnings: '{count} more warnings like this (show)',
     countriesTitle: 'Which country is the issuer or the payer in?',
     countriesLead:
       'The files do not contain the country for these securities or for the payer of the interest (the broker). Appendix 8 and Appendix 9 need it. Where there is a suggestion, it comes from public data: check it.',
