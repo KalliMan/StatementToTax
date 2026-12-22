@@ -1,5 +1,5 @@
-/// <reference types="vitest/config" />
 import { defineConfig, type Plugin } from 'vite';
+import { configDefaults } from 'vitest/config';
 import { readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import react from '@vitejs/plugin-react';
@@ -65,5 +65,11 @@ export default defineConfig({
     },
   },
   plugins: [react(), contentSecurityPolicy()],
-  test: { environment: 'jsdom', setupFiles: ['./src/test/setup.ts'], css: false },
+  test: {
+    environment: 'jsdom',
+    setupFiles: ['./src/test/setup.ts'],
+    css: false,
+    // The browser tests in e2e/ are run by Playwright (`npm run e2e`).
+    exclude: [...configDefaults.exclude, 'e2e/**'],
+  },
 });
