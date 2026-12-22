@@ -5,6 +5,13 @@ has a written plan in [`docs/plans/`](docs/plans).
 
 ## December 2026
 
+### Clearer results and warnings, and a CSV for Bulgarian Excel
+
+- Each row of Appendix 8, Part I in the form view now shows the ticker under the row number.
+- The browser asks before a refresh or a closed tab discards your files and answers.
+- Many warnings of the same kind show as one line that opens to list every file and row.
+- The downloaded CSV writes decimals with a comma, so a Bulgarian Excel reads the amounts as numbers.
+
 ### Crypto from KuCoin (demo)
 
 - Reads KuCoin's exports (spot orders, convert orders, deposits, withdrawals and Earn profit, CSV), with the time
