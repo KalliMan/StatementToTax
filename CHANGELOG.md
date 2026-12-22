@@ -5,6 +5,12 @@ has a written plan in [`docs/plans/`](docs/plans).
 
 ## December 2026
 
+### Guide pages for Binance and KuCoin
+
+- Two new guides in Bulgarian, [crypto from Binance](https://statementtotax.com/nasoki/binance-kripto/) and
+  [crypto from KuCoin](https://statementtotax.com/nasoki/kucoin-kripto/): which files to download, how coin-to-coin
+  trades, fees and moves between exchanges are counted under code 5082, and what stops the calculation.
+
 ### Stock splits and the order of trades
 
 - A split of a share held at two brokers no longer stops the calculation: each broker's split is checked against
