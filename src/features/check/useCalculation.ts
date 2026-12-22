@@ -53,6 +53,10 @@ export function useCalculation() {
   const migrationQuestions = asked?.migrationQuestions ?? [];
   const transferQuestions = asked?.transferQuestions ?? [];
   const valueQuestions = asked?.valueQuestions ?? [];
+  // Also after a blocked run, so that the answer or the join that led to it can be changed.
+  const securityQuestions = current?.securityQuestions ?? [];
+  const securities = current?.securities ?? [];
+  const joins = current?.joins ?? [];
   return {
     calculating,
     error,
@@ -61,5 +65,8 @@ export function useCalculation() {
     migrationQuestions,
     transferQuestions,
     valueQuestions,
+    securityQuestions,
+    securities,
+    joins,
   };
 }

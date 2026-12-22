@@ -27,20 +27,18 @@ export function enrich(
 ): { events: BrokerEvent[]; issues: Issue[] } {
   const issues: Issue[] = [];
 
-  // Upper-case symbol -> what the files say about it.
-  const known = new Map<string, { isins: string[]; info: Instrument }>();
+  // Upper-case symbol -> what the files say about it. `resolveSecurities` has given each security its own symbol
+  // and one ISIN, so what any file says about a symbol applies to all its events.
+  const known = new Map<string, Instrument>();
   // Upper-case symbol -> every country a file or a manual entry gives for it. Two different ones stop the run.
   const countries = new Map<string, string[]>();
   for (const instrument of instruments) {
     const symbol = instrument.symbol.toUpperCase();
-    const entry = known.get(symbol) ?? { isins: [], info: { symbol: instrument.symbol } };
-    known.set(symbol, entry);
-    if (instrument.isin !== undefined && !entry.isins.includes(instrument.isin)) {
-      entry.isins.push(instrument.isin);
-      entry.info.isin ??= instrument.isin;
-    }
-    entry.info.name ??= instrument.name;
-    entry.info.country ??= instrument.country;
+    const info = known.get(symbol) ?? { symbol: instrument.symbol };
+    known.set(symbol, info);
+    info.isin ??= instrument.isin;
+    info.name ??= instrument.name;
+    info.country ??= instrument.country;
     if (instrument.country !== undefined) {
       const list = countries.get(symbol) ?? [];
       if (!list.includes(instrument.country)) list.push(instrument.country);
@@ -56,16 +54,6 @@ export function enrich(
       });
     }
   }
-  for (const [symbol, entry] of known) {
-    if (entry.isins.length > 1) {
-      issues.push({
-        severity: 'blocking',
-        code: 'instrument-conflict',
-        params: { symbol, isins: entry.isins.join(', ') },
-      });
-    }
-  }
-
   const validAnswers = new Map<string, string>();
   for (const [symbol, country] of Object.entries(answers.countries)) {
     if (COUNTRY.test(country)) validAnswers.set(symbol.toUpperCase(), country);
@@ -74,10 +62,10 @@ export function enrich(
   const enriched = events.map((event) => {
     if (!event.instrument) return event;
     const symbol = event.instrument.symbol.toUpperCase();
-    const info = known.get(symbol)?.info;
+    const info = known.get(symbol);
     const instrument: Instrument = { ...event.instrument };
-    if (instrument.isin === undefined && info) {
-      if (info.isin !== undefined) instrument.isin = info.isin;
+    if (info) {
+      if (instrument.isin === undefined && info.isin !== undefined) instrument.isin = info.isin;
       if (instrument.name === undefined && info.name !== undefined) instrument.name = info.name;
       if (instrument.country === undefined && info.country !== undefined) instrument.country = info.country;
     }

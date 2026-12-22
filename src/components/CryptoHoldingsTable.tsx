@@ -1,6 +1,9 @@
 import { useLanguageContext } from '../contexts/language/useLanguageContext';
+import { useYearOver } from '../contexts/wizard/useYearOver';
 import { format } from '../i18n/format';
+import { formatDate } from '../lib/formatDate';
 import { formatAmount, formatPrecise, formatQuantity } from '../lib/formatNumber';
+import { sofiaToday } from '../lib/taxYear';
 import type { CryptoHoldingRow } from '../tax/bg/results';
 
 /**
@@ -9,17 +12,21 @@ import type { CryptoHoldingRow } from '../tax/bg/results';
  */
 export function CryptoHoldingsTable({ rows, year }: { rows: readonly CryptoHoldingRow[]; year: number }) {
   const { lang, m } = useLanguageContext();
+  const over = useYearOver();
   if (rows.length === 0) return null;
   const t = m.results;
+  const title = over
+    ? format(t.cryptoHoldingsTitle, { year })
+    : format(t.cryptoHoldingsTitleToDate, { date: formatDate(sofiaToday()) });
   return (
     <section className="holdings crypto-holdings" aria-labelledby="crypto-holdings-title">
       <h3 id="crypto-holdings-title" className="check-subtitle">
-        {format(t.cryptoHoldingsTitle, { year })}
+        {title}
       </h3>
       <p className="holdings-missing">{t.cryptoHoldingsNote}</p>
       <div className="holdings-table-wrap">
         <table className="holdings-table">
-          <caption className="visually-hidden">{format(t.cryptoHoldingsTitle, { year })}</caption>
+          <caption className="visually-hidden">{title}</caption>
           <thead>
             <tr>
               <th scope="col">{t.cryptoHoldingsColumns.coin}</th>

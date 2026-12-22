@@ -5,6 +5,27 @@ has a written plan in [`docs/plans/`](docs/plans).
 
 ## December 2026
 
+### The same share at two brokers, and a changed ISIN
+
+- A file without ISIN (the Revolut statement, E*Trade) is no longer matched with another broker by its ticker
+  alone. The check step asks whether it is the same security or another one. Two brokers that give the same ISIN
+  are still matched without a question.
+- A security whose ISIN changed (for example after a reverse split) no longer stops the calculation: you are asked
+  whether it is the same one. Such a split is now read from Trading 212 and Interactive Brokers files.
+- A company that changed its ticker can be joined into one security in the check step, and the join can be undone.
+
+### One security bought in two currencies
+
+- A security bought in one currency and later in another (for example in dollars and then in euro) is now
+  calculated. Before, it stopped with "different currencies". Appendix 8, Part I shows the cost in the currency of
+  the first purchase, and the results list this as an open question. The cost in euro is the same as before.
+
+### Preliminary numbers until the year is over
+
+- Until 31 December 2026 the check and results steps say that the numbers are preliminary: trades and dividends
+  until then will change them.
+- The holdings are shown as held to date, and the downloaded CSV is named `statementtotax-2026-preliminary.csv`.
+
 ### Exchange rates up to 21 December
 
 - The BNB exchange rates shipped with the app had stopped at 11 December, so a trade or dividend in a foreign

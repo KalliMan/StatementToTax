@@ -45,6 +45,34 @@ function edit2026(find: string, replacement: string | null): string {
     .join('\n');
 }
 
+describe('IBKR reader, a split given as two rows', () => {
+  const row = (line: string, quantity: string): string => line.replace('",15,0,0,0,', `",${quantity},0,0,0,`);
+  const splitLine = activity2026
+    .split('\n')
+    .find((line) => line.startsWith('Corporate Actions,Data')) as string;
+  const splitsOf = (...quantities: string[]) => {
+    const text = edit2026('Corporate Actions,Data', quantities.map((q) => row(splitLine, q)).join('\n'));
+    return read([
+      ['a25.csv', activity2025],
+      ['a26.csv', text],
+    ]);
+  };
+
+  it('is one split when one row takes the old shares out and the other puts the new ones in', () => {
+    const out = splitsOf('-5', '20');
+    expect(blocking(out)).toEqual([]); // the Open Positions still agree
+    expect(out.events.filter((e) => e.type === 'SPLIT').map((e) => [e.source.row, e.splitRatio])).toEqual([
+      [18, { from: '1', to: '4' }],
+    ]);
+  });
+
+  it('keeps both rows when their quantities have the same sign', () => {
+    const out = splitsOf('5', '20');
+    expect(out.events.filter((e) => e.type === 'SPLIT')).toHaveLength(2);
+    expect(codes(out)).toEqual(['ibkr-positions-mismatch']);
+  });
+});
+
 describe('IBKR detection and section parser', () => {
   it('recognises an Activity Statement and nothing else', () => {
     expect(detected('a.csv', activity2026).kind).toBe('activity-statement');

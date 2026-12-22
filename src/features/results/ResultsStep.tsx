@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { WizardFooter } from '../../components/WizardFooter';
+import { YearNotice } from '../../components/YearNotice';
 import { config } from '../../config';
 import { useLanguageContext } from '../../contexts/language/useLanguageContext';
 import { useWizardContext } from '../../contexts/wizard/useWizardContext';
+import { useYearOver } from '../../contexts/wizard/useYearOver';
 import { format } from '../../i18n/format';
 import { downloadText } from '../../lib/download';
 import { DeclarationView } from './declaration/DeclarationView';
@@ -23,6 +25,7 @@ export function ResultsStep() {
   const { m } = useLanguageContext();
   const { state, goToStep, reset, selectField } = useWizardContext();
   const [view, setView] = useState<ResultsView>('form');
+  const yearOver = useYearOver();
   const result = state.outcome?.status === 'ok' ? state.outcome.result : null;
   const countryQuestions = state.outcome?.status === 'ok' ? state.outcome.countryQuestions : [];
   const sections = useMemo(() => (result ? visibleSections(result, buildSections(result)) : []), [result]);
@@ -48,7 +51,7 @@ export function ResultsStep() {
   const dockOpen = view === 'form' && selected !== undefined;
 
   const download = () => {
-    const file = csvDownload(sections, m, config.taxYear);
+    const file = csvDownload(sections, m, config.taxYear, !yearOver);
     downloadText(file.filename, file.text, file.mime);
   };
 
@@ -59,6 +62,7 @@ export function ResultsStep() {
 
   return (
     <section className={`results${dockOpen ? ' has-dock' : ''}`} aria-label={m.steps.results}>
+      <YearNotice />
       <ChosenCountries questions={countryQuestions} rows={result.appendix8Part1} />
       {sections.length > 0 ? (
         <div className="view-switch" role="group" aria-label={m.declaration.viewLabel}>

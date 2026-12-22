@@ -33,7 +33,7 @@ export function CountryForm({ questions }: { questions: MissingCountry[] }) {
       ) : null}
       <ul className="country-list">
         {questions.map((item) => {
-          const selectId = `country-${item.symbol}`;
+          const selectId = `country-${item.symbol.replace(/\s/g, '_')}`;
           const label = item.name ? `${item.symbol} · ${item.name}` : item.symbol;
           return (
             <li key={item.symbol} className="country-row">

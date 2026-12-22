@@ -44,7 +44,7 @@ export const en: Messages = {
     'event-needs-review':
       'This row needs a review (reason: {reason}). The calculation was stopped until the reason is resolved.',
     'holding-negative':
-      'On {date} you sell {instrument}, but according to the files you hold only {quantity} before the sale. The files probably do not cover the whole history since the first purchase. Upload the full "All time" statement from every broker where you bought this security. Or add the missing purchase from "Manual entry".',
+      'On {date} you sell {instrument}, but according to the files you hold only {quantity} before the sale. The files probably do not cover the whole history since the first purchase. Upload the full "All time" statement from every broker where you bought this security. Or add the missing purchase from "Manual entry". If a company changed its ticker, join the two tickers below.',
     'split-mismatch':
       'Split of {instrument}: the event expects {expected} shares before the split, but the files give {actual}. Part of the history is probably missing; upload the full statement for the whole period. If you entered shares by hand, enter the split by hand too.',
     'split-conflict':
@@ -59,8 +59,6 @@ export const en: Messages = {
       'The field "{field}" is missing or invalid in the row. Check the file and upload it again.',
     'missing-country':
       'The issuer country is missing for {instrument}. It is required for Appendix 8. Add the country to continue.',
-    'mixed-currency-holding':
-      'Purchases of {instrument} are in different currencies ({currencies}). This version does not mix currencies in one holding. Check the files.',
     'event-after-tax-year': 'An event dated {date} is after the end of the tax year and was skipped.',
     'file-is-pdf':
       'The file {file} is a PDF. PDF files cannot be read. Download the CSV or Excel file described in step 1 for your broker.',
@@ -146,7 +144,7 @@ export const en: Messages = {
     'country-conflict':
       'Different countries are given for {symbol}: {countries}. Check your manual entries and files and keep one country.',
     'instrument-conflict':
-      'The symbol {symbol} has different ISINs in the files ({isins}). Check the files: one symbol must be one security.',
+      '{symbol} has two ISINs ({isins}) in the files of {broker}, and some rows have no ISIN, so it is not known which security they belong to. Choose above that it is the same security, or enter these shares by hand with a history start date.',
     'broker-limit':
       'The free version supports at most {limit} brokers at a time. Remove the files of one of the brokers.',
     'revolut-crypto-time-near-midnight':
@@ -235,6 +233,13 @@ export const en: Messages = {
         'There is no explicit guidance on how Appendix 8 shows the cost in the original currency when the fee was charged in another currency. The cost in euro is not affected: it uses the fee as charged.',
       defaultChoice:
         'The fee is converted into the currency of the price at the BNB rates of the purchase day and added to the cost in that currency.',
+    },
+    'mixed-currency-cost': {
+      title: 'One security bought in different currencies',
+      explanation:
+        'Appendix 8, Part I asks for the cost "in the respective currency", but says nothing about purchases in different currencies. The cost in euro does not change: it is the sum of the purchases, each converted on its own day. Another reading: a separate row for each currency.',
+      defaultChoice:
+        'One row in the currency of the first purchase; purchases in another currency are converted into it at the BNB rates of the day of the purchase.',
     },
     'employee-share-cost': {
       title: 'Cost of RSU and ESPP shares',
@@ -430,6 +435,10 @@ export const en: Messages = {
       unrecognized: 'Not recognised',
     },
   },
+  yearNotice: {
+    title: '{year} is not over yet',
+    text: 'These are preliminary figures as of today. Trades and dividends until 31 December will change them. After 31.12.{year}, download the files again and run the calculation again before you fill in the return.',
+  },
   check: {
     title: 'Check before calculating',
     lead: 'We calculate nothing until every row is understood.',
@@ -452,11 +461,13 @@ export const en: Messages = {
     chooseCountry: 'Choose a country',
     allGood: 'Every row was understood. You can continue to the result.',
     holdingsTitle: 'Shares on 31.12.{year}',
+    holdingsTitleToDate: 'Shares to date ({date})',
     holdingsMissing: 'Is something missing? Add the purchase from "Manual entry" in the "Files" step.',
     addMissing: 'Go to the files',
     countryChosen: '(chosen by you)',
     countryFromFiles: '(from the files)',
     noHoldings: 'On 31.12.{year} you hold no shares according to the files.',
+    noHoldingsToDate: 'To date ({date}) you hold no shares according to the files.',
     holdingsColumns: {
       instrument: 'Security',
       quantity: 'Quantity',
@@ -464,6 +475,27 @@ export const en: Messages = {
       country: 'Country',
     },
     warningsTitle: 'Notes',
+    securitiesTitle: 'Is it the same security?',
+    securitiesLead:
+      'Shares from different brokers are calculated together only if they are the same security. The files do not show this for certain for these tickers. The calculation does not continue until you confirm.',
+    securityRef: '{symbol} from {brokers}',
+    securityRefIsin: '{symbol} from {brokers} (ISIN {isin})',
+    securitySubjectNoIsin: '{symbol} from {brokers}: the file gives no ISIN',
+    securitySubjectIsin: '{symbol} from {brokers} has ISIN {isin}',
+    securitySame: 'The same as {target}',
+    securitySameNewIsin:
+      'The same security as {target}, with a changed ISIN (for example after a reverse split or a conversion)',
+    securitySeparate: 'Another security, calculated separately',
+    joinSummary: 'One company under two tickers?',
+    joinText:
+      'If a company changed its ticker and the files show it under two names, join them so that they are calculated together. If the number of shares also changed and the files have no split, add it from "Manual entry".',
+    joinFirst: 'One name',
+    joinSecond: 'The other name',
+    joinChoose: 'Choose',
+    joinButton: 'Join',
+    joinedTitle: 'Joined by you',
+    joinedPair: '{first} and {second}',
+    joinRemove: 'Remove',
     migrationsTitle: 'Token rename or swap?',
     migrationsLead:
       'These pairs (a purchase of one token and a sale of another in the same second, with no fee) look like a token changing its name. Decide for each pair. The calculation does not continue until you confirm.',
@@ -493,6 +525,7 @@ export const en: Messages = {
   results: {
     countriesChosen: 'Countries you chose',
     cryptoHoldingsTitle: 'Crypto on 31.12.{year}',
+    cryptoHoldingsTitleToDate: 'Crypto to date ({date})',
     cryptoHoldingsNote: 'For your information. Not entered in the return (see the open question below).',
     cryptoHoldingsColumns: {
       coin: 'Coin',
@@ -768,6 +801,8 @@ export const en: Messages = {
     noRateDay: 'There is no rate for {date}; the last one before it was used ({rateDate}).',
     source: 'File {file}, row {row}',
     manualSource: 'Entered by hand, entry {row}',
+    convertedCost:
+      '{amount} {currency} = {converted} {holdingCurrency} at the BNB rates of {date}; this is how the purchase enters the cost in {holdingCurrency}',
     convertedFee:
       'Fee {fee} {feeCurrency} = {converted} {currency} at the BNB rates for {date}; included in the cost in {currency}',
     feeCoin: 'Fee in {coin}: {quantity} at average acquisition cost = {cost} € (reduces the sale price)',
@@ -856,6 +891,8 @@ export const en: Messages = {
     'previous-published': 'the last rate published before that day',
     'manual-cost': 'the cost is entered by hand',
     'one-row-per-instrument': 'one row for each security',
+    'first-purchase-currency': 'one row in the currency of the first purchase',
+    'one-row-per-currency': 'a separate row for each currency',
     include: 'included in the list',
     'reduce-sale-price': 'fees reduce the sale price',
     'converted-at-bnb-rate': 'converted at the BNB rate',

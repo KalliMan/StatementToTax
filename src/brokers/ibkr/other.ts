@@ -49,6 +49,7 @@ export function readCorporateActions(
   const events: BrokerEvent[] = [];
   const moves: PositionMove[] = [];
   const issues: Issue[] = [];
+  const splits: { line: number; event: BrokerEvent; move: PositionMove; key: string; sign: number }[] = [];
   for (const r of rows) {
     const description = r.cells['Description'] ?? '';
     const category = r.cells['Asset Category'] ?? '';
@@ -77,15 +78,33 @@ export function readCorporateActions(
       issues.push(rowIssue(BROKER, 'ibkr-corporate-action', file, r.line, { description }));
       continue;
     }
-    events.push({
-      id: `${BROKER}:${file}:${r.line}`,
-      source: { broker: BROKER, file, row: r.line },
-      type: 'SPLIT',
-      time: when.iso,
-      instrument: instrumentOf(symbol, lookup),
-      splitRatio: ratio,
+    const quantity = parseNumber(r.cells['Quantity'] ?? '');
+    splits.push({
+      line: r.line,
+      event: {
+        id: `${BROKER}:${file}:${r.line}`,
+        source: { broker: BROKER, file, row: r.line },
+        type: 'SPLIT',
+        time: when.iso,
+        instrument: instrumentOf(symbol, lookup),
+        splitRatio: ratio,
+      },
+      move: { symbol, wallDate: when.date, wallTime: when.time, line: r.line, ratio },
+      key: JSON.stringify([symbol, when.iso, ratio.from, ratio.to]),
+      sign: quantity === null ? 0 : new Dec(quantity).comparedTo(0),
     });
-    moves.push({ symbol, wallDate: when.date, wallTime: when.time, line: r.line, ratio });
+  }
+  // A split that changes the ISIN is two rows, the old shares out and the new ones in: it is one split.
+  const halves = new Set<number>();
+  for (const s of splits) {
+    const same = splits.filter((other) => other.key === s.key);
+    const [a, b] = same;
+    if (same.length === 2 && a && b && a.sign * b.sign === -1 && s.sign < 0) halves.add(s.line);
+  }
+  for (const s of splits) {
+    if (halves.has(s.line)) continue;
+    events.push(s.event);
+    moves.push(s.move);
   }
   return { events, issues, moves };
 }

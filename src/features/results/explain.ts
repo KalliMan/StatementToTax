@@ -190,6 +190,18 @@ function holdingLines(holding: HoldingRow, field: string, options: ExplainOption
                 }),
               ]
             : []),
+          // OPEN QUESTION: mixed-currency-cost
+          ...(lot.convertedCost
+            ? [
+                line('convertedCost', {
+                  amount: lot.costOriginal.amount,
+                  currency: lot.costOriginal.currency,
+                  converted: lot.convertedCost.amount,
+                  holdingCurrency: lot.convertedCost.currency,
+                  date: lot.date,
+                }),
+              ]
+            : []),
           sourceLine(lot.source),
         ]),
         line('averageNote', {}),

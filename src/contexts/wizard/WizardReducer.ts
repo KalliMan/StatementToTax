@@ -166,6 +166,23 @@ export function wizardReducer(state: WizardState, action: WizardAction): WizardS
       return { ...state, answers: { ...state.answers, cryptoValues }, ...staleResults(state) };
     }
 
+    case 'SET_SECURITIES':
+      return {
+        ...state,
+        answers: { ...state.answers, securities: { ...state.answers.securities, ...action.answers } },
+        ...staleResults(state),
+      };
+
+    case 'JOIN_SECURITIES':
+    case 'UNJOIN_SECURITIES': {
+      const [a, b] = action.pair;
+      const others = (state.answers.sameSecurity ?? []).filter(
+        ([x, y]) => !((x === a && y === b) || (x === b && y === a)),
+      );
+      const sameSecurity = action.type === 'JOIN_SECURITIES' ? [...others, action.pair] : others;
+      return { ...state, answers: { ...state.answers, sameSecurity }, ...staleResults(state) };
+    }
+
     case 'SET_HISTORY_START': {
       const historyStart = { ...state.historyStart };
       if (action.date === null) delete historyStart[action.brokerId];

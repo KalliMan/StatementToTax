@@ -158,3 +158,38 @@ test('Binance and KuCoin: coins moved between them are not a sale', async ({ pag
   expect(values(lines, 'app5', 'acquisitionCost')).toEqual(['1000.00']);
   expect(values(lines, 'app5', 'profit')).toEqual(['498.50']);
 });
+
+test('Revolut and Trading 212 with the same ticker: asked whether it is one share', async ({ page }) => {
+  // Revolut's statement gives no ISIN. Euro only, so no exchange rate is involved.
+  const statement = [
+    'Date,Ticker,Type,Quantity,Price per share,Total Amount,Currency,FX Rate',
+    '2026-01-02T09:00:00.000Z,,CASH TOP-UP,,,EUR 900,EUR,1.00',
+    '2026-01-05T15:00:00.000Z,ACME,BUY - MARKET,2,EUR 100.00,EUR 200.00,EUR,1.00',
+    '2026-04-01T15:00:00.000Z,ACME,SELL - MARKET,1,EUR 150.00,EUR 150.00,EUR,1.00',
+  ].join('\n');
+  const t212 = [
+    'Action,Time,ISIN,Ticker,Name,No. of shares,Price / share,Currency (Price / share),Total,Currency (Total),ID',
+    'Market buy,2026-02-02 10:00:00,US0000000001,ACME,Acme Corp,3,200.00,EUR,600.00,EUR,T1',
+    'Market sell,2026-03-02 10:00:00,US0000000001,ACME,Acme Corp,1,300.00,EUR,300.00,EUR,T2',
+  ].join('\n');
+
+  await chooseBrokers(page, /Revolut/, /Trading 212/);
+  await upload(page, csvFile('account-statement.csv', statement), csvFile('t212.csv', t212));
+  await expect(page.getByText(bg.upload.status.recognized)).toHaveCount(2);
+  await nextButton(page).click();
+
+  await expect(page.getByRole('heading', { name: bg.check.securitiesTitle })).toBeVisible();
+  await expect(nextButton(page)).toBeDisabled();
+  await page.getByRole('button', { name: bg.check.migrationConfirm }).click();
+  await chooseCountry(page, /ACME/, 'US');
+  await goToResults(page);
+
+  // 5 shares for €800 = €160 each: 1 sold for €300, then 1 for €150; 3 are left.
+  const { lines } = await downloadCsv(page);
+  expect(values(lines, 'app5', 'salePrice')).toEqual(['450.00']);
+  expect(values(lines, 'app5', 'acquisitionCost')).toEqual(['320.00']);
+  expect(values(lines, 'app5', 'profit')).toEqual(['140.00']);
+  expect(values(lines, 'app5', 'loss')).toEqual(['10.00']);
+  expect(values(lines, 'app8p1', 'quantity')).toEqual(['3']);
+  expect(values(lines, 'app8p1', 'costEur')).toEqual(['480.00']);
+});

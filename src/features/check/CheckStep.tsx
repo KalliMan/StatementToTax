@@ -1,5 +1,6 @@
 import { IssueList } from '../../components/IssueList';
 import { WizardFooter } from '../../components/WizardFooter';
+import { YearNotice } from '../../components/YearNotice';
 import { useLanguageContext } from '../../contexts/language/useLanguageContext';
 import { useWizardContext } from '../../contexts/wizard/useWizardContext';
 import { canAdvance } from '../../contexts/wizard/WizardReducer';
@@ -8,6 +9,8 @@ import { CountryForm } from './CountryForm';
 import { CryptoHoldings } from './CryptoHoldings';
 import { CryptoValueForm } from './CryptoValueForm';
 import { MigrationForm } from './MigrationForm';
+import { SameSecurityForm } from './SameSecurityForm';
+import { SecurityForm } from './SecurityForm';
 import { TransferForm } from './TransferForm';
 import { holdingsAtYearEnd } from './holdingsAtYearEnd';
 import { YearEndHoldings } from './YearEndHoldings';
@@ -25,6 +28,9 @@ export function CheckStep() {
     migrationQuestions,
     transferQuestions,
     valueQuestions,
+    securityQuestions,
+    securities,
+    joins,
   } = useCalculation();
   // Under "ok" the holdings table has a picker for every share it lists; the form keeps only the questions that
   // have no row there (for example a dividend-only payer), so no share is asked twice.
@@ -49,6 +55,9 @@ export function CheckStep() {
           </p>
         ) : null}
 
+        {/* Above the list of problems: the answer here can be what resolves one of them. */}
+        {securityQuestions.length > 0 ? <SecurityForm questions={securityQuestions} /> : null}
+
         {outcome?.status === 'blocked' ? (
           <>
             <h3 className="check-subtitle">
@@ -66,9 +75,12 @@ export function CheckStep() {
 
         {formQuestions.length > 0 ? <CountryForm questions={formQuestions} /> : null}
 
+        {securities.length > 0 ? <SameSecurityForm securities={securities} joins={joins} /> : null}
+
         {outcome?.status === 'ok' ? (
           <>
             <p className="check-ok">{m.check.allGood}</p>
+            <YearNotice />
             <YearEndHoldings rows={outcome.result.appendix8Part1} year={outcome.result.taxYear} />
             <CryptoHoldings rows={outcome.result.cryptoHoldings} year={outcome.result.taxYear} />
             {outcome.issues.length > 0 ? (
