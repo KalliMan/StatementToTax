@@ -12,6 +12,8 @@ export const CONTACT_PAGE = '/contact/index.html';
  * The CSP of the page at `pagePath` (as Vite gives it, e.g. "/index.html"). Every page may connect only to the site
  * itself, plus Cloudflare's beacon when analytics is on. The contact page alone may also connect to the contact
  * Worker's origin. No page may submit a form (form-action 'none'): the contact form sends with fetch.
+ * Browsers ignore frame-ancestors in a meta tag, so the app and the contact page also refuse to run in a frame
+ * (src/lib/frame.ts); the directive states the intent for a host that sends the policy as a header.
  */
 export function csp(pagePath: string, analytics: boolean): string {
   const scripts = analytics ? `'self' ${CLOUDFLARE_SCRIPT}` : "'self'";
