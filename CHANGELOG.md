@@ -5,6 +5,11 @@ has a written plan in [`docs/plans/`](docs/plans).
 
 ## December 2026
 
+### Safer against other sites
+
+- The tool and the contact form no longer run inside another site's frame. They show a link to open
+  StatementToTax on its own instead.
+
 ### Stock splits and the order of trades
 
 - A split of a share held at two brokers no longer stops the calculation: each broker's split is checked against
