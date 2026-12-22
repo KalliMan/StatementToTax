@@ -5,6 +5,12 @@ has a written plan in [`docs/plans/`](docs/plans).
 
 ## December 2026
 
+### Exchange rates up to 21 December
+
+- The BNB exchange rates shipped with the app had stopped at 11 December, so a trade or dividend in a foreign
+  currency after that date stopped the calculation. They now reach 21 December, and the daily update that keeps
+  them current works again.
+
 ### Clearer results and warnings, and a CSV for Bulgarian Excel
 
 - Each row of Appendix 8, Part I in the form view now shows the ticker under the row number.
