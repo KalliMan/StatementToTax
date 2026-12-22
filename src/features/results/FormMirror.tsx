@@ -3,7 +3,7 @@ import { useLanguageContext } from '../../contexts/language/useLanguageContext';
 import { useWizardContext } from '../../contexts/wizard/useWizardContext';
 import { format } from '../../i18n/format';
 import { blockTitle, displayValue } from './fieldText';
-import type { ResultSection } from './resultSections';
+import type { ResultSection } from '../../lib/resultSections';
 import { useFieldActions } from './useFieldActions';
 
 /** One section of the NAP form: a block per row, a line per field with its value and a Copy button. */

@@ -73,12 +73,8 @@ export function readTransfers(file: DetectedFile, kind: TransferKind, dedupe: De
     const byId = hash !== '';
     const dedupeKey = byId ? `${prefix}:hash:${hash}` : `${prefix}:row:${JSON.stringify(row.cells)}`;
     const signature = byId ? JSON.stringify([coin.toUpperCase(), amount, fee, iso]) : dedupeKey;
-    const verdict = dedupe.check(dedupeKey, signature, file.name, byId);
-    if (verdict === 'skip') continue;
-    if (verdict === 'conflict') {
-      out.issues.push(issueAt(file, row.line, 'kucoin-duplicate-conflict', { id: hash.slice(0, 12) }));
+    if (dedupe.skips(out, file, row.line, { key: dedupeKey, signature, byId: byId, id: hash.slice(0, 12) }))
       continue;
-    }
     if (isFiat(coin)) continue; // cash movements are not coin holdings
 
     const event: BrokerEvent = {

@@ -7,7 +7,7 @@ import { useWizardContext } from '../../../contexts/wizard/useWizardContext';
 import { bg } from '../../../i18n/bg';
 import { format } from '../../../i18n/format';
 import { fixtureResult, fixtureResultWithInterest } from '../fixtureResult';
-import type { OkCalcResult } from '../resultSections';
+import type { OkCalcResult } from '../../../lib/resultSections';
 import { ResultsStep } from '../ResultsStep';
 
 let result: OkCalcResult;

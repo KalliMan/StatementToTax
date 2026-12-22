@@ -1,6 +1,6 @@
 import { Dec, dec, fmt2, round2 } from '../../../core/decimal';
 import type { Messages } from '../../../i18n/bg';
-import type { OkCalcResult, ResultBlock, ResultSection, FieldLabelKey } from '../resultSections';
+import type { OkCalcResult, ResultBlock, ResultSection, FieldLabelKey } from '../../../lib/resultSections';
 
 /** A dotted path into m.declaration, e.g. 'app5.row4' (resolved by declText). */
 export type DeclTextKey = string;

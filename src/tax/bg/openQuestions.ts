@@ -1,27 +1,6 @@
-export type OpenQuestionId =
-  | 'leva-cost-rounding'
-  | 'no-rate-day'
-  | 'vmware-broadcom-exchange'
-  | 'app8-part1-grouping'
-  | 'etf-in-appendix8'
-  | 'sale-fees'
-  | 'fee-other-currency'
-  | 'employee-share-cost'
-  | 'revolut-dividend-gross'
-  | 'broker-interest-taxable'
-  | 'lending-interest-code'
-  | 'interest-credit-cap'
-  | 'crypto-rewards'
-  | 'crypto-holdings-declaration'
-  | 'crypto-cost-method'
-  | 'crypto-transfer-out'
-  | 'crypto-token-migration'
-  | 'crypto-trade-value'
-  | 'crypto-stablecoin-par'
-  | 'crypto-fee-coin'
-  | 'crypto-network-fee'
-  | 'crypto-transfer-match'
-  | 'same-day-order';
+import type { OpenQuestionId } from '../../core/openQuestionUse';
+
+export type { OpenQuestionId };
 
 export interface OpenQuestion {
   id: OpenQuestionId;

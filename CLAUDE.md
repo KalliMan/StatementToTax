@@ -113,13 +113,16 @@ src/
                 <X>ActionTypes.ts, <X>Reducer.ts (pure), <X>ContextProvider.tsx,
                 use<X>Context.ts (named actions; throws outside the provider). Example: contexts/language/
   components/   shared presentational pieces used by more than one feature
-  lib/          small shared helpers for the UI (number and date formatting, clipboard)
+  lib/          small shared helpers for the UI (number and date formatting, clipboard, the form's sections)
   i18n/         bg.ts (default), en.ts (typed to the same keys)
   config.ts     app settings, including freeTierBrokerLimit
 scripts/        build-time tools (e.g. fetching BNB rates into data files, prerendering the start page)
 nasoki/         static Bulgarian guide pages for search (plain HTML, see docs/plans/step-9b-guide-pages.md)
 docs/plans/     implementation plans, one per step
 ```
+
+ESLint enforces the direction of imports: the engine never imports the front end, readers and `core/` never
+import `tax/` or `pipeline/`, and `contexts/`, `components/` and `lib/` never import a feature.
 
 Front-end conventions (from What2Eat): state private to one feature lives inside that feature (same 4-file
 pattern when it needs a reducer); no business logic in JSX (it goes in hooks, reducers or the engine);

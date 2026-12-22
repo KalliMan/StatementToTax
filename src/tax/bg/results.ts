@@ -1,7 +1,8 @@
 import type { Instrument, InterestKind, Money, SourceRef } from '../../core/events';
 import type { Issue } from '../../core/issues';
 import type { Conversion } from './conversion';
-import type { LevaCostRounding, OpenQuestionId } from './openQuestions';
+import type { OpenQuestionUse } from '../../core/openQuestionUse';
+import type { LevaCostRounding } from './openQuestions';
 
 export interface SaleDetail {
   eventId: string;
@@ -142,11 +143,7 @@ export interface InterestCreditRow {
   items: InterestItem[];
 }
 
-export interface OpenQuestionUse {
-  id: OpenQuestionId;
-  option: string;
-  eventIds: string[];
-}
+export type { OpenQuestionUse };
 
 /** Difference vs the chosen policy, signed, 2 decimals. */
 export interface LevaRoundingImpact {

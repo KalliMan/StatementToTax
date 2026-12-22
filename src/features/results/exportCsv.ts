@@ -2,7 +2,7 @@ import { dec } from '../../core/decimal';
 import type { Messages } from '../../i18n/bg';
 import { formatDate } from '../../lib/formatDate';
 import { blockTitle, copyValue } from './fieldText';
-import type { ResultField, ResultSection } from './resultSections';
+import type { ResultField, ResultSection } from '../../lib/resultSections';
 
 const SEPARATOR = ';';
 const NEWLINE = '\r\n';

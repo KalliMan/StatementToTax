@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { useLanguageContext } from '../../contexts/language/useLanguageContext';
 import { useWizardContext } from '../../contexts/wizard/useWizardContext';
 import { format } from '../../i18n/format';
-import { sectionFieldIds, type ResultSection } from './resultSections';
+import { sectionFieldIds, type ResultSection } from '../../lib/resultSections';
 
 export function SectionNav({ sections }: { sections: ResultSection[] }) {
   const { m } = useLanguageContext();
