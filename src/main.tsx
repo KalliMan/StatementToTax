@@ -7,9 +7,12 @@ import { AppProviders } from './app/AppProviders';
 import { Root } from './app/Root';
 import { registerServiceWorker } from './lib/serviceWorker';
 
+// /en/ is the same app in English (en/index.html); its <html lang> says so.
+const pageLang = document.documentElement.lang === 'en' ? 'en' : 'bg';
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <AppProviders>
+    <AppProviders initialLang={pageLang}>
       <Root>
         <App />
       </Root>

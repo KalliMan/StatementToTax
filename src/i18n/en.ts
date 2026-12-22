@@ -12,8 +12,8 @@ export const en: Messages = {
     open: 'Open StatementToTax in a new tab',
   },
   home: {
-    title: 'From broker statement to the annual tax return',
-    lead: 'Upload your broker files and see exactly what to fill in Appendix 5 and Appendix 8 on the NAP portal, field by field.',
+    title: 'From broker statement to the Bulgarian tax return',
+    lead: 'Help with declaring shares, dividends and crypto in Bulgaria: upload your broker files and see exactly what to enter in Appendix 5 and Appendix 8 on the NAP portal, field by field.',
   },
   issues: {
     'crypto-transfer-in':

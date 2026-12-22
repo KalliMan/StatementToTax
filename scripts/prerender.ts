@@ -1,4 +1,4 @@
-// Writes the app's start page as static HTML into dist/index.html, after `vite build`.
+// Writes the app's start page as static HTML into dist/index.html (Bulgarian) and dist/en/index.html (English), after `vite build`.
 // Usage (part of `npm run build`): node scripts/prerender.ts
 // Search engines that do not run JavaScript, and link previews, otherwise see only an empty <div id="root">.
 // The start page needs no user data, so the prerendered HTML is the same for everyone.
@@ -9,8 +9,11 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { build } from 'vite';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const indexPath = join(root, 'dist', 'index.html');
 const ssrDir = join(root, 'dist-ssr');
+const pages = [
+  { lang: 'bg', path: join(root, 'dist', 'index.html') },
+  { lang: 'en', path: join(root, 'dist', 'en', 'index.html') },
+] as const;
 const EMPTY_ROOT = '<div id="root"></div>';
 
 await build({
@@ -23,11 +26,13 @@ await build({
 
 try {
   const entry = pathToFileURL(join(ssrDir, 'prerender.js')).href;
-  const { renderStartPage } = (await import(entry)) as { renderStartPage: () => string };
-  const html = await readFile(indexPath, 'utf8');
-  if (!html.includes(EMPTY_ROOT)) throw new Error(`${indexPath} has no empty ${EMPTY_ROOT} to fill.`);
-  await writeFile(indexPath, html.replace(EMPTY_ROOT, `<div id="root">${renderStartPage()}</div>`));
-  console.log('Prerendered the start page into dist/index.html');
+  const { renderStartPage } = (await import(entry)) as { renderStartPage: (lang: 'bg' | 'en') => string };
+  for (const { lang, path } of pages) {
+    const html = await readFile(path, 'utf8');
+    if (!html.includes(EMPTY_ROOT)) throw new Error(`${path} has no empty ${EMPTY_ROOT} to fill.`);
+    await writeFile(path, html.replace(EMPTY_ROOT, `<div id="root">${renderStartPage(lang)}</div>`));
+  }
+  console.log('Prerendered the start page into dist/index.html and dist/en/index.html');
 } finally {
   await rm(ssrDir, { recursive: true, force: true });
 }

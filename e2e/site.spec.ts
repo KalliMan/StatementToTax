@@ -70,6 +70,15 @@ test('runs the example, switches to English and leaves it', async ({ page }) => 
   await expect(page.getByRole('heading', { level: 2, name: en.brokerPick.title })).toBeVisible();
 });
 
+test('opens in English at /en/, and still switches to Bulgarian', async ({ page }) => {
+  await page.goto('/en/');
+  await expect(page.getByRole('heading', { level: 1, name: en.home.title })).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+
+  await page.getByRole('button', { name: 'БГ', exact: true }).click();
+  await expect(page.getByRole('heading', { level: 1, name: bg.home.title })).toBeVisible();
+});
+
 test.describe('on a 375px phone', () => {
   test.use({ viewport: { width: 375, height: 700 } });
 
