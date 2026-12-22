@@ -42,7 +42,11 @@ export const en: Messages = {
     'holding-negative':
       'On {date} you sell {instrument}, but according to the files you hold only {quantity} before the sale. The files probably do not cover the whole history since the first purchase. Upload the full "All time" statement from every broker where you bought this security. Or add the missing purchase from "Manual entry".',
     'split-mismatch':
-      'Split of {instrument}: the event expects {expected} shares before the split, but the files give {actual}. Part of the history is probably missing; upload the full statement for the whole period.',
+      'Split of {instrument}: the event expects {expected} shares before the split, but the files give {actual}. Part of the history is probably missing; upload the full statement for the whole period. If you entered shares by hand, enter the split by hand too.',
+    'split-conflict':
+      'The split of {instrument} around {date} is given with different ratios (in different files or entered by hand). Check which one is right and correct or remove the one you entered.',
+    'split-counted-once':
+      'The split of {instrument} ({date}) is given {count} times (in different files or entered by hand). It is applied only once.',
     'missing-rate':
       'There is no BNB rate for {currency} on {date} (nor in the 10 days before). Update the rate data or check the date and currency of the row.',
     'rates-not-yet-loaded':
@@ -171,6 +175,12 @@ export const en: Messages = {
       explanation:
         'When coins are sent to another wallet, part of them goes to a network fee. There is no guidance on whether the cost of those coins stays with the rest or is lost.',
       defaultChoice: 'The quantity goes down and the acquisition cost stays with the remaining coins.',
+    },
+    'same-day-order': {
+      title: 'A purchase and a sale on the same day without a time',
+      explanation:
+        'Some files (for example from E*Trade) and manual entries give only the date. Which came first is then unknown, and it can change the average cost of the shares sold.',
+      defaultChoice: 'The purchases of the day come before the sales and count in the average cost.',
     },
     'crypto-transfer-match': {
       title: 'Coins moved between your accounts on different exchanges',

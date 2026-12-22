@@ -1,6 +1,9 @@
 import { sofiaDate, yearOf } from '../../core/dates';
 import { Dec, dec, fmt2, round2 } from '../../core/decimal';
 import { instrumentKey } from '../../core/events';
+import { assumedOrderSales, sortEvents } from '../../core/order';
+import type { DatedEvent } from '../../core/order';
+import { planSplits, splitRatioOf } from '../../core/splits';
 import type { BrokerEvent, Instrument, InterestKind, Money } from '../../core/events';
 import type { Issue, IssueCode } from '../../core/issues';
 import type { RateTable } from '../../rates/RateTable';
@@ -43,11 +46,6 @@ export interface CalcInput {
 const ALL_POLICIES: LevaCostRounding[] = ['bgn-per-lot', 'eur-per-lot', 'none'];
 const UNSUPPORTED_TYPES = new Set(['CORPORATE_ACTION', 'TRANSFER_IN', 'TAX_ADJUSTMENT']);
 
-interface Prepared {
-  event: BrokerEvent;
-  date: string;
-}
-
 function issue(
   severity: Issue['severity'],
   code: IssueCode,
@@ -85,9 +83,9 @@ function isNonZero(m: Money | undefined): m is Money {
 }
 
 /** Step 2 and 3: Sofia dates, stable ordering, validation. Returns only the events that passed validation. */
-function prepare(events: BrokerEvent[], taxYear: number): { events: Prepared[]; issues: Issue[] } {
+function prepare(events: BrokerEvent[], taxYear: number): { events: DatedEvent[]; issues: Issue[] } {
   const issues: Issue[] = [];
-  const dated: Prepared[] = [];
+  const dated: DatedEvent[] = [];
   for (const event of events) {
     let date: string;
     try {
@@ -98,21 +96,10 @@ function prepare(events: BrokerEvent[], taxYear: number): { events: Prepared[]; 
     }
     dated.push({ event, date });
   }
-  dated.sort(
-    (a, b) =>
-      compareStrings(a.date, b.date) ||
-      // A split takes effect at the start of its day: before every other event of the same Sofia date.
-      Number(b.event.type === 'SPLIT') - Number(a.event.type === 'SPLIT') ||
-      compareStrings(a.event.time, b.event.time) ||
-      compareStrings(a.event.source.broker, b.event.source.broker) ||
-      compareStrings(a.event.source.file, b.event.source.file) ||
-      a.event.source.row - b.event.source.row,
-  );
-
-  const valid: Prepared[] = [];
+  const valid: DatedEvent[] = [];
   const lastDay = `${taxYear}-12-31`;
   const firstDay = `${taxYear}-01-01`;
-  for (const p of dated) {
+  for (const p of sortEvents(dated)) {
     const { event, date } = p;
     if (date > lastDay) {
       issues.push(issue('warning', 'event-after-tax-year', { date }, event.source));
@@ -288,7 +275,12 @@ function grossOf(e: BrokerEvent): Money {
 }
 
 /** Steps 4 to 6 and the year-end rows of step 8, for one leva rounding policy. */
-function walk(prepared: Prepared[], taxYear: number, rates: RateTable, policy: LevaCostRounding): WalkOutput {
+function walk(
+  prepared: DatedEvent[],
+  taxYear: number,
+  rates: RateTable,
+  policy: LevaCostRounding,
+): WalkOutput {
   const issues: Issue[] = [];
   const uses = new Map<OpenQuestionId, Set<string>>();
   const markUse = (id: OpenQuestionId, eventId: string): void => {
@@ -360,7 +352,7 @@ function walk(prepared: Prepared[], taxYear: number, rates: RateTable, policy: L
       return undefined;
     }
     const lotsBefore = [...h.lots];
-    const removed = removeShares(h, quantity);
+    const removed = removeShares(h, quantity, e.source.broker);
     if (date >= firstDay) {
       markLots(lotsBefore);
       markUse('crypto-fee-coin', e.id);
@@ -368,7 +360,12 @@ function walk(prepared: Prepared[], taxYear: number, rates: RateTable, policy: L
     return { coin: label, quantity: quantity.toFixed(), costEur: removed.costEur.toFixed() };
   };
 
+  const splits = planSplits(prepared);
+  // OPEN QUESTION: same-day-order
+  const assumedOrder = assumedOrderSales(prepared);
+
   for (const { event: e, date } of prepared) {
+    if (assumedOrder.has(e.id)) markUse('same-day-order', e.id);
     const instrument = e.instrument;
     if (instrument) {
       const key = instrumentKey(instrument);
@@ -460,7 +457,7 @@ function walk(prepared: Prepared[], taxYear: number, rates: RateTable, policy: L
         continue;
       }
       const lotsBefore = [...h.lots];
-      const removed = removeShares(h, quantity);
+      const removed = removeShares(h, quantity, e.source.broker);
       const feeCoin = e.feeCoin !== undefined ? takeFeeCoin(e, date) : undefined;
       if (date < firstDay) continue;
       if (e.feeCoin !== undefined && !feeCoin) continue;
@@ -540,7 +537,7 @@ function walk(prepared: Prepared[], taxYear: number, rates: RateTable, policy: L
         continue;
       }
       const lotsBefore = [...h.lots];
-      const removed = removeShares(h, quantity);
+      const removed = removeShares(h, quantity, e.source.broker);
       if (date < firstDay) continue;
       markLots(lotsBefore);
       markUse('crypto-transfer-out', e.id);
@@ -569,7 +566,7 @@ function walk(prepared: Prepared[], taxYear: number, rates: RateTable, policy: L
         );
         continue;
       }
-      removeQuantityKeepCost(h, quantity);
+      removeQuantityKeepCost(h, quantity, e.source.broker);
       if (date >= firstDay) markUse('crypto-network-fee', e.id);
     } else if (e.type === 'TOKEN_MIGRATION') {
       // OPEN QUESTION: crypto-token-migration (answer "rename": the holding and its cost move to the new ticker)
@@ -595,7 +592,7 @@ function walk(prepared: Prepared[], taxYear: number, rates: RateTable, policy: L
         continue;
       }
       const lotsBefore = [...h.lots];
-      const removed = removeShares(h, quantity);
+      const removed = removeShares(h, quantity, e.source.broker);
       const target = holdings.get(toKey) ?? emptyHolding(instruments.get(toKey) as Instrument);
       holdings.set(toKey, target);
       const newQuantity = dec(migrateTo.quantity);
@@ -650,43 +647,44 @@ function walk(prepared: Prepared[], taxYear: number, rates: RateTable, policy: L
       // OPEN QUESTION: lending-interest-code
       if (kind === 'securities-lending') markUse('lending-interest-code', e.id);
     } else if (e.type === 'SPLIT') {
-      const key = instrumentKey(instrument as Instrument);
-      const h = holdings.get(key);
-      if (e.splitRatio !== undefined) {
-        // A ratio applies to whatever is held on that day (the split is at the start of its day).
-        if (!h || !h.quantity.greaterThan(0)) {
-          issues.push(
-            issue(
-              'blocking',
-              'split-mismatch',
-              { instrument: instrumentLabel(instrument as Instrument), expected: '> 0', actual: '0' },
-              e.source,
-            ),
-          );
-          continue;
-        }
-        const quantityBefore = h.quantity;
-        applySplit(h, quantityBefore, quantityBefore.times(dec(e.splitRatio.to)).div(dec(e.splitRatio.from)));
-        continue;
-      }
-      const before = dec(e.quantityBefore as string);
-      const after = dec(e.quantityAfter as string);
-      if (!h || !h.quantity.equals(before)) {
+      const group = splits.get(e);
+      if (!group) continue; // another report of a split applied at its first one
+      const h = holdings.get(instrumentKey(instrument as Instrument));
+      const label = instrumentLabel(instrument as Instrument);
+      const mismatch = (report: BrokerEvent, expected: string, actual: string): void => {
         issues.push(
-          issue(
-            'blocking',
-            'split-mismatch',
-            {
-              instrument: instrumentLabel(instrument as Instrument),
-              expected: before.toFixed(),
-              actual: h ? h.quantity.toFixed() : '0',
-            },
-            e.source,
-          ),
+          issue('blocking', 'split-mismatch', { instrument: label, expected, actual }, report.source),
         );
+      };
+      if (group.conflict) {
+        issues.push(issue('blocking', 'split-conflict', { instrument: label, date: group.date }, e.source));
         continue;
       }
-      applySplit(h, before, after);
+      // A split applies to whatever is held on that day (it is at the start of its day).
+      if (!h || !h.quantity.greaterThan(0)) {
+        const expected = e.splitRatio !== undefined ? '> 0' : splitRatioOf(e).from.toFixed();
+        mismatch(e, expected, '0');
+        continue;
+      }
+      const counts = group.reports
+        .filter((r) => r.splitRatio === undefined)
+        .map((r) => ({
+          report: r,
+          broker: r.source.broker,
+          before: splitRatioOf(r).from,
+          after: splitRatioOf(r).to,
+        }));
+      const failed = applySplit(h, group.ratio, counts, group.reports.length > 1);
+      if (failed) {
+        const { report } = failed.count as (typeof counts)[number];
+        const actual = failed.own.greaterThan(0) ? failed.own : h.quantity;
+        mismatch(report, failed.count.before.toFixed(), actual.toFixed());
+        continue;
+      }
+      if (group.reports.length > 1) {
+        const params = { instrument: label, date: group.date, count: String(group.reports.length) };
+        issues.push(issue('warning', 'split-counted-once', params, e.source));
+      }
     }
     // FEE, CASH, INTERNAL_TRANSFER, and INTEREST before the tax year are ignored on purpose.
   }

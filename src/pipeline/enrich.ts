@@ -3,6 +3,8 @@ import { Dec, dec } from '../core/decimal';
 import { instrumentKey } from '../core/events';
 import type { BrokerEvent, Instrument } from '../core/events';
 import type { Issue } from '../core/issues';
+import { sortEvents, type DatedEvent } from '../core/order';
+import { planSplits } from '../core/splits';
 import { suggestCountry, type IssuerTable } from '../reference/issuerCountries';
 import type { MissingCountry, UserAnswers } from './types';
 
@@ -86,23 +88,6 @@ export function enrich(
   return { events: enriched, issues };
 }
 
-function compareEvents(
-  a: { date: string; event: BrokerEvent },
-  b: { date: string; event: BrokerEvent },
-): number {
-  // A split takes effect at the start of its day: before every other event of the same Sofia date (as in the engine).
-  const splitFirst = (x: BrokerEvent): string => (x.type === 'SPLIT' ? '0' : '1');
-  const keys: [string, string][] = [
-    [a.date, b.date],
-    [splitFirst(a.event), splitFirst(b.event)],
-    [a.event.time, b.event.time],
-    [a.event.source.broker, b.event.source.broker],
-    [a.event.source.file, b.event.source.file],
-  ];
-  for (const [x, y] of keys) if (x !== y) return x < y ? -1 : 1;
-  return a.event.source.row - b.event.source.row;
-}
-
 /**
  * Instruments without a country that the engine will need it for: a non-zero quantity at 31 December of the tax
  * year, a dividend in the tax year, or interest in the tax year with foreign tax withheld. Each one gets a suggested country when the SEC table (if given) or the ISIN
@@ -113,7 +98,7 @@ export function instrumentsNeedingCountry(
   taxYear: number,
   issuerTable?: IssuerTable,
 ): MissingCountry[] {
-  const dated: { date: string; event: BrokerEvent }[] = [];
+  const dated: DatedEvent[] = [];
   for (const event of events) {
     try {
       dated.push({ date: sofiaDate(event.time), event });
@@ -121,13 +106,14 @@ export function instrumentsNeedingCountry(
       // The engine reports an invalid time; it has nothing to do with the country.
     }
   }
-  dated.sort(compareEvents);
+  const sorted = sortEvents(dated);
+  const splits = planSplits(sorted);
 
   const lastDay = `${taxYear}-12-31`;
   const quantities = new Map<string, Dec>();
   const instruments = new Map<string, Instrument>(); // merged details per instrument
   const needed = new Set<string>();
-  for (const { date, event } of dated) {
+  for (const { date, event } of sorted) {
     const instrument = event.instrument;
     if (!instrument || date > lastDay) continue;
     const key = instrumentKey(instrument);
@@ -145,12 +131,14 @@ export function instrumentsNeedingCountry(
     } else if (event.type === 'SELL') {
       if (isDecimal(event.quantity)) quantities.set(key, quantity.minus(dec(event.quantity)));
     } else if (event.type === 'SPLIT') {
-      const ratio = event.splitRatio;
-      if (ratio !== undefined) {
-        if (isDecimal(ratio.from) && isDecimal(ratio.to) && dec(ratio.from).greaterThan(0)) {
-          quantities.set(key, quantity.times(dec(ratio.to)).div(dec(ratio.from)));
-        }
-      } else if (isDecimal(event.quantityAfter)) quantities.set(key, dec(event.quantityAfter));
+      const valid = event.splitRatio
+        ? isDecimal(event.splitRatio.from) && isDecimal(event.splitRatio.to)
+        : isDecimal(event.quantityBefore) && isDecimal(event.quantityAfter);
+      // A split reported twice is applied once, as in the engine.
+      const group = valid ? splits.get(event) : undefined;
+      if (group && group.ratio.from.greaterThan(0)) {
+        quantities.set(key, quantity.times(group.ratio.to).div(group.ratio.from));
+      }
     } else if (event.type === 'DIVIDEND' && yearOf(date) === taxYear) {
       needed.add(key);
     } else if (
