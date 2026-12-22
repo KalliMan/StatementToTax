@@ -5,6 +5,12 @@ has a written plan in [`docs/plans/`](docs/plans).
 
 ## December 2026
 
+### An English page with its own address
+
+- The tool now opens in English at `statementtotax.com/en/`, so the English version can be found in search engines
+  and shared as a link. The language buttons work as before.
+- The start page says in its first lines that it helps with shares, dividends and crypto.
+
 ### The same share at two brokers, and a changed ISIN
 
 - A file without ISIN (the Revolut statement, E*Trade) is no longer matched with another broker by its ticker

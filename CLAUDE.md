@@ -118,6 +118,7 @@ src/
   i18n/         bg.ts (default), en.ts (typed to the same keys)
   config.ts     app settings, including freeTierBrokerLimit
 scripts/        build-time tools (e.g. fetching BNB rates into data files, prerendering the start page)
+en/             the HTML head of the English start page, /en/ (same app; see docs/plans/step-19-english-page-and-search.md)
 nasoki/         static Bulgarian guide pages for search (plain HTML, see docs/plans/step-9b-guide-pages.md)
 docs/plans/     implementation plans, one per step
 ```

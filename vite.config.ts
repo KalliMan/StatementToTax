@@ -58,6 +58,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: resolve(import.meta.dirname, 'index.html'),
+        en: resolve(import.meta.dirname, 'en/index.html'),
         nasoki: resolve(GUIDE_DIR, 'index.html'),
         contact: resolve(import.meta.dirname, 'contact/index.html'),
         ...guidePages,
