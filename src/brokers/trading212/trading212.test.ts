@@ -595,3 +595,21 @@ describe('Trading 212 reader, several files', () => {
     expect(trading212.supportsStartDate).toBe(true);
   });
 });
+
+describe('Trading 212 reader, euro account buying a US share', () => {
+  it('gives the purchase its dollar price and euro fee', () => {
+    const header =
+      'Action,Time,ISIN,Ticker,Name,No. of shares,Price / share,Currency (Price / share),Total,Currency (Total),ID,Currency conversion fee,Currency (Currency conversion fee)';
+    const text = [
+      header,
+      'Deposit,2026-01-02 09:00:00,,,,,,,500.00,EUR,d1,,',
+      'Market buy,2026-01-05 15:00:00,US0000000001,ACME,Acme Corp,2,100.00,USD,171.77,EUR,EOF1,0.30,EUR',
+    ].join('\n');
+    const out = read([['f.csv', text]]);
+    expect(blocking(out)).toEqual([]);
+    expect(eventOf(out, 'trading212:f.csv:3')).toMatchObject({
+      gross: { amount: '200', currency: 'USD' },
+      fees: { amount: '0.3', currency: 'EUR' },
+    });
+  });
+});

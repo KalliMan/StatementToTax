@@ -178,6 +178,18 @@ function holdingLines(holding: HoldingRow, field: string, options: ExplainOption
             currency: lot.costOriginal.currency,
           }),
           ...lot.conversions.flatMap(conversionLines),
+          // OPEN QUESTION: fee-other-currency
+          ...(lot.convertedFee
+            ? [
+                line('convertedFee', {
+                  fee: lot.convertedFee.fee.amount,
+                  feeCurrency: lot.convertedFee.fee.currency,
+                  converted: lot.convertedFee.amount,
+                  currency: lot.costOriginal.currency,
+                  date: lot.date,
+                }),
+              ]
+            : []),
           sourceLine(lot.source),
         ]),
         line('averageNote', {}),

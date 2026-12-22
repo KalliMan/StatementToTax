@@ -5,6 +5,7 @@ export type OpenQuestionId =
   | 'app8-part1-grouping'
   | 'etf-in-appendix8'
   | 'sale-fees'
+  | 'fee-other-currency'
   | 'employee-share-cost'
   | 'revolut-dividend-gross'
   | 'broker-interest-taxable'
@@ -35,6 +36,11 @@ export const openQuestions: readonly OpenQuestion[] = [
   { id: 'app8-part1-grouping', defaultOption: 'one-row-per-instrument', options: ['one-row-per-instrument'] },
   { id: 'etf-in-appendix8', defaultOption: 'include', options: ['include'] },
   { id: 'sale-fees', defaultOption: 'reduce-sale-price', options: ['reduce-sale-price'] },
+  {
+    id: 'fee-other-currency',
+    defaultOption: 'converted-at-bnb-rate',
+    options: ['converted-at-bnb-rate', 'left-out-of-original'],
+  },
   { id: 'employee-share-cost', defaultOption: 'fmv-on-acquisition', options: ['fmv-on-acquisition'] },
   {
     id: 'revolut-dividend-gross',

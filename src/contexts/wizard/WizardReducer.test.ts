@@ -310,3 +310,28 @@ describe('canAdvance', () => {
     expect(canAdvance({ ...initialWizardState, step: 4 })).toBe(false);
   });
 });
+
+describe('wizardReducer: file names', () => {
+  const named = (id: string, name: string): UploadedFile => ({ ...file(id), name });
+  const names = (state: WizardState): string[] => state.files.map((f) => f.name);
+
+  it('numbers a repeated name, whether it comes in one go or later', () => {
+    const state = run(
+      initialWizardState,
+      { type: 'ADD_FILES', files: [named('1', 'h.csv'), named('2', 'h.csv')] },
+      { type: 'ADD_FILES', files: [named('3', 'h.csv')] },
+    );
+    expect(names(state)).toEqual(['h.csv', 'h.csv (2)', 'h.csv (3)']);
+  });
+
+  it('keeps the other names when a file is removed, and reuses only a free one', () => {
+    const state = run(
+      initialWizardState,
+      { type: 'ADD_FILES', files: [named('1', 'h.csv'), named('2', 'h.csv')] },
+      { type: 'REMOVE_FILE', id: '1' },
+    );
+    expect(names(state)).toEqual(['h.csv (2)']);
+    const again = run(state, { type: 'ADD_FILES', files: [named('3', 'h.csv'), named('4', 'h.csv')] });
+    expect(names(again)).toEqual(['h.csv (2)', 'h.csv', 'h.csv (3)']);
+  });
+});
