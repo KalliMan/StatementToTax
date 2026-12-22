@@ -5,6 +5,14 @@ has a written plan in [`docs/plans/`](docs/plans).
 
 ## December 2026
 
+### Fixes for KuCoin numbers and files with the same name
+
+- A KuCoin number written with a decimal comma (`0,5`) now stops the calculation with the file and row. Before,
+  it was read as `5`. If you calculated from such a file, run it again.
+- Very small KuCoin amounts written like `1E-7` are now read. Before, they were refused.
+- Two files with the same name are now kept apart: the second is shown as `name.csv (2)`. Before, rows from the
+  two could be mixed up, for example two separate crypto trades asked about as one.
+
 ### Crypto from KuCoin (demo)
 
 - Reads KuCoin's exports (spot orders, convert orders, deposits, withdrawals and Earn profit, CSV), with the time
