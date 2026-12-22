@@ -44,6 +44,8 @@ export interface LotDetail {
   quantity: string;
   costOriginal: Money;
   conversions: Conversion[];
+  /** A fee in another currency than the price, and what it adds to `costOriginal` (`fee-other-currency`). */
+  convertedFee?: { fee: Money; amount: string };
   feeCoin?: FeeCoinDetail; // crypto: a fee in a third coin, its cost added to this purchase (`crypto-fee-coin`)
 }
 

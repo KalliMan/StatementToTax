@@ -8,7 +8,7 @@ import type { ExplainLine } from './explain';
 const dateParams = new Set(['date', 'rateDate']);
 const amountParams = new Set(['gross', 'bgTax', 'foreignTax', 'credit', 'due', 'cost', 'gain', 'total']);
 const preciseParams = new Set(['average', 'bgn', 'eur']);
-const numberAsGivenParams = new Set(['amount', 'quantity', 'rate']);
+const numberAsGivenParams = new Set(['amount', 'quantity', 'rate', 'fee', 'converted']);
 
 function formatParam(line: ExplainLine, name: string, value: string, m: Messages, lang: Language): string {
   if (line.key === 'countrySource' && name === 'source') {

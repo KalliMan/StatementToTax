@@ -697,3 +697,53 @@ describe('requiredRates', () => {
     ]);
   });
 });
+
+// A euro account buying a US share: the price is in dollars, the broker's conversion fee in euro.
+describe('calculate: a purchase fee in another currency than the price', () => {
+  const buy = (id: string, date: string, rest: Partial<BrokerEvent> = {}) =>
+    ev(id, 'BUY', date, {
+      instrument: X,
+      quantity: '2',
+      gross: usd('200'),
+      fees: { amount: '0.30', currency: 'EUR' },
+      ...rest,
+    });
+
+  it('takes the euro fee as it is and shows it in dollars in the original cost', () => {
+    const r = ok(run([buy('F1', '2026-01-05')]));
+    const holding = r.appendix8Part1[0];
+    // 200 / 1.1664 + 0.30 = 171.77
+    expect(holding?.costEur).toBe('171.77');
+    // 0.30 EUR × 1.1664 = 0.35 USD
+    expect(holding?.costOriginal).toEqual({ amount: '200.35', currency: 'USD' });
+    expect(holding?.lots[0]?.convertedFee).toEqual({
+      fee: { amount: '0.30', currency: 'EUR' },
+      amount: '0.35',
+    });
+    expect(r.openQuestionsUsed.map((u) => u.id)).toContain('fee-other-currency');
+  });
+
+  it('goes through the leva before 2026', () => {
+    const r = ok(run([buy('F2', '2025-12-01')]));
+    // 0.30 EUR × 1.95583 / 1.6794 = 0.35 USD
+    expect(r.appendix8Part1[0]?.costOriginal).toEqual({ amount: '200.35', currency: 'USD' });
+  });
+
+  it('adds to a holding bought before with a fee in dollars, and sells from it', () => {
+    const r = ok(
+      run([
+        buy('F3', '2026-01-05', { fees: usd('1') }),
+        buy('F4', '2026-01-06'),
+        ev('F5', 'SELL', '2026-01-12', {
+          instrument: X,
+          quantity: '4',
+          gross: usd('500'),
+          fees: { amount: '0.50', currency: 'EUR' },
+        }),
+      ]),
+    );
+    // (201 / 1.1664) + (200 / 1.1707 + 0.30) = 343.46; 500 / 1.1692 − 0.50 = 427.14
+    expect(r.sales[0]?.cost.eur).toBe('343.46');
+    expect(r.sales[0]?.salePrice.eur).toBe('427.14');
+  });
+});
