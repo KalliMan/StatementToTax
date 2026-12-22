@@ -103,7 +103,10 @@ export async function downloadCsv(page: Page): Promise<{ download: Download; lin
   };
 }
 
-/** The values of one field in the downloaded CSV, one per row of that section of the form. */
+/**
+ * The values of one field in the downloaded CSV, one per row of that section of the form. The decimal separator is
+ * always given back as '.', whichever one the file uses.
+ */
 export function values(
   lines: string[][],
   section: keyof typeof bg.results.sections,
@@ -111,5 +114,5 @@ export function values(
 ): string[] {
   return lines
     .filter((l) => l[0] === bg.results.sections[section] && l[2] === bg.results.fields[field])
-    .map((l) => l[3] as string);
+    .map((l) => (l[3] as string).replace(/^(-?\d+),(\d)/, '$1.$2'));
 }
