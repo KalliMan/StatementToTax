@@ -428,6 +428,10 @@ export const bg = {
       unrecognized: 'Неразпознат',
     },
   },
+  yearNotice: {
+    title: '{year} г. още не е приключила',
+    text: 'Това са предварителни числа към днешна дата. Сделките и дивидентите до 31 декември ще ги променят. След 31.12.{year} г. изтеглете файловете отново и пуснете изчислението пак, преди да попълните декларацията.',
+  },
   check: {
     title: 'Проверка преди изчислението',
     lead: 'Не изчисляваме нищо, докато всеки ред не е разбран.',
@@ -450,11 +454,13 @@ export const bg = {
     chooseCountry: 'Изберете държава',
     allGood: 'Всички редове са разбрани. Можете да продължите към резултата.',
     holdingsTitle: 'Акции към 31.12.{year}',
+    holdingsTitleToDate: 'Акции до момента ({date})',
     holdingsMissing: 'Липсва нещо? Добавете покупката от „Ръчно въвеждане“ на стъпка „Файлове“.',
     addMissing: 'Към файловете',
     countryChosen: '(избрана от вас)',
     countryFromFiles: '(от файловете)',
     noHoldings: 'Към 31.12.{year} не държите акции според файловете.',
+    noHoldingsToDate: 'До момента ({date}) не държите акции според файловете.',
     holdingsColumns: {
       instrument: 'Ценна книга',
       quantity: 'Количество',
@@ -491,6 +497,7 @@ export const bg = {
   results: {
     countriesChosen: 'Държави, избрани от вас',
     cryptoHoldingsTitle: 'Крипто към 31.12.{year}',
+    cryptoHoldingsTitleToDate: 'Крипто до момента ({date})',
     cryptoHoldingsNote: 'За ваша информация. Не се вписва в декларацията (виж отворения въпрос по-долу).',
     cryptoHoldingsColumns: {
       coin: 'Монета',

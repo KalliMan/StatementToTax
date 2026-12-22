@@ -13,6 +13,8 @@ export { expect, bg };
 export const test = base.extend<{ watch: void }>({
   watch: [
     async ({ context, baseURL }, use) => {
+      // The tax year is over, so no test depends on the day it runs. Timers keep running.
+      await context.clock.setFixedTime(new Date('2027-02-01T12:00:00Z'));
       const bad: string[] = [];
       const errors: string[] = [];
       const own = new URL(baseURL as string).origin;

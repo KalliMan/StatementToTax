@@ -5,6 +5,12 @@ has a written plan in [`docs/plans/`](docs/plans).
 
 ## December 2026
 
+### Preliminary numbers until the year is over
+
+- Until 31 December 2026 the check and results steps say that the numbers are preliminary: trades and dividends
+  until then will change them.
+- The holdings are shown as held to date, and the downloaded CSV is named `statementtotax-2026-preliminary.csv`.
+
 ### Exchange rates up to 21 December
 
 - The BNB exchange rates shipped with the app had stopped at 11 December, so a trade or dividend in a foreign

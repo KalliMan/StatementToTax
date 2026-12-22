@@ -189,3 +189,22 @@
   padding-left: 18px;
   overflow-y: auto;
 }
+
+/* The tax year is not over yet */
+.year-notice {
+  margin: 16px 0;
+  padding: 16px 20px;
+  border: 1px solid #e3c36a;
+  border-radius: 8px;
+  background: #fff6e0;
+  color: #5c3b00;
+}
+
+.year-notice-title {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+
+.year-notice-text {
+  margin: 0;
+}

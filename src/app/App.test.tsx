@@ -436,6 +436,63 @@ describe('App', () => {
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
   });
 
+  describe('while the tax year is not over', () => {
+    const statement = [
+      'Date,Ticker,Type,Quantity,Price per share,Total Amount,Currency,FX Rate',
+      '2026-01-05T10:00:00.000Z,,CASH TOP-UP,,,USD 1000,USD,1.16',
+      '2026-01-06T10:00:00.000Z,ACME,BUY - MARKET,2,USD 100.00,USD 200.00,USD,1.16',
+      '2026-02-06T10:00:00.000Z,ACME,SELL - MARKET,2,USD 110.00,USD 220.00,USD,1.16',
+      '',
+    ].join('\n');
+    const title = format(bg.yearNotice.title, { year: 2026 });
+
+    async function toCheck(user: ReturnType<typeof userEvent.setup>, text: string) {
+      renderApp();
+      await chooseRevolutAndGoToUpload(user);
+      await user.upload(screen.getByLabelText(bg.upload.choose), csv('account-statement.csv', text));
+      await screen.findByText(bg.upload.status.recognized);
+      await user.click(nextButton());
+      await screen.findByText(bg.check.allGood);
+    }
+
+    it('says that the numbers are preliminary, on the check page and with the results', async () => {
+      vi.setSystemTime(new Date('2026-12-22T12:00:00Z'));
+      const user = userEvent.setup();
+      await toCheck(user, statement);
+
+      expect(screen.getByText(title)).toBeInTheDocument();
+      expect(screen.getByText(format(bg.check.noHoldingsToDate, { date: '22.12.2026' }))).toBeInTheDocument();
+      expect(
+        screen.getByRole('heading', { name: format(bg.check.holdingsTitleToDate, { date: '22.12.2026' }) }),
+      ).toBeInTheDocument();
+
+      await user.click(nextButton());
+      await screen.findByRole('button', { name: bg.declaration.viewForm });
+      expect(screen.getByText(title)).toBeInTheDocument();
+    });
+
+    it('shows no notice and the year-end titles once the year is over', async () => {
+      const user = userEvent.setup();
+      await toCheck(user, statement);
+
+      expect(screen.queryByText(title)).not.toBeInTheDocument();
+      expect(screen.getByText(format(bg.check.noHoldings, { year: 2026 }))).toBeInTheDocument();
+    });
+
+    it('treats the made-up example as a finished year', async () => {
+      vi.setSystemTime(new Date('2026-12-22T12:00:00Z'));
+      const user = userEvent.setup();
+      renderApp();
+      await user.click(screen.getByRole('button', { name: bg.example.start }));
+      await screen.findByText(bg.check.allGood);
+
+      expect(screen.queryByText(title)).not.toBeInTheDocument();
+      expect(
+        screen.getByRole('heading', { name: format(bg.check.holdingsTitle, { year: 2026 }) }),
+      ).toBeInTheDocument();
+    });
+  });
+
   it('warns on the check page when the Revolut statement starts with a trade, not a top-up', async () => {
     const user = userEvent.setup();
     const statement = [

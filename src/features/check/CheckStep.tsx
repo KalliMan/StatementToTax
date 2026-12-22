@@ -1,5 +1,6 @@
 import { IssueList } from '../../components/IssueList';
 import { WizardFooter } from '../../components/WizardFooter';
+import { YearNotice } from '../../components/YearNotice';
 import { useLanguageContext } from '../../contexts/language/useLanguageContext';
 import { useWizardContext } from '../../contexts/wizard/useWizardContext';
 import { canAdvance } from '../../contexts/wizard/WizardReducer';
@@ -69,6 +70,7 @@ export function CheckStep() {
         {outcome?.status === 'ok' ? (
           <>
             <p className="check-ok">{m.check.allGood}</p>
+            <YearNotice />
             <YearEndHoldings rows={outcome.result.appendix8Part1} year={outcome.result.taxYear} />
             <CryptoHoldings rows={outcome.result.cryptoHoldings} year={outcome.result.taxYear} />
             {outcome.issues.length > 0 ? (

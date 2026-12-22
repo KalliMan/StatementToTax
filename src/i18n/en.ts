@@ -430,6 +430,10 @@ export const en: Messages = {
       unrecognized: 'Not recognised',
     },
   },
+  yearNotice: {
+    title: '{year} is not over yet',
+    text: 'These are preliminary figures as of today. Trades and dividends until 31 December will change them. After 31.12.{year}, download the files again and run the calculation again before you fill in the return.',
+  },
   check: {
     title: 'Check before calculating',
     lead: 'We calculate nothing until every row is understood.',
@@ -452,11 +456,13 @@ export const en: Messages = {
     chooseCountry: 'Choose a country',
     allGood: 'Every row was understood. You can continue to the result.',
     holdingsTitle: 'Shares on 31.12.{year}',
+    holdingsTitleToDate: 'Shares to date ({date})',
     holdingsMissing: 'Is something missing? Add the purchase from "Manual entry" in the "Files" step.',
     addMissing: 'Go to the files',
     countryChosen: '(chosen by you)',
     countryFromFiles: '(from the files)',
     noHoldings: 'On 31.12.{year} you hold no shares according to the files.',
+    noHoldingsToDate: 'To date ({date}) you hold no shares according to the files.',
     holdingsColumns: {
       instrument: 'Security',
       quantity: 'Quantity',
@@ -493,6 +499,7 @@ export const en: Messages = {
   results: {
     countriesChosen: 'Countries you chose',
     cryptoHoldingsTitle: 'Crypto on 31.12.{year}',
+    cryptoHoldingsTitleToDate: 'Crypto to date ({date})',
     cryptoHoldingsNote: 'For your information. Not entered in the return (see the open question below).',
     cryptoHoldingsColumns: {
       coin: 'Coin',

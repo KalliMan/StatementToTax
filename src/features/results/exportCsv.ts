@@ -57,14 +57,18 @@ export function resultsToCsv(sections: ResultSection[], m: Messages): string {
   return lines.join(NEWLINE) + NEWLINE;
 }
 
-/** The file to save: UTF-8 with a byte order mark, so that Excel shows Cyrillic correctly. */
+/**
+ * The file to save: UTF-8 with a byte order mark, so that Excel shows Cyrillic correctly. A file saved before the
+ * tax year is over says so in its name, because it outlives the notice on screen.
+ */
 export function csvDownload(
   sections: ResultSection[],
   m: Messages,
   taxYear: number,
+  preliminary = false,
 ): { filename: string; text: string; mime: string } {
   return {
-    filename: `statementtotax-${taxYear}.csv`,
+    filename: `statementtotax-${taxYear}${preliminary ? '-preliminary' : ''}.csv`,
     text: BOM + resultsToCsv(sections, m),
     mime: 'text/csv;charset=utf-8',
   };

@@ -89,3 +89,9 @@ describe('resultsToCsv, interest', () => {
     );
   });
 });
+
+describe('csvDownload before the tax year is over', () => {
+  it('says in the name that the file is preliminary', () => {
+    expect(csvDownload([], bg, 2026, true).filename).toBe('statementtotax-2026-preliminary.csv');
+  });
+});
