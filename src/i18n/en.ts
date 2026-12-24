@@ -14,6 +14,7 @@ export const en: Messages = {
   home: {
     title: 'From broker statement to the Bulgarian tax return',
     lead: 'Help with declaring shares, dividends and crypto in Bulgaria: upload your broker files and see exactly what to enter in Appendix 5 and Appendix 8 on the NAP portal, field by field.',
+    free: 'Free, with no sign-up.',
   },
   issues: {
     'crypto-transfer-in':
@@ -388,8 +389,8 @@ export const en: Messages = {
     whatTitle: 'What you get.',
     whatText:
       'The numbers for Appendix 5 and 8 of the annual return at NAP, field by field, each one explained.',
-    safeTitle: 'Free and private.',
-    safeText: 'No sign-up. Your files never leave your browser.',
+    safeTitle: 'Private.',
+    safeText: 'Your files never leave your browser.',
     safeLink: 'How your files stay safe',
     guidesLink: 'Guides',
   },

@@ -29,6 +29,13 @@
   font-size: 17px;
 }
 
+.hero-free {
+  margin: 6px 0 0;
+  color: var(--color-primary-dark);
+  font-size: 17px;
+  font-weight: 600;
+}
+
 .footer {
   display: flex;
   flex-wrap: wrap;
@@ -48,7 +55,8 @@
     font-size: 22px;
   }
 
-  .hero-lead {
+  .hero-lead,
+  .hero-free {
     font-size: 15px;
   }
 }

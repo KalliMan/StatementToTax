@@ -27,6 +27,7 @@ export default function App() {
           <div className="hero">
             <h1 className="hero-title">{m.home.title}</h1>
             <p className="hero-lead">{m.home.lead}</p>
+            <p className="hero-free">{m.home.free}</p>
           </div>
           <StepNav />
           <div className="card">
