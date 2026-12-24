@@ -347,6 +347,7 @@ export const en: Messages = {
         'Sign in to E*Trade (Morgan Stanley at Work) → Stock Plan → My Account → Benefit History → Download → Download Expanded. Benefit History contains the whole history of your plans (RSU and ESPP) from the start.',
         'Then My Account → Gains & Losses → choose the tax year → Download → Download Expanded. If you sold shares in earlier years, download those files too: they give the price on the day the shares were acquired (vest). Gains & Losses contains only the shares you sold, so Benefit History is required.',
         'Dividends from E*Trade are not in these files. Enter them by hand (Manual entry → dividend) from the monthly statements or the 1042-S form.',
+        'Also check the statements for income on uninvested cash. If the row is a “Dividend” from a money market fund, enter it by hand as a dividend. If it is “Interest”, the tool does not read it from E*Trade: declare it separately (Appendix 6, code 603).',
         'Shares received outside the plans (for example in a merger or share exchange): enter them by hand with their acquisition cost.',
         'Do not open or edit the files before uploading.',
       ],
