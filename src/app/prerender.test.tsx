@@ -9,6 +9,7 @@ describe('renderStartPage', () => {
     const html = renderStartPage('bg');
     expect(html).toContain(`<h1 class="hero-title">${bg.home.title}</h1>`);
     expect(html).toContain(bg.home.lead);
+    expect(html).toContain(bg.home.free);
     expect(html).toContain('Revolut');
     expect(html).toContain('E*Trade');
   });
@@ -17,5 +18,6 @@ describe('renderStartPage', () => {
     const html = renderStartPage('en');
     expect(html).toContain(`<h1 class="hero-title">${en.home.title}</h1>`);
     expect(html).toContain(en.home.lead);
+    expect(html).toContain(en.home.free);
   });
 });

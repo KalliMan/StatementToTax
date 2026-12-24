@@ -5,6 +5,11 @@ has a written plan in [`docs/plans/`](docs/plans).
 
 ## December 2026
 
+### The site says that it is free
+
+- A line under the title, in Bulgarian and English, now says that the tool is free and needs no sign-up. Before, it
+  was only in the small text of the first step.
+
 ### An English page with its own address
 
 - The tool now opens in English at `statementtotax.com/en/`, so the English version can be found in search engines
