@@ -12,7 +12,7 @@ The maintainer (14 Dec 2026) approved two additions to the E*Trade pull request 
    The tool never needs to know any company's history.
 
 **Privacy (hard rule in CLAUDE.md):** all examples and test values are invented. Never use anything from
-the maintainer's local samples folder, and do not open it.
+the local samples folder, and do not open it.
 
 ## 2. Decisions
 

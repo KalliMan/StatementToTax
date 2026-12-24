@@ -1,6 +1,6 @@
 # Step 13: Crypto from Revolut (sales, swaps, rewards, holdings)
 
-Status: **decisions settled by the maintainer** (16 Dec 2026). The file format was checked against the maintainer's
+Status: **decisions settled by the maintainer** (16 Dec 2026). The file format was checked against a real sample
 export (structure only, see "Format"). Still to confirm in the app: the Bulgarian menu labels and the time zone.
 
 ## Goal
@@ -76,17 +76,17 @@ Draft text for the app's Revolut help (`brokers.revolut.howTo`) and the guide pa
    средната цена на всяка монета зависи от всички покупки досега.
 4. Натиснете **Генериране**, изтеглете файла и го качете тук, без да го отваряте и редактирате.
 
-The maintainer's export (16 Dec 2026) is a CSV, so the reader reads CSV only. **MAINTAINER, still to confirm
-in your app:** the exact Bulgarian menu labels (the bold labels above are translations), the name of the "all
+The sample export (16 Dec 2026) is a CSV, so the reader reads CSV only. **MAINTAINER, still to confirm
+in the app:** the exact Bulgarian menu labels (the bold labels above are translations), the name of the "all
 time" period, and whether the web app (app.revolut.com) has the same option.
 
 **When the instructions go live:** together with the reader, in the Revolut upload help and in a new guide page
 `nasoki/revolut-kripto/` (linked from `nasoki/index.html` and the existing Revolut guide). Publishing them
 before the tool can read the file would send users to download a file it refuses.
 
-### Format, checked against the maintainer's export (16 Dec 2026)
+### Format, checked against a real sample export (16 Dec 2026)
 
-The maintainer exported a real statement (values edited by them) and it was read outside the repo. Only its
+A real sample statement (with edited values) was read outside the repo. Only its
 structure is recorded here; fixtures are made up.
 
 - **CSV**, UTF-8, comma-separated, header exactly `Symbol,Type,Quantity,Price,Value,Fees,Date`. One row per
@@ -200,7 +200,7 @@ structure is recorded here; fixtures are made up.
 2. Reader + made-up fixtures + tests (Buy, Sell, swap, fee on top, unknown type stops, Send stops).
 3. Rewards and transfers (per the decisions), open questions, i18n.
 4. Results UI: 5082 row, explanations, crypto holdings table; 375 px check.
-5. Maintainer checks a real export locally.
+5. Check a real sample export locally.
 
 ## Verification
 
@@ -208,5 +208,5 @@ structure is recorded here; fixtures are made up.
 - Hand-worked example in tests: buy 0.5 coin for €10,000 + €15 fee, buy 0.5 for €20,000 + €30 fee, sell 0.4
   for €18,000 − €20 fee: average cost €30,045 per coin, cost of the sale €12,018.00, sale price €17,980.00,
   gain €5,962.00, code 5082.
-- The maintainer loads their real file locally and compares code 5082 with their own spreadsheet. No real
+- A real sample file is loaded locally and code 5082 is compared with a separate calculation. No real
   values in the repo, PR or commits.

@@ -12,8 +12,8 @@ Today any interest in the tax year stops the calculation (`interest-not-supporte
 - The results page shows both appendices (field view and declaration view), explains every number down to
   the file row, date and BNB rate, and lists the open questions involved.
 - E*Trade: neither Gains & Losses nor Benefit History contains interest. The maintainer chose (14 Dec 2026) a
-  new reader for the E*Trade file that has it; that reader waits for the maintainer to provide the file's
-  layout and is **not part of this plan** (step 12b).
+  new reader for the E*Trade file that has it; that reader waits until the file's
+  layout is known and is **not part of this plan** (step 12b).
 - Revolut: the account statement and P&L files the tool reads contain no interest (savings and Flexible Cash
   Funds are separate products with their own statements). No change; an unknown row type still stops the run.
 

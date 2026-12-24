@@ -1,7 +1,7 @@
 # Step 14: Crypto from Binance
 
 Status: **draft for the maintainer's review** (17 Dec 2026). No code yet. Decision 4 settled by the maintainer
-(17 Dec 2026); the format must be checked against the maintainer's own export before the reader is written (marked
+(17 Dec 2026); the format must be checked against a real sample export before the reader is written (marked
 **VERIFY**), exactly as step 13 did for Revolut. KuCoin is a separate plan, `step-15-kucoin-crypto.md`, which reuses
 the engine work done here.
 
@@ -39,7 +39,7 @@ The engine pieces (decisions 3–6, 9, 13) are written so that KuCoin (step 15) 
 ## The file: Transaction History (one combined CSV)
 
 All format details below come from tax-tool vendor guides and one open-source description of the export. None comes
-from a real file yet. **Step 0 is the maintainer exporting and checking the structure** (header, operation names,
+from a real file yet. **Step 0 is checking the structure of a real sample export** (header, operation names,
 number and date styles), as for Revolut. Only the structure goes in this plan; fixtures stay made up.
 
 - **Route (VERIFY in the app):** Wallet → Overview (or Assets) → Transaction History → Export / Generate all
@@ -194,11 +194,11 @@ number and date styles), as for Revolut. Only the structure goes in this plan; f
 - Stablecoin depegs (USDC March 2023): par value is the open question's default, shown; the user can type a value
   instead in the check step.
 - `User_ID` is account data: never show it in the UI beyond "account 1 / account 2", never log it.
-- Fixtures: made-up coins, quantities and dates; never the maintainer's tickers or amounts.
+- Fixtures: made-up coins, quantities and dates; never tickers or amounts from a real file.
 
 ## Steps
 
-0. **Maintainer:** export Transaction History (CSV) for every available period, check it locally, and record only
+0. **Sample files:** get Transaction History (CSV) exports for every available period, check them locally, and record only
    the structure here (header, operation names seen, number style, whether card purchases and dust rows carry a
    fiat or BNB amount, whether a wound-down EU account can still export).
 1. Engine: `tradeId`, `Money.asset`, `valueCryptoAmounts` with (a) and (b), fee-coin and network-fee rules, new open
@@ -208,7 +208,7 @@ number and date styles), as for Revolut. Only the structure goes in this plan; f
 4. Transfer matching in the pipeline + check step pairs; Revolut receive rows become `TRANSFER_IN`.
 5. Check step: euro value questions for (c) trades.
 6. UI: Binance card, export help, explanations (coin BNB vs БНБ wording), guide page; 375 px check.
-7. Maintainer checks a real file locally against their own spreadsheet.
+7. Check a real sample file locally against a separate calculation.
 
 Each step is its own PR (CLAUDE.md "one step = one pull request").
 
@@ -230,4 +230,4 @@ Each step is its own PR (CLAUDE.md "one step = one pull request").
 - Grouping: a second with BTC/USDT and ETH/USDT fills stops with the row number; two fills of one pair in one second
   become one trade.
 - Overlap: the same row in two files counts once; two identical rows in one file count twice.
-- The maintainer loads their real file locally; no real values in the repo, PR or commits.
+- A real sample file is loaded locally; no real values in the repo, PR or commits.
