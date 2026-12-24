@@ -11,7 +11,7 @@ show an example (with fake data of course)". Two additions to the step 6 pull re
    results, clearly labelled as an example.
 
 **Privacy rule (from the maintainer): no real user data anywhere in the repo, the site or PRs.** The example uses only the
-made-up files described here. Do not copy anything from the maintainer's local samples folder.
+made-up files described here. Do not copy anything from the local samples folder.
 
 ## 2. Decisions
 

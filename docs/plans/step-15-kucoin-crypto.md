@@ -3,7 +3,7 @@
 Status: **draft for the maintainer's review** (17 Dec 2026). No code yet. **Depends on step 14**
 (`step-14-binance-crypto.md`): the trade model, coin-to-coin valuation, fee and network-fee rules, transfer
 matching and crypto opening balances are built there. This plan adds only the KuCoin readers and what is specific
-to KuCoin. The formats must be checked against the maintainer's own exports first (marked **VERIFY**).
+to KuCoin. The formats must be checked against real sample exports first (marked **VERIFY**).
 
 ## Goal
 
@@ -102,12 +102,12 @@ From kucoin.com support ("How to Export Trade History") and tax-tool vendor guid
 
 ## Steps
 
-0. **Maintainer:** export the five CSVs for every available year, check them locally, and record only the structure
+0. **Sample files:** get the five CSVs for every available year, check them locally, and record only the structure
    here (headers with the time zone part, side and status values, number style, the deposit and withdrawal id
    column, whether a KuCoin EU account exports the same way).
 1. KuCoin readers + fixtures + tests (time zone from header, order-id de-duplication, KCS fee, unknown status stops).
 2. UI: KuCoin card, export help, guide page; 375 px check.
-3. Maintainer checks real files locally against their own spreadsheet.
+3. Check real sample files locally against a separate calculation.
 
 ## Verification
 
@@ -125,4 +125,4 @@ From kucoin.com support ("How to Export Trade History") and tax-tool vendor guid
   Code 5082: sale prices €2,950.75, costs €2,777.78, gains €172.97, losses €0.00.
 
 - Time zone: a sale at 23:30 on 31 December in a `UTC+00:00` file falls on 1 January (Sofia) and in the next tax year.
-- The maintainer loads their real files locally; no real values in the repo, PR or commits.
+- Real sample files are loaded locally; no real values in the repo, PR or commits.

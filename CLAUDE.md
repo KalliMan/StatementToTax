@@ -22,7 +22,7 @@ Stack: TypeScript, React, Vite, Vitest. Hosted on GitHub Pages at `statementtota
 - **Never submit real user data (hard rule, the maintainer, 14 Dec 2026).** No real broker file, row, ticker of a real
   holding, amount, date, ISIN, account detail or screenshot of real results may be committed, pushed, or put in
   a PR title, description, comment, commit message or code comment. Real exports live only outside the repo
-  (the maintainer keeps them in a local folder next to the repo) and are read locally to check a reader. Tests, fixtures,
+  (in a local folder next to it) and are read locally to check a reader. Tests, fixtures,
   examples and PR screenshots use made-up data only. Before each push, check the diff and the PR text for
   anything taken from a real file; if something slipped through, replace it and tell the maintainer. On the
   maintainer's PC, local git hooks (not in the repo) block any commit or push that contains a value from the
@@ -144,11 +144,11 @@ stop the run) → enrich (ISIN, country, Sofia date) → tax module → results 
 2. Calculation engine on the common event format (rates, conversion, weighted average, Appendix 5 and 8),
    tested against hand-worked examples.
 3. Revolut reader (account statement CSV + P&L statement CSV) and the UI flow. Target mid-February 2027.
-4. E*Trade reader (Gains & Losses Expanded xlsx; Benefit History), checked against the maintainer's files. Target
+4. E*Trade reader (Gains & Losses Expanded xlsx; Benefit History), checked against real sample files. Target
    early March 2027.
 5. Manual entry form for holdings without a file (for example DSK funds).
 6. Trading 212 reader (history CSV) and Interactive Brokers reader (Activity Statement CSV), see
-   `docs/plans/step-11-trading212-ibkr-readers.md`. To be checked against real exports locally by the maintainer.
+   `docs/plans/step-11-trading212-ibkr-readers.md`. To be checked locally against real exports.
 7. Revolut crypto account statement (CSV) → Appendix 5, Table 2, code 5082; crypto held on 31 December shown
    as information; see `docs/plans/step-13-revolut-crypto.md`.
 8. Binance crypto (Transaction History CSV): coin-to-coin trades, fees in another coin, transfers between

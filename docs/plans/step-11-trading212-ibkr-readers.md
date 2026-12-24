@@ -17,7 +17,7 @@ What the user gets from these files, through the existing engine:
 
 **Privacy (hard rule in CLAUDE.md).** No real Trading 212 or IBKR file has been seen while writing this plan.
 All fixtures are invented (tickers `ACME`, `BETA`, `GAMMA`, made-up ISINs with a valid shape such as
-`US0000000001`, round prices). The reader must be checked against real exports by the maintainer, locally,
+`US0000000001`, round prices). The reader must be checked against real exports, locally,
 before merge (section 9).
 
 ## 2. Sources for the formats
@@ -308,7 +308,7 @@ is set (then the user enters them by hand).
 - Only invented data in fixtures, tests, comments and commit messages.
 - Do not change `src/tax/`.
 
-## 9. To verify with a real file (maintainer, locally, before merge)
+## 9. To verify with a real file (locally, before merge)
 
 1. Trading 212: `Time` is UTC; dividend `Price / share` is the **gross** amount per share (the 3.7 check must
    pass on EUR-currency ETFs); the shifted split layout; GBX rows; which `Dividend (…)` brackets appear.
