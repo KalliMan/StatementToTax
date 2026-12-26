@@ -1,8 +1,8 @@
 import { useEffect } from 'react';
 
 /**
- * Asks the browser to confirm before a refresh, a closed tab or a link away, because nothing is saved: the files
- * and answers live only in this page. The browser writes the question itself.
+ * Asks the browser to confirm before a refresh, a closed tab or a link away, because the files, the manual
+ * entries and the results live only in this page (only the answers of the check step survive a reload). The browser writes the question itself.
  */
 export function useWarnBeforeLeave(hasWork: boolean): void {
   useEffect(() => {

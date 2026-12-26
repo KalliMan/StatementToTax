@@ -47,6 +47,9 @@ explanation of how each number was worked out.
   processed in memory, so nothing leaves the device. The only server code is a small Cloudflare Worker
   ([`workers/contact/`](workers/contact)) that emails the text of the contact form to the maintainer; it keeps no
   copy and never sees files.
+- **Only your answers survive a reload.** Files, manual entries and results are never stored. The answers of the
+  check step (for example the country of a share) are kept in the tab's `sessionStorage`, which the browser deletes
+  when the tab is closed.
 - **No outgoing connections for your data.** The Content-Security-Policy allows requests only to the site itself
   and to Cloudflare Web Analytics, which serves static files and counts page views. Exchange rates ship with the
   app as static files. Files are never put into a request. Only the separate contact page (`/contact/`) may also

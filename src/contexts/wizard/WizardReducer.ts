@@ -3,6 +3,7 @@ import { MANUAL_BROKER } from '../../brokers/manual';
 import { config } from '../../config';
 import { buildSections, firstFieldId, sectionFieldIds, type ResultSectionId } from '../../lib/resultSections';
 import type { ComputeOutcome, PreparedInput, UserAnswers } from '../../pipeline';
+import { digestOf, dropAnswersOfChangedFiles } from './savedAnswers';
 import type { UploadedFile, WizardAction, WizardStep } from './WizardActionTypes';
 
 export interface WizardState {
@@ -14,6 +15,8 @@ export interface WizardState {
   historyStart: Record<string, string>; // broker id -> YYYY-MM-DD: the broker's rows before it are not read
   prepared: PreparedInput | null;
   answers: UserAnswers;
+  fileDigests: Record<string, string>; // file name -> digest of the last file added under that name
+  restored: boolean; // the answers come from before a reload of the page
   calculating: boolean;
   outcome: ComputeOutcome | null;
   entered: Record<string, boolean>; // fieldId -> marked
@@ -31,6 +34,8 @@ export const initialWizardState: WizardState = {
   historyStart: {},
   prepared: null,
   answers: { countries: {} },
+  fileDigests: {},
+  restored: false,
   calculating: false,
   outcome: null,
   entered: {},
@@ -92,14 +97,23 @@ export function wizardReducer(state: WizardState, action: WizardAction): WizardS
       return { ...state, brokers: [...state.brokers, action.brokerId] };
     }
 
-    case 'ADD_FILES':
+    case 'ADD_FILES': {
       // The user is now using their own files: the made-up example files must never be mixed with them.
+      const current = state.example ? [] : state.files;
+      const files = withUniqueNames(current, action.files);
+      const digests = Object.fromEntries(files.slice(current.length).map((f) => [f.name, digestOf(f.bytes)]));
+      const changed = Object.keys(digests).filter(
+        (name) => name in state.fileDigests && state.fileDigests[name] !== digests[name],
+      );
       return {
         ...state,
-        files: withUniqueNames(state.example ? [] : state.files, action.files),
+        files,
+        fileDigests: { ...state.fileDigests, ...digests },
+        answers: dropAnswersOfChangedFiles(state.answers, changed),
         example: false,
         ...staleResults(state),
       };
+    }
 
     case 'LOAD_EXAMPLE':
       return {
@@ -182,6 +196,9 @@ export function wizardReducer(state: WizardState, action: WizardAction): WizardS
       const sameSecurity = action.type === 'JOIN_SECURITIES' ? [...others, action.pair] : others;
       return { ...state, answers: { ...state.answers, sameSecurity }, ...staleResults(state) };
     }
+
+    case 'CLEAR_ANSWERS':
+      return { ...state, answers: { countries: {} }, restored: false, ...staleResults(state) };
 
     case 'SET_HISTORY_START': {
       const historyStart = { ...state.historyStart };
