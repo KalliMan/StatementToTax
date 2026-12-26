@@ -414,6 +414,10 @@ export const en: Messages = {
     remove: 'Remove',
     errorTooLate: 'The date must be before 1 January {year}.',
   },
+  restored: {
+    text: 'Your answers from the "Check" step were kept in this browser tab. Files and manual entries are not kept: add them again and the answers will be applied.',
+    clear: 'Delete the answers',
+  },
   upload: {
     howToTitle: 'How to download the files from {broker}',
     demoTitle: '{broker}: demo version',

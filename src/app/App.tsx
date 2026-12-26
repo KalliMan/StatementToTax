@@ -1,5 +1,6 @@
 import { useScrollOnStepChange } from './useScrollOnStepChange';
 import { useWarnBeforeLeave } from './useWarnBeforeLeave';
+import { RestoredNotice } from '../components/RestoredNotice';
 import { StepNav } from '../components/StepNav';
 import { useLanguageContext } from '../contexts/language/useLanguageContext';
 import { useWizardContext } from '../contexts/wizard/useWizardContext';
@@ -32,6 +33,7 @@ export default function App() {
           <StepNav />
           <div className="card">
             {state.example && state.step >= 2 ? <ExampleBanner /> : null}
+            {state.restored && state.step <= 2 ? <RestoredNotice /> : null}
             {state.step === 1 ? <BrokerPickStep /> : null}
             {state.step === 2 ? <UploadStep /> : null}
             {state.step === 3 ? <CheckStep /> : null}

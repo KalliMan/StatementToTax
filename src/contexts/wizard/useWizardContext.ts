@@ -78,6 +78,7 @@ export function useWizardContext() {
     (pair: [string, string]) => dispatch({ type: 'UNJOIN_SECURITIES', pair }),
     [dispatch],
   );
+  const clearAnswers = useCallback(() => dispatch({ type: 'CLEAR_ANSWERS' }), [dispatch]);
   const setHistoryStart = useCallback(
     (brokerId: string, date: string | null) => dispatch({ type: 'SET_HISTORY_START', brokerId, date }),
     [dispatch],
@@ -121,6 +122,7 @@ export function useWizardContext() {
       setSecurities,
       joinSecurities,
       unjoinSecurities,
+      clearAnswers,
       setHistoryStart,
       calculationStarted,
       calculationFinished,
@@ -148,6 +150,7 @@ export function useWizardContext() {
       setSecurities,
       joinSecurities,
       unjoinSecurities,
+      clearAnswers,
       setHistoryStart,
       calculationStarted,
       calculationFinished,

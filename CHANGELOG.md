@@ -5,6 +5,14 @@ has a written plan in [`docs/plans/`](docs/plans).
 
 ## December 2026
 
+### Your answers stay after a page reload
+
+- The answers of the check step (countries, euro values of crypto trades, transfers, which shares are the same) are
+  now kept when the page is reloaded. Add the files again and the answers apply to them.
+- They are kept only in the browser tab, never sent anywhere, and can be deleted with one button. Files, manual
+  entries and results are still not stored. The safety page describes this.
+- If a different file with the same name is added, the crypto questions about its rows are asked again.
+
 ### The site says that it is free
 
 - A line under the title, in Bulgarian and English, now says that the tool is free and needs no sign-up. Before, it
