@@ -18,12 +18,12 @@ beforeAll(async () => {
 });
 
 describe('buildSections', () => {
-  it('has the five sections in form order', () => {
-    expect(sections.map((s) => s.id)).toEqual(['app5', 'app6', 'app8p1', 'app8p3', 'app9p2']);
+  it('has the six sections in form order', () => {
+    expect(sections.map((s) => s.id)).toEqual(['app3', 'app5', 'app6', 'app8p1', 'app8p3', 'app9p2']);
   });
 
   it('puts the four code 508 fields into one block', () => {
-    const [app5] = sections;
+    const app5 = sections.find((s) => s.id === 'app5');
     expect(app5?.blocks).toHaveLength(1);
     expect(app5?.blocks[0]?.titleParams).toEqual({ code: '508' });
     expect(app5?.blocks[0]?.fields.map((f) => [f.id, f.value])).toEqual([

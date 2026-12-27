@@ -24,7 +24,7 @@ export interface DeclRow {
 }
 
 export interface DeclTable {
-  id: 'app5t2' | 'app6p1' | 'app8p1' | 'app8p3' | 'app9p2';
+  id: 'app3p1' | 'app5t2' | 'app6p1' | 'app8p1' | 'app8p3' | 'app9p2';
   titleKeys: DeclTextKey[]; // e.g. ['app5.part1', 'app5.table2']
   groupHeader?: { labelKey: DeclTextKey; fromColumn: number; span: number }; // app8p1 'Обща цена...' over c5-c6
   columns: DeclColumn[];
@@ -33,9 +33,9 @@ export interface DeclTable {
 }
 
 export interface DeclPage {
-  id: 'app5' | 'app6' | 'app8' | 'app9';
-  formNumber: '2051' | '2061' | '2081' | '2091';
-  appendixNumber: '5' | '6' | '8' | '9';
+  id: 'app3' | 'app5' | 'app6' | 'app8' | 'app9';
+  formNumber: '2031' | '2051' | '2061' | '2081' | '2091';
+  appendixNumber: '3' | '5' | '6' | '8' | '9';
   titleKey: DeclTextKey;
   subtitleKey: DeclTextKey;
   noteKey?: DeclTextKey; // app8: 'app8.notInBase'
@@ -137,20 +137,96 @@ function app5Table(result: OkCalcResult, section: ResultSection): DeclTable {
   };
 }
 
-/** Appendix 6, Part I: one row, code 603 and the gross interest (no expenses). */
+/**
+ * Appendix 3, Part I: three pairs of columns (code, amount) by the share of flat expenses: 60% in 3 and 4, 40% in 5
+ * and 6, 25% in 7 and 8. Row 1 has a line per code; rows 3 to 5 have one amount per pair. Rows 2 and 7 to 10 are left
+ * blank: they are not calculated.
+ */
+// CHECK WITH NAP PORTAL (Jan 2027): the layout of Appendix 3 was taken from the form for 2019.
+function app3Table(result: OkCalcResult, section: ResultSection): DeclTable {
+  const codesOf = (id: string): string[] =>
+    result.appendix3.find((group) => group.id === id)?.codes.map((c) => c.code) ?? [];
+  const pairs = [[], codesOf('40'), codesOf('25')];
+  const has = (code: string): boolean => pairs.some((codes) => codes.includes(code));
+  const cellOf = (blockId: string, labelKey: FieldLabelKey): DeclCell => {
+    const block = section.blocks.find((b) => b.id === blockId);
+    return block ? fieldCell(block, labelKey) : blank();
+  };
+  const blanks = (): DeclCell[] => Array.from({ length: 6 }, blank);
+  const row = (n: number, textKey: DeclTextKey, cells: DeclCell[]): DeclRow => ({
+    id: `row${n}`,
+    cells: [fixed(String(n)), label(textKey, 1), ...cells],
+  });
+  // Row 1: as many lines as the pair with the most codes.
+  const lines = Math.max(...pairs.map((codes) => codes.length));
+  const row1: DeclRow[] = Array.from({ length: lines }, (_unused, index) => ({
+    id: index === 0 ? 'row1' : `row1.${index + 1}`,
+    cells: [
+      ...(index === 0 ? [fixed('1'), label('app3.row1', 1)] : [blank(), blank()]),
+      ...pairs.flatMap((codes) => {
+        const code = codes[index];
+        return code ? [fixed(code), cellOf(`app3.${code}`, 'app3Gross')] : [blank(), blank()];
+      }),
+    ],
+  }));
+  const perGroup = (labelKey: FieldLabelKey): DeclCell[] =>
+    ['60', '40', '25'].flatMap((id) => [blank(), cellOf(`app3.${id}`, labelKey)]);
+  const total = section.blocks.find((b) => b.id === 'app3.total');
+  if (!total) throw new Error('Appendix 3 has no total');
+
+  return {
+    id: 'app3p1',
+    titleKeys: ['app3.part1'],
+    columns: [
+      { number: '1', labelKey: 'app3.cols.n' },
+      { number: '2', labelKey: 'app3.cols.row' },
+      { number: '3', labelKey: 'app3.cols.code60' },
+      { number: '4', labelKey: 'app3.cols.amount60' },
+      { number: '5', labelKey: 'app3.cols.code40' },
+      { number: '6', labelKey: 'app3.cols.amount40' },
+      { number: '7', labelKey: 'app3.cols.code25' },
+      { number: '8', labelKey: 'app3.cols.amount25' },
+    ],
+    rows: [
+      ...row1,
+      row(2, 'app3.row2', blanks()),
+      row(3, 'app3.row3', perGroup('app3Base')),
+      row(4, 'app3.row4', perGroup('app3Expenses')),
+      row(5, 'app3.row5', perGroup('app3Taxable')),
+      {
+        id: 'row6',
+        variant: 'total',
+        cells: [fixed('6'), label('app3.row6', 6), fieldCell(total, 'app3Total')],
+      },
+      ...[7, 8, 9, 10].map((n) => row(n, 'app3.rowNotCalculated', blanks())),
+    ],
+    footnoteKeys: ['app3.note', ...(has('304') || has('307') ? ['app3.partIII'] : [])],
+  };
+}
+
+/** Appendix 6, Part I: a row per code with its gross amount (no expenses): 603 interest, 606 payouts for ads. */
 // CHECK WITH NAP PORTAL (Jan 2027): the layout of Appendix 6 was taken from secondary sources, not the official form.
-function app6Table(block: ResultBlock | undefined): DeclTable {
-  if (!block) throw new Error('Appendix 6 has no row');
+function app6Table(section: ResultSection): DeclTable {
+  const interest = section.blocks.find((b) => b.id === 'app6');
+  const other = section.blocks.find((b) => b.id === 'app6.606');
+  const filled = [
+    ...(interest ? [{ code: '603', cell: fieldCell(interest, 'interestGross') }] : []),
+    ...(other ? [{ code: '606', cell: fieldCell(other, 'otherGross') }] : []),
+  ];
+  if (filled.length === 0) throw new Error('Appendix 6 has no row');
   return {
     id: 'app6p1',
-    titleKeys: ['app6.part1'],
+    titleKeys: [other ? 'app6.part1Other' : 'app6.part1'],
     columns: [
       { number: '', labelKey: 'app6.cols.n' },
       { number: '1', labelKey: 'app6.cols.c1' },
       { number: '2', labelKey: 'app6.cols.c2' },
     ],
-    rows: [{ id: 'row1', cells: [fixed('1'), fixed('603'), fieldCell(block, 'interestGross')] }],
-    footnoteKeys: ['euroNote', 'app6.note'],
+    rows: filled.map(({ code, cell }, index) => ({
+      id: `row${index + 1}`,
+      cells: [fixed(String(index + 1)), fixed(code), cell],
+    })),
+    footnoteKeys: ['euroNote', ...(interest ? ['app6.note'] : []), ...(other ? ['app6.noteOther'] : [])],
   };
 }
 
@@ -254,6 +330,18 @@ function app9Part2Table(result: OkCalcResult, section: ResultSection): DeclTable
 /** The pages of the return the user needs, built from the visible sections. Pure. */
 export function buildDeclaration(result: OkCalcResult, sections: ResultSection[]): DeclPage[] {
   const pages: DeclPage[] = [];
+  const app3 = sections.find((s) => s.id === 'app3');
+  if (app3) {
+    pages.push({
+      id: 'app3',
+      formNumber: '2031',
+      appendixNumber: '3',
+      titleKey: 'app3.title',
+      subtitleKey: 'app3.subtitle',
+      tables: [app3Table(result, app3)],
+    });
+  }
+
   const app5 = sections.find((s) => s.id === 'app5');
   if (app5) {
     pages.push({
@@ -274,7 +362,7 @@ export function buildDeclaration(result: OkCalcResult, sections: ResultSection[]
       appendixNumber: '6',
       titleKey: 'app6.title',
       subtitleKey: 'app6.subtitle',
-      tables: [app6Table(app6.blocks[0])],
+      tables: [app6Table(app6)],
     });
   }
 

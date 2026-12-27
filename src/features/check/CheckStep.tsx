@@ -9,6 +9,7 @@ import { CountryForm } from './CountryForm';
 import { CryptoHoldings } from './CryptoHoldings';
 import { CryptoValueForm } from './CryptoValueForm';
 import { MigrationForm } from './MigrationForm';
+import { PayoutKindForm } from './PayoutKindForm';
 import { SameSecurityForm } from './SameSecurityForm';
 import { SecurityForm } from './SecurityForm';
 import { TransferForm } from './TransferForm';
@@ -28,6 +29,7 @@ export function CheckStep() {
     migrationQuestions,
     transferQuestions,
     valueQuestions,
+    payoutQuestions,
     securityQuestions,
     securities,
     joins,
@@ -39,6 +41,8 @@ export function CheckStep() {
       ? new Set(holdingsAtYearEnd(outcome.result.appendix8Part1).map((h) => h.symbol.toUpperCase()))
       : new Set<string>();
   const formQuestions = countryQuestions.filter((q) => !inTable.has(q.symbol.toUpperCase()));
+  // With nothing but payouts there are no shares to check, so the holdings table would only confuse.
+  const payoutsOnly = state.prepared?.events.every((e) => e.type === 'PAYOUT') === true;
 
   return (
     <section className="check" aria-labelledby="check-title">
@@ -75,13 +79,17 @@ export function CheckStep() {
 
         {formQuestions.length > 0 ? <CountryForm questions={formQuestions} /> : null}
 
+        {payoutQuestions.length > 0 ? <PayoutKindForm questions={payoutQuestions} /> : null}
+
         {securities.length > 0 ? <SameSecurityForm securities={securities} joins={joins} /> : null}
 
         {outcome?.status === 'ok' ? (
           <>
             <p className="check-ok">{m.check.allGood}</p>
             <YearNotice />
-            <YearEndHoldings rows={outcome.result.appendix8Part1} year={outcome.result.taxYear} />
+            {payoutsOnly ? null : (
+              <YearEndHoldings rows={outcome.result.appendix8Part1} year={outcome.result.taxYear} />
+            )}
             <CryptoHoldings rows={outcome.result.cryptoHoldings} year={outcome.result.taxYear} />
             {outcome.issues.length > 0 ? (
               <>

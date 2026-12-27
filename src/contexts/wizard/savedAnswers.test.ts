@@ -11,6 +11,7 @@ const answers: UserAnswers = {
   cryptoValues: { 'binance:h.csv:7': '120.5', 'kucoin:d.csv:9': '10' },
   securities: { 'ACME|broker:revolut|ACME': 'separate' },
   sameSecurity: [['isin:US0000000001', 'broker:revolut|ACME']],
+  payoutKinds: { 'content-monetization': 'freelance', stars: 'ads' },
 };
 const bytes = (text: string) => new TextEncoder().encode(text);
 
@@ -57,6 +58,15 @@ describe('saved answers', () => {
         version: 1,
         taxYear: 2026,
         answers: { countries: {}, transfers: { a: 'maybe' } },
+        fileDigests: {},
+      }),
+    ],
+    [
+      'an unknown kind of income',
+      JSON.stringify({
+        version: 1,
+        taxYear: 2026,
+        answers: { countries: {}, payoutKinds: { stars: 'salary' } },
         fileDigests: {},
       }),
     ],

@@ -1,11 +1,16 @@
 import { dec } from '../../core/decimal';
 import type { BrokerEvent, Instrument } from '../../core/events';
 import { cryptoInstrument } from '../shared/crypto';
-import type { ManualEntry } from './types';
+import type { ManualEntry, ManualPayout } from './types';
 
 export const MANUAL_BROKER = 'manual';
+/** Who pays in a payout entry. Only Meta for now. */
+const PAYER = 'Meta';
 
-function instrumentOf(entry: ManualEntry): Instrument {
+/** A payout has no security: an event with a payer as instrument would mix with shares of the same ticker. */
+type SecurityEntry = Exclude<ManualEntry, ManualPayout>;
+
+function instrumentOf(entry: SecurityEntry): Instrument {
   // A split has no ISIN, country or kind: it joins the holding with the key SYMBOL:<LABEL>.
   if (entry.kind === 'split') return { symbol: entry.label.toUpperCase() };
   // A coin joins the holding of the same coin from every exchange file.
@@ -20,12 +25,20 @@ function instrumentOf(entry: ManualEntry): Instrument {
 }
 
 function eventOf(entry: ManualEntry, index: number): BrokerEvent {
-  const base = {
+  const common = {
     id: `manual:${entry.id}`,
     source: { broker: MANUAL_BROKER, file: '', row: index + 1 },
     time: entry.date,
-    instrument: instrumentOf(entry),
   };
+  if (entry.kind === 'payout') {
+    return {
+      ...common,
+      type: 'PAYOUT',
+      gross: { amount: entry.amount, currency: entry.currency },
+      payout: { payer: PAYER, tool: entry.tool },
+    };
+  }
+  const base = { ...common, instrument: instrumentOf(entry) };
   switch (entry.kind) {
     case 'split':
       return { ...base, type: 'SPLIT', splitRatio: { from: entry.from, to: entry.to } };
@@ -59,8 +72,10 @@ export function manualToEvents(entries: ManualEntry[]): { events: BrokerEvent[];
   return {
     events: entries.map(eventOf),
     // A split gives the readers' information (country, name, ISIN) about nothing.
-    instruments: entries
-      .filter((entry) => entry.kind !== 'split' && entry.instrumentKind !== 'crypto')
-      .map(instrumentOf),
+    instruments: entries.flatMap((entry) =>
+      entry.kind === 'payout' || entry.kind === 'split' || entry.instrumentKind === 'crypto'
+        ? []
+        : [instrumentOf(entry)],
+    ),
   };
 }

@@ -16,6 +16,8 @@ export type OpenQuestionId =
   | 'broker-interest-taxable'
   | 'lending-interest-code'
   | 'interest-credit-cap'
+  | 'creator-income-kind'
+  | 'payout-amount'
   | 'crypto-rewards'
   | 'crypto-holdings-declaration'
   | 'crypto-cost-method'

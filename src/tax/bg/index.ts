@@ -6,8 +6,11 @@ export { openQuestions } from './openQuestions';
 export type { LevaCostRounding, OpenQuestion, OpenQuestionId } from './openQuestions';
 export { defaultCalcOptions } from './results';
 export type {
+  Appendix3Code,
+  Appendix3Group,
   Appendix5Table2,
   Appendix6Interest,
+  Appendix6Other,
   CalcOptions,
   CalcResult,
   CryptoHoldingRow,
@@ -22,6 +25,7 @@ export type {
   LevaRoundingImpact,
   LotDetail,
   OpenQuestionUse,
+  PayoutItem,
   SaleDetail,
 } from './results';
 export { EURO_START, EUR_BGN, supportedTaxYears } from './rules';

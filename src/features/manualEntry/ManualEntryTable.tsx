@@ -20,6 +20,8 @@ function cellsOf(entry: ManualEntry): Cells {
       return { quantity: '', amount: entry.gross, tax: entry.taxWithheld };
     case 'split':
       return { quantity: '', amount: '', tax: '' }; // the ratio is shown instead of a quantity
+    case 'payout':
+      return { quantity: '', amount: entry.amount, tax: entry.taxWithheld };
   }
 }
 
@@ -30,6 +32,12 @@ export function ManualEntryTable({ form }: { form: ManualEntryForm }) {
   const ratioOf = (entry: ManualEntry): string =>
     entry.kind === 'split' ? `${formatQuantity(entry.from, lang)} → ${formatQuantity(entry.to, lang)}` : '';
   const show = (value: string): string => (value === '' ? '' : formatQuantity(value, lang));
+  // A payout has no ticker: its tool names it.
+  const nameOf = (entry: ManualEntry): string =>
+    entry.kind === 'payout' ? m.payoutTools[entry.tool] : entry.label;
+  const nameLabelOf = (entry: ManualEntry): string =>
+    entry.kind === 'payout' ? t.fields.tool : t.fields.label;
+  const onlyPayouts = form.entries.every((entry) => entry.kind === 'payout');
 
   if (form.entries.length === 0) return <p className="manual-empty">{t.empty}</p>;
 
@@ -41,7 +49,7 @@ export function ManualEntryTable({ form }: { form: ManualEntryForm }) {
           <tr>
             <th scope="col">{t.table.number}</th>
             <th scope="col">{t.table.type}</th>
-            <th scope="col">{t.fields.label}</th>
+            <th scope="col">{onlyPayouts ? t.fields.tool : t.fields.label}</th>
             <th scope="col">{t.fields.date}</th>
             <th scope="col">{t.fields.quantity}</th>
             <th scope="col">{t.table.amount}</th>
@@ -59,8 +67,8 @@ export function ManualEntryTable({ form }: { form: ManualEntryForm }) {
               <tr key={entry.id} className={entry.id === form.editingId ? 'is-editing' : undefined}>
                 <td data-label={t.table.number}>{index + 1}</td>
                 <td data-label={t.table.type}>{t.kinds[entry.kind]}</td>
-                <td data-label={t.fields.label} className="manual-cell-label">
-                  {entry.label}
+                <td data-label={nameLabelOf(entry)} className="manual-cell-label">
+                  {nameOf(entry)}
                 </td>
                 <td data-label={t.fields.date}>{formatDate(entry.date)}</td>
                 <td data-label={t.fields.quantity} className="manual-cell-number">
@@ -79,14 +87,14 @@ export function ManualEntryTable({ form }: { form: ManualEntryForm }) {
                       {t.edit}
                       <span className="visually-hidden">
                         {' '}
-                        {entry.label} #{index + 1}
+                        {nameOf(entry)} #{index + 1}
                       </span>
                     </button>
                     <button type="button" className="manual-row-button" onClick={() => form.remove(entry.id)}>
                       {t.remove}
                       <span className="visually-hidden">
                         {' '}
-                        {entry.label} #{index + 1}
+                        {nameOf(entry)} #{index + 1}
                       </span>
                     </button>
                   </div>

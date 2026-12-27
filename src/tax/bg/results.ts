@@ -1,4 +1,4 @@
-import type { Instrument, InterestKind, Money, SourceRef } from '../../core/events';
+import type { Instrument, InterestKind, Money, PayoutTool, SourceRef } from '../../core/events';
 import type { Issue } from '../../core/issues';
 import type { Conversion } from './conversion';
 import type { OpenQuestionUse } from '../../core/openQuestionUse';
@@ -145,6 +145,40 @@ export interface InterestCreditRow {
   items: InterestItem[];
 }
 
+/** One payment a platform made to the user, converted to euro. */
+export interface PayoutItem {
+  eventId: string;
+  source: SourceRef;
+  date: string;
+  payer: string;
+  tool: PayoutTool;
+  gross: Conversion;
+}
+
+/** Appendix 3, Part I, row 1: the income under one code. */
+export interface Appendix3Code {
+  code: '304' | '306' | '307';
+  gross: FieldValue;
+  items: PayoutItem[];
+}
+
+/** Appendix 3, Part I: the codes with the same flat expenses. The form has one amount per group in rows 3 to 5. */
+export interface Appendix3Group {
+  id: '40' | '25'; // the percentage, used in field ids
+  expenseRate: string; // '0.40' or '0.25'
+  codes: Appendix3Code[]; // only codes with payouts, in code order
+  gross: string; // row 3: the sum of row 1 (row 2 is not filled in)
+  expenses: string; // row 4 = round2(row 3 × expenseRate)
+  taxable: string; // row 5 = row 3 − row 4
+}
+
+/** Appendix 6, Part I, code 606. */
+export interface Appendix6Other {
+  code: '606';
+  gross: FieldValue;
+  items: PayoutItem[];
+}
+
 export type { OpenQuestionUse };
 
 /** Difference vs the chosen policy, signed, 2 decimals. */
@@ -178,6 +212,11 @@ export type CalcResult =
       cryptoRewards: CryptoReward[]; // in the tax year
       appendix8Part3: DividendRow[];
       appendix6: Appendix6Interest;
+      appendix6Other: Appendix6Other;
+      appendix3: Appendix3Group[]; // only groups with payouts, 40% first
+      appendix3Total: string; // row 6: the sum of row 5
+      /** Payouts the user marked as a trader's income (Appendix 2). Listed only: there are no form fields. */
+      businessPayouts: PayoutItem[];
       appendix9Part2: InterestCreditRow[];
       openQuestionsUsed: OpenQuestionUse[];
       levaRoundingImpact: LevaRoundingImpact[]; // the two other policies

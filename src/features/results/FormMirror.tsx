@@ -12,9 +12,12 @@ export function FormMirror({ section }: { section: ResultSection }) {
   const { state } = useWizardContext();
   const { toggleCopy, copyFailed, showExplanation, selectField } = useFieldActions();
   const { headings } = m.results;
-  const code = section.blocks.map((block) => block.titleParams.code).join(', ');
+  const code = section.blocks
+    .flatMap((block) => (block.titleParams.code === undefined ? [] : [block.titleParams.code]))
+    .join(', ');
 
   const heading = {
+    app3: [headings.app3, format(headings.app3Sub, { code })],
     app5: [headings.app5, format(headings.app5Sub, { code })],
     app6: [headings.app6, format(headings.app6Sub, { code })],
     app8p1: [headings.app8p1, format(headings.app8p1Sub, { year: config.taxYear })],

@@ -12,7 +12,7 @@ export function ExplainPanel({ result, field }: { result: OkCalcResult; field: R
   // The country of a manual entry is typed by the user too, not read from a file.
   const userCountrySymbols = [
     ...Object.keys(state.answers.countries),
-    ...state.manualEntries.map((entry) => entry.label.toUpperCase()),
+    ...state.manualEntries.flatMap((entry) => (entry.kind === 'payout' ? [] : [entry.label.toUpperCase()])),
   ];
   const lines = field ? explainField(result, field.id, { userCountrySymbols }) : [];
 

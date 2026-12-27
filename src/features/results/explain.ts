@@ -5,10 +5,12 @@ import type { Conversion } from '../../tax/bg/conversion';
 import { EUR_BGN } from '../../tax/bg/rules';
 import type { Instrument, SourceRef } from '../../core/events';
 import type {
+  Appendix3Group,
   DividendRow,
   HoldingRow,
   InterestCreditRow,
   InterestItem,
+  PayoutItem,
   SaleDetail,
 } from '../../tax/bg/results';
 import type { OkCalcResult } from '../../lib/resultSections';
@@ -289,6 +291,55 @@ function interestCreditLines(row: InterestCreditRow, field: string, options: Exp
   }
 }
 
+/** The payments that add up to one total: who paid, through which tool, when and how much, then the sum. */
+// OPEN QUESTION: payout-amount
+function payoutLines(items: PayoutItem[], total: string): ExplainLine[] {
+  return [
+    ...items.flatMap((item) => [
+      line('payout', {
+        payer: item.payer,
+        tool: item.tool,
+        date: item.date,
+        gross: item.gross.original.amount,
+        currency: item.gross.original.currency,
+      }),
+      ...conversionLines(item.gross),
+      sourceLine(item.source),
+    ]),
+    line('payoutSum', { count: String(items.length), total }),
+  ];
+}
+
+const percentOf = (rate: string): string => new Dec(rate).times(100).toFixed();
+
+/** Rows 3 to 5 of Appendix 3 for one group of flat expenses. */
+function appendix3Lines(group: Appendix3Group, field: string): ExplainLine[] {
+  const { codes, gross, expenses, taxable, expenseRate } = group;
+  switch (field) {
+    case 'gross':
+      return [
+        ...codes.map((c) => line('payoutCodeGross', { code: c.code, gross: c.gross.value })),
+        line('payoutGroupGross', { total: gross }),
+      ];
+    case 'expenses':
+      return [line('flatExpenses', { percent: percentOf(expenseRate), gross, expenses })];
+    case 'taxable':
+      return [line('payoutTaxable', { gross, expenses, taxable })];
+    default:
+      return [];
+  }
+}
+
+/** Row 6 of Appendix 3: what is taxable in each group, then their sum. */
+function appendix3TotalLines(result: OkCalcResult): ExplainLine[] {
+  return [
+    ...result.appendix3.map((group) =>
+      line('payoutGroupTaxable', { percent: percentOf(group.expenseRate), taxable: group.taxable }),
+    ),
+    line('payoutTotal', { total: result.appendix3Total }),
+  ];
+}
+
 /** Splits 'app8p1.<instrument key>.<field>' at the first and the last dot (a symbol may contain dots). */
 function splitRowId(fieldId: string): { key: string; field: string } | null {
   const first = fieldId.indexOf('.');
@@ -313,9 +364,20 @@ export function explainField(
   if (fieldId.startsWith('app5c.')) {
     return appendix5Lines(result.sales.filter(isCrypto), fieldId.slice('app5c.'.length));
   }
+  if (fieldId === 'app3.total') return appendix3TotalLines(result);
+  if (fieldId === 'app6.606.gross') {
+    const { items, gross } = result.appendix6Other;
+    return payoutLines(items, gross.value);
+  }
   if (fieldId.startsWith('app6.')) return appendix6Lines(result, fieldId.slice(fieldId.lastIndexOf('.') + 1));
   const row = splitRowId(fieldId);
   if (row === null) return [];
+  if (fieldId.startsWith('app3.')) {
+    const group = result.appendix3.find((g) => g.id === row.key);
+    if (group) return appendix3Lines(group, row.field);
+    const code = result.appendix3.flatMap((g) => g.codes).find((c) => c.code === row.key);
+    return code ? payoutLines(code.items, code.gross.value) : [];
+  }
   if (fieldId.startsWith('app8p1.')) {
     const holding = result.appendix8Part1.find((h) => h.instrumentKey === row.key);
     return holding ? holdingLines(holding, row.field, options) : [];

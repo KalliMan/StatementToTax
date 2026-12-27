@@ -2,6 +2,8 @@ export { compute } from './compute';
 export { checkBrokerLimit, detectFiles } from './detectFiles';
 export type { InputFile } from './detectFiles';
 export { enrich, instrumentsNeedingCountry } from './enrich';
+export { applyPayoutKinds, payoutQuestions } from './payouts';
+export type { PayoutQuestion } from './payouts';
 export { prepare } from './prepare';
 export { resolveSecurities, SEPARATE } from './securities';
 export type { SecurityQuestion, SecurityRef } from './securities';
@@ -12,6 +14,7 @@ export type {
   MigrationAnswer,
   TransferAnswer,
   MissingCountry,
+  PayoutQuestions,
   PreparedInput,
   SecurityInfo,
   SourcedInstrument,

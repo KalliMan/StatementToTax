@@ -38,6 +38,9 @@ export const openQuestions: readonly OpenQuestion[] = [
   },
   { id: 'lending-interest-code', defaultOption: 'code-603', options: ['code-603', 'code-606'] },
   { id: 'interest-credit-cap', defaultOption: 'bulgarian-tax', options: ['bulgarian-tax', 'treaty-rate'] },
+  // Payouts to creators (step 21)
+  { id: 'creator-income-kind', defaultOption: 'chosen-by-user', options: ['chosen-by-user'] },
+  { id: 'payout-amount', defaultOption: 'payer-amount', options: ['payer-amount', 'amount-received'] },
   // Crypto (step 13)
   {
     id: 'crypto-rewards',

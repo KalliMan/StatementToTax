@@ -21,6 +21,14 @@ export interface Instrument {
 /** INTEREST: interest on broker cash, or income from lending shares (declared as interest). */
 export type InterestKind = 'broker-cash' | 'securities-lending';
 
+/** Which monetization tool of the platform a payout comes from. */
+export const PAYOUT_TOOLS = ['content-monetization', 'stars', 'subscriptions', 'other'] as const;
+export type PayoutTool = (typeof PAYOUT_TOOLS)[number];
+
+/** The kind of income a payout is, chosen by the user and never by the tool (`creator-income-kind`). */
+export const PAYOUT_KINDS = ['freelance', 'contract', 'copyright', 'ads', 'business'] as const;
+export type PayoutKind = (typeof PAYOUT_KINDS)[number];
+
 export type EventType =
   | 'BUY'
   | 'SELL'
@@ -38,7 +46,8 @@ export type EventType =
   | 'CORPORATE_ACTION'
   | 'REWARD' // crypto received for nothing (staking, learn): quantity only, enters the holding at cost 0
   | 'TOKEN_MIGRATION' // crypto: the holding of `instrument` moves to `migrateTo` with its cost, no sale
-  | 'NETWORK_FEE'; // crypto: coins spent on a network fee leave the holding, their cost stays (`crypto-network-fee`)
+  | 'NETWORK_FEE' // crypto: coins spent on a network fee leave the holding, their cost stays (`crypto-network-fee`)
+  | 'PAYOUT'; // money a platform pays a creator; no `instrument`, the payer is in `payout`
 
 export interface SourceRef {
   broker: string;
@@ -54,7 +63,7 @@ export interface BrokerEvent {
   instrument?: Instrument;
   quantity?: string; // positive
   price?: Money; // per share
-  gross?: Money; // BUY/SELL: quantity × price before fees; DIVIDEND and INTEREST: before tax
+  gross?: Money; // BUY/SELL: quantity × price before fees; DIVIDEND and INTEREST: before tax; PAYOUT: what was paid
   net?: Money;
   taxWithheld?: Money; // positive; required ('0' allowed) on DIVIDEND; optional on INTEREST (same currency as gross)
   fees?: Money;
@@ -75,6 +84,8 @@ export interface BrokerEvent {
   feeCoin?: { instrument: Instrument; quantity: string };
   /** Crypto TRANSFER_OUT: the part of `quantity` the file says was a network fee, used to pair transfers. */
   networkFee?: string;
+  /** PAYOUT: who paid and through which tool; `kind` is set by the pipeline from the user's answer. */
+  payout?: { payer: string; tool: PayoutTool; kind?: PayoutKind };
   needsReview?: string; // reason code; any value blocks the calculation
 }
 
