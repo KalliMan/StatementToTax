@@ -154,6 +154,8 @@ stop the run) → enrich (ISIN, country, Sofia date) → tax module → results 
 8. Binance crypto (Transaction History CSV): coin-to-coin trades, fees in another coin, transfers between
    exchanges, same code 5082; see `docs/plans/step-14-binance-crypto.md` (draft; step 0 pending).
 9. KuCoin crypto exports, on top of step 14's engine work; see `docs/plans/step-15-kucoin-crypto.md` (draft).
+10. Facebook and Instagram payouts to creators → Appendix 3 or Appendix 6, by the kind of income the user chooses;
+    see `docs/plans/step-21-facebook-payouts.md` (draft).
 
 ## Reference material (the maintainer's private Claude artifacts)
 
