@@ -45,9 +45,8 @@ export function FormIllustration({ kind, rows = [], row7 }: FormIllustrationProp
             <tbody>
               {mainRowKeys.map((key, index) => {
                 const n = String(index + 1);
-                const formRow: AppendixRow | null =
-                  key === 'r5' ? '5' : key === 'r6' ? '6' : key === 'r8' ? '8' : key === 'r9' ? '9' : null;
-                const marked = formRow !== null && rows.includes(formRow);
+                // Row n of the list is Appendix n.
+                const marked = (rows as readonly string[]).includes(n);
                 return (
                   <tr key={key} className={marked ? 'is-marked' : 'is-dimmed'}>
                     <td className="illus-n">{n}</td>

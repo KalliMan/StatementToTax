@@ -3,7 +3,8 @@
 StatementToTax is a free, open-source, browser-only web app. A Bulgarian tax resident uploads exports from
 their broker and sees exactly what to type into the annual tax return (ГДД по чл. 50 ЗДДФЛ) on the NAP portal,
 field by field, for **Appendix 5 (Table 2)** and **Appendix 8 (Parts I and III)**, with an explanation of how
-every number was worked out.
+every number was worked out. It also fills in Appendix 6 (interest, code 603) with Appendix 9 (Part II), and,
+for payouts Meta made to a creator, **Appendix 3 (Part I, up to row 6)** or Appendix 6, code 606.
 
 **No file ever leaves the user's device.** No backend, no accounts, no payments, no analytics on file content.
 
@@ -47,7 +48,8 @@ Stack: TypeScript, React, Vite, Vitest. Hosted on GitHub Pages at `statementtota
    - Also in the registry (`src/tax/bg/openQuestions.ts`): `app8-part1-grouping`, `etf-in-appendix8`,
      `same-day-order` (a purchase and a sale on one day with no time of day: purchases first), `sale-fees`,
      `fee-other-currency` (a fee in another currency than the price), `mixed-currency-cost` (one security bought in
-     different currencies), `employee-share-cost`, and `crypto-rewards`,
+     different currencies), `employee-share-cost`, `creator-income-kind` (which kind of income a creator's payouts
+     are: only the user chooses), `payout-amount` (what Meta paid, not what arrived), and `crypto-rewards`,
      `crypto-holdings-declaration`, `crypto-cost-method`, `crypto-transfer-out`,
      `crypto-token-migration` (step 13), `revolut-dividend-gross` (when Revolut's P&L is in a different
      currency, the dividend's gross is derived from the net amount and the P&L withholding ratio).
@@ -79,6 +81,10 @@ Stack: TypeScript, React, Vite, Vitest. Hosted on GitHub Pages at `statementtota
   user loads. Fees add to cost. Not FIFO.
 - **Foreign dividends** → Appendix 8, Part III, code 8141, credit method: Bulgarian tax 5% of gross, minus
   foreign tax withheld, capped at the Bulgarian tax.
+- **Payouts to creators** (Facebook, Instagram) → the user chooses the kind of income for each monetization
+  tool, the tool never does: codes 306 and 307 (25% flat expenses) and 304 (40%) in Appendix 3, Part I, up to
+  row 6; ads → Appendix 6, code 606, no expenses; a trader's activity → listed only (Appendix 2 is not filled in).
+  Social security, VAT, advance tax and tax withheld on a payout are not calculated; withheld tax is refused.
 - **Holdings on 31 December** → Appendix 8, Part I: country, quantity, acquisition date, cost in original
   currency and in euro, one row per holding.
 - **Currency conversion:** from 1 January 2026 each amount is converted to euro at the BNB reference rate of
@@ -155,7 +161,8 @@ stop the run) → enrich (ISIN, country, Sofia date) → tax module → results 
    exchanges, same code 5082; see `docs/plans/step-14-binance-crypto.md` (draft; step 0 pending).
 9. KuCoin crypto exports, on top of step 14's engine work; see `docs/plans/step-15-kucoin-crypto.md` (draft).
 10. Facebook and Instagram payouts to creators → Appendix 3 or Appendix 6, by the kind of income the user chooses;
-    see `docs/plans/step-21-facebook-payouts.md` (draft).
+    see `docs/plans/step-21-facebook-payouts.md` (21a, payouts typed in by hand, is built; 21b, a reader for Meta's
+    files, is a draft).
 
 ## Reference material (the maintainer's private Claude artifacts)
 

@@ -1,4 +1,5 @@
 import type { ManualEntry } from '../../brokers/manual';
+import type { PayoutKind, PayoutTool } from '../../core/events';
 import type { ResultSectionId } from '../../lib/resultSections';
 import type { ComputeOutcome, MigrationAnswer, PreparedInput, TransferAnswer } from '../../pipeline';
 
@@ -28,6 +29,7 @@ export type WizardAction =
   | { type: 'SET_SECURITIES'; answers: Record<string, string> } // security question id -> target key or 'separate'
   | { type: 'JOIN_SECURITIES'; pair: [string, string] } // node keys
   | { type: 'UNJOIN_SECURITIES'; pair: [string, string] }
+  | { type: 'SET_PAYOUT_KIND'; tool: PayoutTool; kind: PayoutKind }
   | { type: 'CLEAR_ANSWERS' } // the answers of the check step, for example those kept from before a reload
   | { type: 'SET_HISTORY_START'; brokerId: string; date: string | null } // null removes the start date
   | { type: 'CALCULATION_STARTED' }

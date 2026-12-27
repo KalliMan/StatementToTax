@@ -1,4 +1,5 @@
 import { dec } from '../../core/decimal';
+import { PAYOUT_TOOLS, type PayoutTool } from '../../core/events';
 import { countryCodes } from '../../lib/countries';
 import { manualCurrencies } from '../../rates/currencies';
 import type {
@@ -8,13 +9,17 @@ import type {
   ManualInstrumentKind,
   ManualKind,
   ManualLot,
+  ManualPayout,
   ManualSale,
   ManualSplit,
 } from './types';
 
 /** Draft values come straight from the form inputs (strings). */
 export type ManualDraft = Partial<
-  Record<keyof ManualLot | keyof ManualSale | keyof ManualDividend | keyof ManualSplit, string>
+  Record<
+    keyof ManualLot | keyof ManualSale | keyof ManualDividend | keyof ManualSplit | keyof ManualPayout,
+    string
+  >
 > & { kind: ManualKind };
 
 export type ManualFieldError = {
@@ -27,6 +32,8 @@ export type ManualFieldError = {
     | 'invalidIsin'
     | 'invalidDate'
     | 'afterTaxYear'
+    | 'beforeTaxYear'
+    | 'payoutTaxNotSupported'
     | 'unknownCurrency'
     | 'unknownCountry'
     | 'splitSame'
@@ -50,11 +57,13 @@ export const manualFieldOrder = [
   'isin',
   'country',
   'instrumentKind',
+  'tool',
   'date',
   'currency',
   'quantity',
   'totalCost',
   'proceeds',
+  'amount',
   'gross',
   'taxWithheld',
   'from',
@@ -91,6 +100,8 @@ export function validateManualEntry(
   const fail = (field: string, key: ManualFieldError['key']): void => {
     errors.push({ field, key });
   };
+
+  if (draft.kind === 'payout') return validatePayout(draft, taxYear, id);
 
   const label = (draft.label ?? '').trim();
   if (label === '') fail('label', 'required');
@@ -219,4 +230,53 @@ function validateSplit(
     return { errors: errors.sort((a, b) => rank(a.field) - rank(b.field)) };
   }
   return { entry: { id, kind: 'split', label, date, from, to } };
+}
+
+/**
+ * A payout has no security: only the tool, the day the money arrived, the currency, the amount and the tax withheld.
+ * Unlike other entries, the day must be in the tax year: a payout outside it is refused, never dropped.
+ */
+function validatePayout(
+  draft: ManualDraft,
+  taxYear: number,
+  id: string,
+): { entry: ManualPayout } | { errors: ManualFieldError[] } {
+  // Checked in the order of the form fields, so the errors come in that order.
+  const errors: ManualFieldError[] = [];
+  const fail = (field: string, key: ManualFieldError['key']): void => {
+    errors.push({ field, key });
+  };
+  const tool = (draft.tool ?? '').trim();
+  if (!(PAYOUT_TOOLS as readonly string[]).includes(tool)) fail('tool', 'required');
+
+  const date = (draft.date ?? '').trim();
+  if (date === '') fail('date', 'required');
+  else if (!isRealDate(date)) fail('date', 'invalidDate');
+  else if (date < `${taxYear}-01-01`) fail('date', 'beforeTaxYear');
+  else if (date > `${taxYear}-12-31`) fail('date', 'afterTaxYear');
+
+  const currency = (draft.currency ?? '').trim();
+  if (!manualCurrencies.includes(currency)) fail('currency', 'unknownCurrency');
+
+  const amount = parseNumber(draft.amount ?? '');
+  if ('error' in amount) fail('amount', amount.error);
+  else if (!dec(amount.value).gt(0)) fail('amount', 'mustBePositive');
+
+  const tax = parseNumber(draft.taxWithheld ?? '');
+  if ('error' in tax) fail('taxWithheld', tax.error);
+  else if (dec(tax.value).lt(0)) fail('taxWithheld', 'invalidNumber');
+  else if (dec(tax.value).gt(0)) fail('taxWithheld', 'payoutTaxNotSupported');
+
+  if (errors.length > 0 || 'error' in amount) return { errors };
+  return {
+    entry: {
+      id,
+      kind: 'payout',
+      tool: tool as PayoutTool,
+      date,
+      currency,
+      amount: amount.value,
+      taxWithheld: '0',
+    },
+  };
 }

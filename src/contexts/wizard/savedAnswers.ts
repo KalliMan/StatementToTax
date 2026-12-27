@@ -1,3 +1,4 @@
+import { PAYOUT_KINDS } from '../../core/events';
 import type { UserAnswers } from '../../pipeline';
 
 /**
@@ -38,6 +39,7 @@ function isAnswers(v: unknown): v is UserAnswers {
     optional(v.transfers, oneOf('same-coins', 'separate')) &&
     optional(v.cryptoValues, (a) => /^\d+(\.\d+)?$/.test(a)) &&
     optional(v.securities, () => true) &&
+    optional(v.payoutKinds, oneOf(...PAYOUT_KINDS)) &&
     (v.sameSecurity === undefined || (Array.isArray(v.sameSecurity) && v.sameSecurity.every(isPair)))
   );
 }

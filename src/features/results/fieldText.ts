@@ -42,8 +42,11 @@ export function copyValue(field: ResultField, m: Messages): string {
 }
 
 export function blockTitle(sectionId: ResultSectionId, block: ResultBlock, m: Messages): string {
-  return format(
-    sectionId === 'app5' || sectionId === 'app6' ? m.results.blockTitle.app5 : m.results.blockTitle.row,
-    block.titleParams,
-  );
+  // Rows 3 to 6 of Appendix 3 belong to no single code.
+  if (sectionId === 'app3' && block.titleParams.code === undefined) {
+    const { expenseGroup, total } = m.results.blockTitle;
+    return block.titleParams.percent === undefined ? total : format(expenseGroup, block.titleParams);
+  }
+  const byCode = sectionId === 'app3' || sectionId === 'app5' || sectionId === 'app6';
+  return format(byCode ? m.results.blockTitle.app5 : m.results.blockTitle.row, block.titleParams);
 }

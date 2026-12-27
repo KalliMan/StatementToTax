@@ -15,6 +15,7 @@ import { csvDownload } from './exportCsv';
 import { ExplainPanel } from './ExplainPanel';
 import { FormMirror } from './FormMirror';
 import { OpenQuestionsPanel } from './OpenQuestionsPanel';
+import { PayoutSummary } from './PayoutSummary';
 import { buildSections, findField, firstFieldId, visibleSections } from '../../lib/resultSections';
 import { SectionNav } from './SectionNav';
 import './results.css';
@@ -45,6 +46,9 @@ export function ResultsStep() {
   };
 
   if (result === null) return null;
+  // Payouts marked as a trader's income have no form fields: with nothing else there is no section at all.
+  const business = result.businessPayouts.length > 0;
+  const onlyBusiness = business && sections.length === 0;
   const section = sections.find((s) => s.id === state.sectionId) ?? sections[0];
 
   const selected = findField(sections, state.selectedFieldId);
@@ -79,17 +83,18 @@ export function ResultsStep() {
           ))}
         </div>
       ) : null}
-      {sections.length > 0 ? <BeforeYouStart result={result} sections={sections} /> : null}
+      {sections.length > 0 || business ? <BeforeYouStart result={result} sections={sections} /> : null}
       <div className={`results-layout${view === 'form' ? ' is-declaration' : ''}`}>
         {view === 'fields' ? <SectionNav sections={sections} /> : null}
         <div className="results-main">
-          {sections.length === 0 ? (
+          {onlyBusiness ? null : sections.length === 0 ? (
             <p className="form-empty">{format(m.results.nothingToDeclare, { year: config.taxYear })}</p>
           ) : view === 'form' ? (
             <DeclarationView sections={sections} result={result} />
           ) : section ? (
             <FormMirror section={section} />
           ) : null}
+          <PayoutSummary result={result} />
           <CryptoSummary result={result} />
           <OpenQuestionsPanel result={result} />
         </div>
@@ -106,7 +111,7 @@ export function ResultsStep() {
       <p className="disclaimer">{m.results.disclaimer}</p>
       <WizardFooter
         onBack={() => goToStep(3)}
-        onNext={download}
+        onNext={onlyBusiness ? undefined : download}
         nextLabel={m.nav.downloadCsv}
         extra={
           <button type="button" className="button button-secondary" onClick={reset}>

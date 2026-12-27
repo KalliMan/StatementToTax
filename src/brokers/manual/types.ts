@@ -1,4 +1,6 @@
-export type ManualKind = 'lot' | 'sale' | 'dividend' | 'split';
+import type { PayoutTool } from '../../core/events';
+
+export type ManualKind = 'lot' | 'sale' | 'dividend' | 'split' | 'payout';
 /** 'crypto': a coin held before the files start (an opening balance) or bought outside them; no country or ISIN. */
 export type ManualInstrumentKind = 'share' | 'etf' | 'fund' | 'crypto';
 
@@ -42,5 +44,16 @@ export interface ManualSplit {
   to: string; // positive decimal
 }
 
+/** Money a platform (Meta) paid a creator. No security, so none of the common fields. */
+export interface ManualPayout {
+  id: string;
+  kind: 'payout';
+  tool: PayoutTool;
+  date: string; // YYYY-MM-DD: the day the money reached the bank or PayPal account
+  currency: string;
+  amount: string; // what Meta paid, before any fee or currency exchange
+  taxWithheld: '0'; // any tax withheld is refused: it cannot be credited yet
+}
+
 /** Code that reads the fields of ManualEntryBase (country, currency, ...) must narrow on `kind` first. */
-export type ManualEntry = ManualLot | ManualSale | ManualDividend | ManualSplit;
+export type ManualEntry = ManualLot | ManualSale | ManualDividend | ManualSplit | ManualPayout;

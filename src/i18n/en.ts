@@ -306,6 +306,26 @@ export const en: Messages = {
       defaultChoice:
         'You decide for each pair; "Rename" is preselected: the quantity and cost move to the new token, with no sale.',
     },
+    'creator-income-kind': {
+      title: 'What kind of income are the Facebook/Instagram payouts?',
+      explanation:
+        "According to NAP this depends on the facts of each case, and its published answers differ: a service (freelance activity, code 306, or a non-employment contract, code 307), a copyright fee (code 304), income from ads shown on the profile (code 606) or a trader's activity (Appendix 2). The expenses and the tax depend on the kind.",
+      defaultChoice:
+        'You choose the kind on the Check step, one for each monetization tool. The tool does not suggest it.',
+    },
+    'payout-amount': {
+      title: 'Which amount is declared for a Meta payout?',
+      explanation:
+        'The bank or PayPal may take a fee and exchange the currency, so the amount that arrives may differ from the amount paid. Another reading: the amount received is declared.',
+      defaultChoice:
+        'You enter what Meta paid, in its currency, before fees and exchange; it is converted to euro at the BNB rate of the day the money arrived.',
+    },
+  },
+  payoutTools: {
+    'content-monetization': 'Content Monetization',
+    stars: 'Stars',
+    subscriptions: 'Subscriptions',
+    other: 'Other (for example bonuses)',
   },
   brokers: {
     binance: {
@@ -373,7 +393,10 @@ export const en: Messages = {
         'Do not open or edit the files before uploading.',
       ],
     },
-    manual: { name: 'Manual entry', files: 'DSK funds and other assets without a file' },
+    manual: {
+      name: 'Manual entry',
+      files: 'DSK funds, Facebook/Instagram payouts and others without a file',
+    },
   },
   steps: {
     broker: 'Broker',
@@ -521,6 +544,33 @@ export const en: Messages = {
     valueTrade: '{date}: swap {given} → {received}. Value in euro:',
     valueDeposit: '{date}: received {received} from outside. Acquisition cost in euro:',
     valueInvalid: 'Enter an amount, e.g. 123.45.',
+    payoutsTitle: 'What kind of income are the Facebook/Instagram payouts?',
+    payoutsLead:
+      'The tool does not choose for you: it depends on your own facts. Choose one kind for each monetization tool. The calculation waits until you answer. If you are not sure, ask an accountant.',
+    payoutsBrochure: "NAP's brochure for influencers (PDF, in Bulgarian)",
+    payoutQuestion: '{tool} · payouts: {count}',
+    payoutKinds: {
+      freelance: {
+        label: 'Freelance activity (code 306)',
+        when: 'You are registered as a self-employed professional and are paid for a service, and the activity is not organised as a business.',
+      },
+      contract: {
+        label: 'Non-employment contract (code 307)',
+        when: 'The service is one-off or occasional and you have no registration for it.',
+      },
+      copyright: {
+        label: 'Copyright fee (code 304)',
+        when: 'You are paid for rights over your own copyrighted content (copyright or licence fees).',
+      },
+      ads: {
+        label: 'Income from ads, "other income" (code 606)',
+        when: 'The money is from ads shown on your profile and the activity is not organised as a business.',
+      },
+      business: {
+        label: "Trader's activity (Appendix 2)",
+        when: 'The activity is systematic and organised for profit, even without a registered business.',
+      },
+    },
   },
   countries: {
     common: 'Most common',
@@ -551,6 +601,7 @@ export const en: Messages = {
     changeCountries: 'Change',
     sectionsTitle: 'Fill in on the NAP portal',
     sections: {
+      app3: 'Appendix 3 · Part I',
       app5: 'Appendix 5 · Table 2',
       app8p1: 'Appendix 8 · Part I',
       app6: 'Appendix 6 · Part I',
@@ -558,6 +609,8 @@ export const en: Messages = {
       app9p2: 'Appendix 9 · Part II',
     },
     headings: {
+      app3: 'APPENDIX No. 3 · PART I',
+      app3Sub: 'Income from other economic activity · code {code}',
       app5: 'APPENDIX No. 5 · TABLE 2',
       app5Sub: 'Income from the sale of financial assets · code {code}',
       app8p1: 'APPENDIX No. 8 · PART I',
@@ -565,11 +618,16 @@ export const en: Messages = {
       app8p3: 'APPENDIX No. 8 · PART III',
       app8p3Sub: 'Income from foreign sources (dividends)',
       app6: 'APPENDIX No. 6 · PART I',
-      app6Sub: 'Income from other sources (interest) · code {code}',
+      app6Sub: 'Income from other sources · code {code}',
       app9p2: 'APPENDIX No. 9 · PART II',
       app9p2Sub: 'Tax credit for tax paid abroad (interest)',
     },
-    blockTitle: { app5: 'Code {code}', row: 'Row {n} · {name}' },
+    blockTitle: {
+      app5: 'Code {code}',
+      row: 'Row {n} · {name}',
+      expenseGroup: '{percent}% expenses',
+      total: 'Total',
+    },
     fields: {
       salePrice: 'Total sale prices on the sale or exchange of financial assets',
       acquisitionCost: 'Total acquisition cost of the financial assets in column 3',
@@ -590,6 +648,12 @@ export const en: Messages = {
       allowedCredit: 'Amount of the tax credit recognised',
       taxDue: 'Tax due, payable under Art. 67(4) of the Personal Income Tax Act',
       interestGross: 'Interest, gross amount (no expenses)',
+      otherGross: 'Other income, gross amount (no expenses)',
+      app3Gross: 'Income received (row 1)',
+      app3Base: 'Income before expenses (row 3)',
+      app3Expenses: 'Expenses of the activity (row 4)',
+      app3Taxable: 'Taxable income (row 5)',
+      app3Total: 'Total taxable income (row 6)',
     },
     values: { shares: 'Shares' },
     copy: 'Copy',
@@ -607,6 +671,10 @@ export const en: Messages = {
     choiceMade: 'Used: {choice}',
     impactLine: 'Another reading ({policy}) would change "{field}" by {amount} €',
     csvHeader: 'Section;Row;Field;Value',
+    businessTitle: "Payouts marked as a trader's activity (Appendix 2)",
+    businessLead:
+      "The tool does not fill in Appendix 2: it needs accounting, so ask an accountant. A trader's income follows the accounting rules, not the day of payment, so this list is not an amount to type into the return.",
+    businessLine: '{date} · {tool}: {amount} {currency} = {eur} € at the BNB rate of the day',
     disclaimer: 'This tool is not tax advice. You are responsible for the return you file.',
   },
   declaration: {
@@ -638,16 +706,43 @@ export const en: Messages = {
       row6: 'Expenses for the activity (10 per cent of row 5)',
       row7: 'Taxable income from the property under Table 2 (row 5 – row 6)',
     },
+    app3: {
+      title: 'Appendix No. 3',
+      subtitle: 'income from other economic activity',
+      part1: 'Part I - Forming the taxable income',
+      cols: {
+        n: 'No.',
+        row: 'Row',
+        code60: '60% expenses: code',
+        amount60: '60% expenses: amount',
+        code40: '40% expenses: code',
+        amount40: '40% expenses: amount',
+        code25: '25% expenses: code',
+        amount25: '25% expenses: amount',
+      },
+      row1: 'Income received',
+      row2: 'The tool does not fill in this row; if it applies to you, rows 3–6 will differ',
+      row3: 'Income before expenses (row 1 – row 2)',
+      row4: 'Flat expenses of the activity',
+      row5: 'Taxable income (row 3 – row 4)',
+      row6: 'Total taxable income (sum of row 5)',
+      rowNotCalculated: 'Not calculated here: it depends on the social security contributions you paid',
+      note: 'Amounts are in euro. The row descriptions are short and in our own words, and the layout follows an older form: check it against the NAP portal.',
+      partIII:
+        'For codes 304 and 307, Part III of the appendix also asks who paid the income. The tool does not fill it in.',
+    },
     app6: {
       title: 'Appendix No. 6',
       subtitle: 'income from other sources under Art. 35 of the Personal Income Tax Act',
       part1: 'Part I - Forming the taxable income (interest, code 603)',
+      part1Other: 'Part I - Forming the taxable income',
       cols: {
         n: 'No.',
         c1: 'Code',
         c2: 'Gross amount of the income (no expenses)',
       },
       note: 'Interest from abroad is declared at its gross amount, with no expenses. If tax was withheld abroad, see Appendix No. 9.',
+      noteOther: 'Income with code 606 is entered at its gross amount, with no expenses.',
     },
     app9: {
       title: 'Appendix No. 9',
@@ -717,10 +812,21 @@ export const en: Messages = {
     rowNo: 'row {n}',
     items: {
       period: 'The return for {year} is filed from 10 January to 30 April {next}.',
+      periodBusiness:
+        "The return for {year} is filed from 10 January {next}. Appendices No. 3 and No. 6 are due by 30 April, and Appendix No. 2 (a trader's activity) by 30 June {next}. If you have both, ask an accountant which deadline applies to you.",
+      app3Other:
+        'If you have other income for Appendix No. 3 (for example from a civil contract), add it to these amounts: only the payouts you entered are here.',
+      socialSecurity:
+        'Social security contributions: the tool does NOT calculate them. According to NAP, a self-employed professional or a trader insures themselves: registration within 7 days of starting, monthly contributions by the 25th and a yearly settlement, also when they have an employment contract. Check what applies to you.',
+      vat: 'VAT: the tool does NOT check this. See which Meta company issued your invoice. If it is Meta Platforms Ireland, registration under Art. 97a(2) of the VAT Act is normally required before the first service, whatever the amount. If it is another company (for example in the USA), ask an accountant what applies.',
+      advanceTax:
+        'Advance tax: the tool does NOT calculate it. For income in Appendix No. 3 it is normally due quarterly for the first three quarters and declared under Art. 55 of the Personal Income Tax Act. Check what applies to you.',
       markAppendices: 'You will fill in Appendix {list}.',
       rowsPart3: 'In the main return (form 2001), Part III "Appendices to the return", put an "X" on {rows}.',
       otherIncome:
-        'If you have other income (salary, rent, fees), tick their appendices too. This tool fills in only Appendix No. 5 (Table 2), No. 6 (interest, code 603), No. 8 and No. 9 (Part II) for your securities and broker interest.',
+        'If you have other income (salary, rent, fees), tick their appendices too. This tool fills in only Appendix No. 3 (Part I, up to row 6) and No. 6 (code 606) for Facebook/Instagram payouts, No. 5 (Table 2), No. 6 (interest, code 603), No. 8 and No. 9 (Part II) for your securities and broker interest.',
+      app6Other:
+        'Enter the payouts marked as income from ads in Appendix No. 6, Part I, code 606: {amount} €. It is a gross amount, with no expenses.',
       app6Interest:
         'Enter the interest in Appendix No. 6, Part I, code 603: {amount} €. It is a gross amount, with no expenses. The NAP portal works out the tax on it.',
       app9Credit:
@@ -797,6 +903,14 @@ export const en: Messages = {
     interestKindBrokerCash: 'cash in the account',
     interestKindLending: 'shares lent out',
     interestSum: 'Sum of the interest in euro (payments: {count}) = {total} €',
+    payout: '{payer} · {tool}, payout of {date}: {gross} {currency}',
+    payoutSum: 'Sum of the payouts in euro (count: {count}) = {total} €',
+    flatExpenses: '{percent}% of {gross} € = {expenses} €',
+    payoutTaxable: '{gross} € − {expenses} € = {taxable} €',
+    payoutCodeGross: 'Code {code}: {gross} €',
+    payoutGroupGross: 'Sum of the codes with the same expenses = {total} €',
+    payoutGroupTaxable: 'Taxable income with {percent}% expenses: {taxable} €',
+    payoutTotal: 'Total = {total} €',
     interestBgTax: '10% of {gross} € = {bgTax} €',
     bgTax: '5% of {gross} € = {bgTax} €',
     credit: 'Credit = the smaller of {foreignTax} € and {bgTax} € = {credit} €',
@@ -816,8 +930,14 @@ export const en: Messages = {
   manualEntry: {
     open: '+ Enter an asset without a file by hand',
     title: 'Manual entry',
-    lead: 'For assets you have no broker file for: for example funds held through DSK, or shares whose acquisition cost you worked out with a tax adviser.',
-    kinds: { lot: 'Purchase', sale: 'Sale', dividend: 'Dividend', split: 'Split' },
+    lead: 'For assets you have no broker file for: for example funds held through DSK, or shares whose acquisition cost you worked out with a tax adviser. Facebook/Instagram payouts are entered here too.',
+    kinds: {
+      lot: 'Purchase',
+      sale: 'Sale',
+      dividend: 'Dividend',
+      split: 'Split',
+      payout: 'Facebook/Instagram payout',
+    },
     kindSwitchLabel: 'Type of entry',
     fields: {
       label: 'Ticker or short name',
@@ -834,7 +954,15 @@ export const en: Messages = {
       taxWithheld: 'Foreign tax withheld',
       splitFrom: 'Old shares',
       splitTo: 'New shares',
+      tool: 'Monetization tool',
+      amount: 'Amount',
+      payoutDate: 'Date the money arrived',
+      payoutAmount: 'Amount paid by Meta',
+      payoutTax: 'Tax withheld (0 if none)',
     },
+    chooseTool: 'Choose a tool',
+    payoutHint:
+      'The date is the day the money reached your bank or PayPal account, not the invoice date. The amount is what Meta paid, in its currency, before the fee of the bank or PayPal and before any exchange.',
     chooseCurrency: 'Choose a currency',
     instrumentKinds: {
       share: 'Shares (including SICAV funds)',
@@ -863,6 +991,9 @@ export const en: Messages = {
       invalidIsin: 'Invalid ISIN (12 characters, for example US0378331005).',
       invalidDate: 'Invalid date.',
       afterTaxYear: 'The date is after the end of the tax year.',
+      beforeTaxYear: 'The date is before the start of the tax year.',
+      payoutTaxNotSupported:
+        'The tool cannot yet credit tax withheld on this kind of income. Declare this payout with the help of an accountant.',
       unknownCurrency: 'Choose a currency from the list.',
       unknownCountry: 'Choose a country from the list.',
       splitSame: 'The number of old and new shares cannot be the same.',
@@ -883,6 +1014,9 @@ export const en: Messages = {
       'Broadcom shares from the VMware exchange: enter them as a purchase with the date and cost you settled with a tax adviser.',
   },
   openQuestionOptions: {
+    'chosen-by-user': 'you choose the kind of income',
+    'payer-amount': 'the amount paid by Meta',
+    'amount-received': 'the amount received',
     'value-given-by-user': 'the value is entered by you',
     'par-value': '1 stablecoin = 1 dollar or 1 euro',
     'average-cost-added-to-fee': 'at average cost, added to the fee',

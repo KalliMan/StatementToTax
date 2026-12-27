@@ -2,18 +2,23 @@ import { type FormEvent, type ReactNode } from 'react';
 import type { ManualKind } from '../../brokers/manual';
 import { CountryPicker } from '../../components/CountryPicker';
 import { useLanguageContext } from '../../contexts/language/useLanguageContext';
+import { PAYOUT_TOOLS } from '../../core/events';
 import type { bg } from '../../i18n/bg';
 import { manualCurrencies } from '../../rates/currencies';
 import type { ManualEntryForm as FormState, ManualField } from './useManualEntryForm';
 
-const kinds: readonly ManualKind[] = ['lot', 'sale', 'dividend', 'split'];
+const kinds: readonly ManualKind[] = ['lot', 'sale', 'dividend', 'split', 'payout'];
 const instrumentKinds = ['share', 'etf', 'fund', 'crypto'] as const;
 const amountFields: Record<ManualKind, readonly ManualField[]> = {
   lot: ['quantity', 'totalCost'],
   sale: ['quantity', 'proceeds'],
   dividend: ['gross', 'taxWithheld'],
   split: ['from', 'to'],
+  payout: ['amount', 'taxWithheld'],
 };
+
+/** The labels a payout has of its own: they say which day, which amount and what to enter without a tax. */
+const payoutLabels = { date: 'payoutDate', amount: 'payoutAmount', taxWithheld: 'payoutTax' } as const;
 
 type ControlProps = {
   id: string;
@@ -38,7 +43,10 @@ export function ManualEntryForm({ form }: { form: FormState }) {
   const { m } = useLanguageContext();
   const { draft, errors, editingId } = form;
   const t = m.manualEntry;
-  const crypto = draft.instrumentKind === 'crypto' && draft.kind !== 'split';
+  const payout = draft.kind === 'payout';
+  // A split and a payout have no security, so none of its fields.
+  const security = draft.kind !== 'split' && !payout;
+  const crypto = draft.instrumentKind === 'crypto' && security;
 
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -57,7 +65,15 @@ export function ManualEntryForm({ form }: { form: FormState }) {
     };
     return (
       <div className="manual-field" key={field}>
-        <label htmlFor={inputId(field)}>{t.fields[labelKeyOf(field)]}</label>
+        <label htmlFor={inputId(field)}>
+          {
+            t.fields[
+              payout && field in payoutLabels
+                ? payoutLabels[field as keyof typeof payoutLabels]
+                : labelKeyOf(field)
+            ]
+          }
+        </label>
         {control(common)}
         {errorKey !== undefined ? (
           <p id={errorId(field)} className="manual-field-error">
@@ -98,8 +114,23 @@ export function ManualEntryForm({ form }: { form: FormState }) {
       </div>
 
       <div className="manual-grid">
-        {text('label')}
-        {draft.kind === 'split' ? null : (
+        {payout
+          ? withField('tool', (common) => (
+              <select
+                {...common}
+                className="manual-input"
+                onChange={(event) => form.setField('tool', event.target.value)}
+              >
+                <option value="">{t.chooseTool}</option>
+                {PAYOUT_TOOLS.map((tool) => (
+                  <option key={tool} value={tool}>
+                    {m.payoutTools[tool]}
+                  </option>
+                ))}
+              </select>
+            ))
+          : text('label')}
+        {security ? (
           <>
             {text('name')}
             {crypto ? null : text('isin')}
@@ -130,7 +161,7 @@ export function ManualEntryForm({ form }: { form: FormState }) {
               </select>
             ))}
           </>
-        )}
+        ) : null}
         {withField('date', (common) => (
           <input
             {...common}
@@ -163,6 +194,7 @@ export function ManualEntryForm({ form }: { form: FormState }) {
       {draft.kind === 'lot' && crypto ? <p className="manual-hint">{t.cryptoHint}</p> : null}
       {draft.kind === 'lot' && !crypto ? <p className="manual-hint">{t.vmwareHint}</p> : null}
       {draft.kind === 'split' ? <p className="manual-hint">{t.splitHint}</p> : null}
+      {payout ? <p className="manual-hint">{t.payoutHint}</p> : null}
 
       <div className="manual-actions">
         <button type="submit" className="button button-primary">

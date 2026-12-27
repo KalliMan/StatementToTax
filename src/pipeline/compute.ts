@@ -5,11 +5,19 @@ import type { IssuerTable } from '../reference/issuerCountries';
 import type { CalcOptions } from '../tax/bg/results';
 import { enrich, instrumentsNeedingCountry } from './enrich';
 import { applyMigrations, migrationUses, unansweredMigrations } from './migrations';
+import { applyPayoutKinds, payoutQuestions, unansweredPayouts } from './payouts';
 import { mergeOpenQuestionUses } from './prepare';
 import { resolveSecurities } from './securities';
 import { applyTransfers, transferUses, unansweredTransfers } from './transfers';
 import { valueCryptoAmounts } from '../tax/bg/valueCrypto';
-import type { ComputeOutcome, CryptoQuestions, PreparedInput, SecurityInfo, UserAnswers } from './types';
+import type {
+  ComputeOutcome,
+  CryptoQuestions,
+  PayoutQuestions,
+  PreparedInput,
+  SecurityInfo,
+  UserAnswers,
+} from './types';
 
 const hasBlocking = (issues: Issue[]): boolean => issues.some((i) => i.severity === 'blocking');
 
@@ -35,6 +43,8 @@ export async function compute(
     ...(transferQuestions.length > 0 ? { transferQuestions } : {}),
     ...(valueQuestions.length > 0 ? { valueQuestions } : {}),
   };
+  const payoutAsked = payoutQuestions(events, prepared.taxYear);
+  const payouts: PayoutQuestions = payoutAsked.length > 0 ? { payoutQuestions: payoutAsked } : {};
   // Which rows of which files are the same security; everything after this step relies on the answer.
   const resolved = resolveSecurities(events, prepared.instruments, answers);
   const security: SecurityInfo = {
@@ -46,7 +56,7 @@ export async function compute(
     ...(resolved.joins.length > 0 ? { joins: resolved.joins } : {}),
   };
   if (resolved.unanswered.length > 0) {
-    return { status: 'needs-input', countryQuestions: [], ...crypto, ...security };
+    return { status: 'needs-input', countryQuestions: [], ...crypto, ...payouts, ...security };
   }
   if (hasBlocking(resolved.issues)) {
     return { status: 'blocked', issues: [...prepared.issues, ...resolved.issues], ...security };
@@ -66,14 +76,16 @@ export async function compute(
     instrumentsNeedingCountry(enriched.events, prepared.taxYear).length > 0 ||
     unansweredMigrations(migrationQuestions, answers).length > 0 ||
     unansweredTransfers(transferQuestions, answers).length > 0 ||
-    valued.unanswered.length > 0
+    valued.unanswered.length > 0 ||
+    unansweredPayouts(payoutAsked, answers).length > 0
   ) {
-    return { status: 'needs-input', countryQuestions, ...crypto, ...security };
+    return { status: 'needs-input', countryQuestions, ...crypto, ...payouts, ...security };
   }
 
   const rates = await loadRateTable(requiredRates(enriched.events, prepared.taxYear));
   const warnings = [...prepared.issues, ...enriched.issues].filter((i) => i.severity === 'warning');
-  const result = calculate({ events: enriched.events, taxYear: prepared.taxYear, rates, options });
+  const answered = applyPayoutKinds(enriched.events, answers);
+  const result = calculate({ events: answered, taxYear: prepared.taxYear, rates, options });
   if (result.status === 'blocked') {
     return { status: 'blocked', issues: [...result.issues, ...warnings], ...security };
   }
@@ -92,6 +104,7 @@ export async function compute(
     issues: [...result.issues, ...warnings],
     countryQuestions,
     ...crypto,
+    ...payouts,
     ...security,
   };
 }

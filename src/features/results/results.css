@@ -115,6 +115,10 @@
   color: #5c3b00;
 }
 
+.payout-summary li {
+  overflow-wrap: anywhere;
+}
+
 .form-empty {
   margin: 0;
   padding: 16px;

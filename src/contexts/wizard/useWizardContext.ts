@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useMemo, type Dispatch } from 'react';
 import type { ManualEntry } from '../../brokers/manual';
+import type { PayoutKind, PayoutTool } from '../../core/events';
 import type { ComputeOutcome, MigrationAnswer, PreparedInput, TransferAnswer } from '../../pipeline';
 import type { ResultSectionId } from '../../lib/resultSections';
 import type { UploadedFile, WizardAction, WizardStep } from './WizardActionTypes';
@@ -78,6 +79,10 @@ export function useWizardContext() {
     (pair: [string, string]) => dispatch({ type: 'UNJOIN_SECURITIES', pair }),
     [dispatch],
   );
+  const setPayoutKind = useCallback(
+    (tool: PayoutTool, kind: PayoutKind) => dispatch({ type: 'SET_PAYOUT_KIND', tool, kind }),
+    [dispatch],
+  );
   const clearAnswers = useCallback(() => dispatch({ type: 'CLEAR_ANSWERS' }), [dispatch]);
   const setHistoryStart = useCallback(
     (brokerId: string, date: string | null) => dispatch({ type: 'SET_HISTORY_START', brokerId, date }),
@@ -122,6 +127,7 @@ export function useWizardContext() {
       setSecurities,
       joinSecurities,
       unjoinSecurities,
+      setPayoutKind,
       clearAnswers,
       setHistoryStart,
       calculationStarted,
@@ -150,6 +156,7 @@ export function useWizardContext() {
       setSecurities,
       joinSecurities,
       unjoinSecurities,
+      setPayoutKind,
       clearAnswers,
       setHistoryStart,
       calculationStarted,

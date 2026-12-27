@@ -344,3 +344,97 @@ describe('manual crypto entry', () => {
     expect('errors' in result && result.errors.map((e) => e.key)).toEqual(['cryptoNoDividend']);
   });
 });
+
+const payoutDraft: ManualDraft = {
+  kind: 'payout',
+  tool: 'stars',
+  date: '2026-01-12',
+  currency: 'USD',
+  amount: '500,00',
+  taxWithheld: '0',
+};
+
+describe('manual payout', () => {
+  it('keeps only the tool, the day, the currency, the amount and no tax', () => {
+    expect(valid({ ...payoutDraft, label: 'x', country: 'XX', isin: 'bad' })).toEqual({
+      id: 'id-1',
+      kind: 'payout',
+      tool: 'stars',
+      date: '2026-01-12',
+      currency: 'USD',
+      amount: '500.00',
+      taxWithheld: '0',
+    });
+    expect(valid({ ...payoutDraft, taxWithheld: '0,00' })).toMatchObject({ taxWithheld: '0' });
+  });
+
+  it('refuses tax withheld, and needs the field', () => {
+    expect(errorsOf({ ...payoutDraft, taxWithheld: '0,01' })).toEqual([
+      { field: 'taxWithheld', key: 'payoutTaxNotSupported' },
+    ]);
+    expect(errorsOf({ ...payoutDraft, taxWithheld: '' })).toEqual([
+      { field: 'taxWithheld', key: 'required' },
+    ]);
+    expect(errorsOf({ ...payoutDraft, taxWithheld: '-1' })).toEqual([
+      { field: 'taxWithheld', key: 'invalidNumber' },
+    ]);
+  });
+
+  it('refuses a day outside the tax year', () => {
+    expect(errorsOf({ ...payoutDraft, date: '2025-12-31' })).toEqual([
+      { field: 'date', key: 'beforeTaxYear' },
+    ]);
+    expect(errorsOf({ ...payoutDraft, date: '2027-01-01' })).toEqual([
+      { field: 'date', key: 'afterTaxYear' },
+    ]);
+    expect(errorsOf({ ...payoutDraft, date: '2026-02-30' })).toEqual([{ field: 'date', key: 'invalidDate' }]);
+    expect(valid({ ...payoutDraft, date: '2026-01-01' })).toMatchObject({ date: '2026-01-01' });
+    expect(valid({ ...payoutDraft, date: '2026-12-31' })).toMatchObject({ date: '2026-12-31' });
+  });
+
+  it('asks for a tool and reports the errors in the order of the form fields', () => {
+    expect(errorsOf({ ...payoutDraft, tool: 'ads' })).toEqual([{ field: 'tool', key: 'required' }]);
+    const all = errorsOf({ kind: 'payout', tool: '', date: '', currency: '', amount: '0', taxWithheld: '' });
+    expect(all.map((e) => e.field)).toEqual(['tool', 'date', 'currency', 'amount', 'taxWithheld']);
+  });
+
+  it('becomes a PAYOUT from Meta without an instrument', () => {
+    const { events, instruments } = manualToEvents([valid(payoutDraft)]);
+    expect(events).toEqual([
+      {
+        id: 'manual:id-1',
+        source: { broker: 'manual', file: '', row: 1 },
+        type: 'PAYOUT',
+        time: '2026-01-12',
+        gross: { amount: '500.00', currency: 'USD' },
+        payout: { payer: 'Meta', tool: 'stars' },
+      },
+    ]);
+    expect(instruments).toEqual([]);
+  });
+
+  it('is saved and loaded again, in the same version of the file', () => {
+    const saved = valid(payoutDraft, 'a');
+    const text = entriesToJson([saved]);
+    expect(JSON.parse(text)).toMatchObject({ version: 1 });
+    const loaded = entriesFromJson(text, 2026);
+    if ('error' in loaded) throw new Error(loaded.error);
+    expect(loaded.entries).toEqual([{ ...saved, id: expect.any(String) }]);
+  });
+
+  it('rejects a saved payout with tax withheld', () => {
+    const file = JSON.parse(entriesToJson([valid(payoutDraft)]));
+    file.entries[0].taxWithheld = '1';
+    expect(entriesFromJson(JSON.stringify(file), 2026)).toEqual({ error: 'invalidEntry', index: 1 });
+  });
+
+  it('still loads a file saved before payouts existed', () => {
+    const text = JSON.stringify({
+      format: 'statementtotax-manual',
+      version: 1,
+      entries: [{ kind: 'split', label: 'ACME', date: '2026-02-03', from: '1', to: '4' }],
+    });
+    const loaded = entriesFromJson(text, 2026);
+    expect('entries' in loaded && loaded.entries).toMatchObject([{ kind: 'split', label: 'ACME' }]);
+  });
+});

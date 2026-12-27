@@ -38,12 +38,18 @@ function emptyDraft(kind: ManualKind): ManualDraft {
     taxWithheld: '',
     from: '',
     to: '',
+    tool: '',
+    amount: '',
   };
 }
 
 function draftOf(entry: ManualEntry): ManualDraft {
   if (entry.kind === 'split') {
     return { ...emptyDraft('split'), label: entry.label, date: entry.date, from: entry.from, to: entry.to };
+  }
+  if (entry.kind === 'payout') {
+    const { tool, date, currency, amount, taxWithheld } = entry;
+    return { ...emptyDraft('payout'), tool, date, currency, amount, taxWithheld };
   }
   const draft: ManualDraft = {
     ...emptyDraft(entry.kind),

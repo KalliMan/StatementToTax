@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import type { ManualEntry } from '../../brokers/manual';
+import type { ManualLot } from '../../brokers/manual';
 import { config } from '../../config';
 import type { ComputeOutcome, PreparedInput } from '../../pipeline';
 import type { UploadedFile, WizardAction } from './WizardActionTypes';
@@ -21,7 +21,7 @@ const prepared = (overrides: Partial<PreparedInput> = {}): PreparedInput => ({
   ...overrides,
 });
 
-const entry = (id: string): ManualEntry => ({
+const entry = (id: string): ManualLot => ({
   id,
   kind: 'lot',
   label: 'ACME',
@@ -117,6 +117,18 @@ describe('wizardReducer: stale results', () => {
     expect(state).toMatchObject({ outcome: null, entered: {}, maxReachedStep: 3 });
   });
 
+  it('keeps one kind of income per tool, lets it be changed and clears the results', () => {
+    const state = run(
+      withResults,
+      { type: 'SET_PAYOUT_KIND', tool: 'stars', kind: 'ads' },
+      { type: 'SET_PAYOUT_KIND', tool: 'other', kind: 'business' },
+      { type: 'SET_PAYOUT_KIND', tool: 'stars', kind: 'copyright' },
+    );
+    expect(state.answers.payoutKinds).toEqual({ stars: 'copyright', other: 'business' });
+    expect(state).toMatchObject({ outcome: null, entered: {}, maxReachedStep: 3 });
+    expect(wizardReducer(state, { type: 'CLEAR_ANSWERS' }).answers).toEqual({ countries: {} });
+  });
+
   it('merges the security answers and clears the results', () => {
     const first = wizardReducer(withResults, { type: 'SET_SECURITIES', answers: { 'ACME|a': 'separate' } });
     expect(first).toMatchObject({ outcome: null, entered: {}, maxReachedStep: 3 });
@@ -202,7 +214,7 @@ describe('wizardReducer: stale results', () => {
       type: 'UPDATE_MANUAL_ENTRY',
       entry: { ...entry('a'), label: 'X' },
     });
-    expect(updated.manualEntries.map((e) => [e.id, e.label])).toEqual([
+    expect(updated.manualEntries.map((e) => [e.id, 'label' in e ? e.label : ''])).toEqual([
       ['a', 'X'],
       ['b', 'ACME'],
     ]);

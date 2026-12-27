@@ -107,6 +107,14 @@
   font-size: 13px;
 }
 
+.decl-table-app3p1 {
+  min-width: 860px;
+}
+
+.decl-table-app3p1 .decl-label {
+  min-width: 14rem;
+}
+
 .decl-table-app5t2 {
   min-width: 640px;
 }

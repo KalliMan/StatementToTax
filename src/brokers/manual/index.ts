@@ -8,6 +8,7 @@ export type {
   ManualInstrumentKind,
   ManualKind,
   ManualLot,
+  ManualPayout,
   ManualSale,
   ManualSplit,
 } from './types';

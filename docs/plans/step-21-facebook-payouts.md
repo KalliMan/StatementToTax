@@ -1,6 +1,6 @@
 # Step 21: Facebook and Instagram payouts
 
-Status: **draft for the maintainer's review** (27 Dec 2026). No code yet. Two pull requests:
+Status: **21a built** (27 Dec 2026), for the maintainer's review. 21b is a draft. Two pull requests:
 
 - **21a**: payouts typed in by hand, Appendix 3 and Appendix 6 code 606. Can start now.
 - **21b**: a reader for Meta's payout download. **Waits for step 0** (the structure of a real download).
@@ -90,13 +90,26 @@ That is why 21a does not need a file: a creator has at most about 12 payouts a y
 5. **Amount:** what Meta paid, in Meta's currency, before any fee of the bank or PayPal and before their currency
    exchange. New open question `payout-amount`, default `payer-amount`, alternative `amount-received`.
 6. **Date:** the day the money reached the bank or PayPal account. The form says so next to the field.
-7. **Foreign tax withheld is not supported.** The form asks "Удържан ли е данък?"; on yes the entry is refused with a
-   message. Nothing public confirms that Meta withholds tax from Bulgarian creators, and the credit (Appendix 9) for
+7. **Foreign tax withheld is not supported.** The form has the required field "tax withheld, 0 if none"; a value above
+   zero is refused with a message (`payoutTaxNotSupported`), and the entry stores `taxWithheld: '0'`. Nothing public confirms that Meta withholds tax from Bulgarian creators, and the credit (Appendix 9) for
    income with flat expenses needs its own research.
 8. **The event has no `instrument`.** A payer called `META` would be mixed with Meta Platforms shares, which are matched
    by ticker. `PAYOUT` gets its own `payout` field.
 9. **Only Meta for now**, but nothing in the engine names it, so YouTube or TikTok can follow as other payers.
 10. **No new broker card in 21a.** The text of the manual entry card mentions Facebook payouts.
+11. **Outside the tax year:** a payout dated before 1 January (`beforeTaxYear`) or after 31 December
+    (`afterTaxYear`) of the tax year is refused in the form. The engine backstop ignores an earlier one (like
+    interest), warns about a later one, and blocks a tax-year payout without a kind, without a positive amount or with
+    tax withheld.
+12. **The payer is the text `Meta`.** The answers are put on the events by the pipeline; while a tool with payouts has
+    no answer the outcome is `needs-input`. The question stays on screen and can be changed.
+13. **Rounding:** the euro amounts are added in full and the total is rounded; row 4 = rounded row 3 × rate, row 5 =
+    row 3 − row 4, row 6 = sum of row 5.
+14. **Only payouts:** when everything is `business` there is no form section, no view switch and no CSV download; the
+    list, the checklist and the open questions remain.
+15. **Appendix 3 per group, as on the form:** row 1 is per code; rows 3 to 5 add the codes with the same flat expenses
+    (306 and 307) before the 25% is taken. Row 2 is left blank with a note that the tool does not fill it in. The row
+    descriptions are our own short words.
 
 ## Files (21a, in implementation order)
 
@@ -139,6 +152,7 @@ export interface ManualPayout {
   date: string; // the day the money was credited
   currency: string;
   amount: string;
+  taxWithheld: '0'; // anything else is refused
 }
 
 // pipeline/types.ts: UserAnswers
@@ -153,24 +167,31 @@ export interface PayoutItem {
   tool: PayoutTool;
   gross: Conversion;
 }
-export interface Appendix3Column {
+export interface Appendix3Code {
   code: '304' | '306' | '307';
-  gross: FieldValue; // rows 1 and 3
-  expenses: string; // row 4 = round2(row 3 × 25% or 40%)
-  taxable: string; // row 5 = row 3 − row 4
+  gross: FieldValue; // row 1
   items: PayoutItem[];
 }
+export interface Appendix3Group {
+  id: '40' | '25';
+  expenseRate: string; // '0.40' or '0.25'
+  codes: Appendix3Code[]; // only codes with payouts, in code order
+  gross: string; // row 3 = the sum of row 1
+  expenses: string; // row 4 = round2(row 3 × rate)
+  taxable: string; // row 5 = row 3 − row 4
+}
 // on the ok result
-appendix3: Appendix3Column[]; // only codes with payouts, in code order
+appendix3: Appendix3Group[]; // only groups with payouts, 40% first
 appendix3Total: string; // row 6
 appendix6Other: { code: '606'; gross: FieldValue; items: PayoutItem[] };
 businessPayouts: PayoutItem[]; // decision 3
 ```
 
-Field ids: `app3.<code>.gross`, `app3.<code>.expenses`, `app3.<code>.taxable`, `app3.total`, `app6.606.gross`.
+Field ids: `app3.<code>.gross`, `app3.<40|25>.gross`, `app3.<40|25>.expenses`, `app3.<40|25>.taxable`, `app3.total`,
+`app6.606.gross`.
 
-The layout of Appendix 3 comes from the form for 2019 [10]: Part I has codes and amounts in columns 3 to 8 (40% codes in
-columns 5 and 6, 25% codes in 7 and 8), rows 1 to 10; Part III lists the payers for codes 304 and 307. Mark it
+The layout of Appendix 3 comes from the form for 2019 [10]: Part I has three pairs of columns, code and amount: 3 and 4
+(60%), 5 and 6 (40%), 7 and 8 (25%). Row 1 has a line per code; rows 2 to 5 have **one amount per pair**. It has rows 1 to 10; Part III lists the payers for codes 304 and 307. Mark it
 `// CHECK WITH NAP PORTAL (Jan 2027)`, as Appendices 6 and 9. **Open until then:** where Part III puts a foreign payer
 without a Bulgarian company number.
 
@@ -186,7 +207,7 @@ Total **685.33 €**.
 | `ads` (606)                         | none                                         | 685.33  |
 | `business`                          | no fields; both payouts in `businessPayouts` |         |
 
-Also: no answer → `needs-input`; two tools with different answers → two Appendix 3 columns and row 6 as their sum;
+Also: no answer → `needs-input`; codes 304 and 306 → two groups and row 6 as their sum; 306 and 307 → one group;
 interest (603) and payouts (606) together → two rows in Appendix 6; Meta shares and Meta payouts together → the holding
 is unchanged; tax withheld → entry refused; a date before or after the tax year → entry refused; an entry file saved
 before this step still loads.

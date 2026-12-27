@@ -6,7 +6,13 @@ import type { DatedEvent } from '../../core/order';
 import { planSplits } from '../../core/splits';
 import type { RateTable } from '../../rates/RateTable';
 import type { RateNeed } from '../../rates/loadRates';
-import { buildAppendix5, buildAppendix6 } from './appendices';
+import {
+  buildAppendix3,
+  buildAppendix5,
+  buildAppendix6,
+  buildAppendix6Other,
+  businessPayoutsOf,
+} from './appendices';
 import { openQuestions } from './openQuestions';
 import type { LevaCostRounding } from './openQuestions';
 import { defaultCalcOptions } from './results';
@@ -25,7 +31,7 @@ import { purchase, reward } from './walk/acquisitions';
 import { isCrypto, issue } from './walk/common';
 import { Walk } from './walk/context';
 import { networkFee, sale, tokenMigration, transferOut } from './walk/disposals';
-import { dividend, interest } from './walk/income';
+import { dividend, interest, payout } from './walk/income';
 import { split } from './walk/split';
 import { yearEndRows } from './walk/yearEnd';
 
@@ -75,6 +81,9 @@ function walkEvents(prepared: DatedEvent[], taxYear: number, rates: RateTable, p
       case 'INTEREST':
         interest(walk, e, date);
         break;
+      case 'PAYOUT':
+        payout(walk, e, date);
+        break;
       case 'SPLIT': {
         const group = splits.get(e);
         if (group) split(walk, e, group); // otherwise another report of a split applied elsewhere
@@ -87,14 +96,24 @@ function walkEvents(prepared: DatedEvent[], taxYear: number, rates: RateTable, p
   }
 
   const rows = yearEndRows(walk);
-  const { issues, sales, cryptoTransfersOut, cryptoRewards, interestItems, uses } = walk;
-  return { issues, sales, cryptoTransfersOut, cryptoRewards, interest: interestItems, uses, ...rows };
+  const { issues, sales, cryptoTransfersOut, cryptoRewards, interestItems, payoutItems, uses } = walk;
+  return {
+    issues,
+    sales,
+    cryptoTransfersOut,
+    cryptoRewards,
+    interest: interestItems,
+    payouts: payoutItems,
+    uses,
+    ...rows,
+  };
 }
 
 export function calculate(input: CalcInput): CalcResult {
   const options = input.options ?? defaultCalcOptions;
   const { taxYear, rates } = input;
-  if (!supportedTaxYears[taxYear]) {
+  const rules = supportedTaxYears[taxYear];
+  if (!rules) {
     return {
       status: 'blocked',
       issues: [issue('blocking', 'unsupported-tax-year', { year: String(taxYear) })],
@@ -142,6 +161,8 @@ export function calculate(input: CalcInput): CalcResult {
     });
   }
 
+  const appendix3 = buildAppendix3(chosen.payouts, rules);
+
   return {
     status: 'ok',
     taxYear,
@@ -156,6 +177,10 @@ export function calculate(input: CalcInput): CalcResult {
     cryptoRewards: chosen.cryptoRewards,
     appendix8Part3: chosen.dividends,
     appendix6: buildAppendix6(chosen.interest),
+    appendix6Other: buildAppendix6Other(chosen.payouts, rules),
+    appendix3: appendix3.groups,
+    appendix3Total: appendix3.total,
+    businessPayouts: businessPayoutsOf(chosen.payouts),
     appendix9Part2: chosen.interestCredits,
     openQuestionsUsed,
     levaRoundingImpact,

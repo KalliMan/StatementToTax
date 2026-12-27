@@ -1,5 +1,6 @@
 import { sofiaDate } from '../../core/dates';
 import { dec } from '../../core/decimal';
+import { PAYOUT_KINDS } from '../../core/events';
 import type { BrokerEvent, Instrument, Money } from '../../core/events';
 import type { Issue } from '../../core/issues';
 import { sortEvents } from '../../core/order';
@@ -142,6 +143,16 @@ function missingFields(e: BrokerEvent, inTaxYear: boolean): string[] {
       }
       if (e.interestKind !== 'broker-cash' && e.interestKind !== 'securities-lending')
         missing.push('interestKind');
+      break;
+    case 'PAYOUT':
+      // A backstop: the manual entry and the pipeline already give all of this. No instrument on purpose.
+      if (!inTaxYear) break;
+      if (!isValidMoney(e.gross) || !dec(e.gross.amount).greaterThan(0)) missing.push('gross');
+      if (!e.payout || e.payout.kind === undefined || !PAYOUT_KINDS.includes(e.payout.kind))
+        missing.push('kind');
+      // Tax withheld abroad on such income is not supported: it must never be dropped in silence.
+      if (e.taxWithheld !== undefined && !(isValidMoney(e.taxWithheld) && dec(e.taxWithheld.amount).isZero()))
+        missing.push('taxWithheld');
       break;
     case 'VEST':
     case 'ESPP_PURCHASE':

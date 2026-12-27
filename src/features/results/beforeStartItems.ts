@@ -4,7 +4,7 @@ import { format } from '../../i18n/format';
 import { table2Totals } from './declaration/declarationLayout';
 import type { OkCalcResult, ResultSection } from '../../lib/resultSections';
 
-export type AppendixRow = '5' | '6' | '8' | '9';
+export type AppendixRow = '2' | '3' | '5' | '6' | '8' | '9';
 
 export type BeforeStartKey = keyof Messages['beforeStart']['items'];
 
@@ -23,8 +23,12 @@ export function buildBeforeStart(
   m: Messages,
 ): BeforeStartItem[] {
   const has = (id: ResultSection['id']) => sections.some((s) => s.id === id);
+  const app3 = has('app3');
   const app5 = has('app5');
   const app6 = has('app6');
+  // Appendix 2 is not filled in by the tool, but the user has to attach it.
+  const business = result.businessPayouts.length > 0;
+  const payouts = business || app3 || result.appendix6Other.items.length > 0;
   const part3 = has('app8p3');
   const app8 = has('app8p1') || part3;
   const app9 = has('app9p2');
@@ -38,6 +42,8 @@ export function buildBeforeStart(
 
   // Appendices in form order.
   const used: AppendixRow[] = [
+    ...(business ? (['2'] as const) : []),
+    ...(app3 ? (['3'] as const) : []),
     ...(app5 ? (['5'] as const) : []),
     ...(app6 ? (['6'] as const) : []),
     ...(app8 ? (['8'] as const) : []),
@@ -54,7 +60,8 @@ export function buildBeforeStart(
   );
 
   const items: BeforeStartItem[] = [
-    { id: 'period', params: { year, next } },
+    // Appendix 2 has a later deadline than the rest, so the usual one is not stated as the only one.
+    { id: business ? 'periodBusiness' : 'period', params: { year, next } },
     { id: 'markAppendices', params: { list: join(appendices) } },
     {
       id: 'rowsPart3',
@@ -64,6 +71,15 @@ export function buildBeforeStart(
     },
     { id: 'otherIncome', params: {} },
   ];
+  if (app3) items.push({ id: 'app3Other', params: {} });
+  // Never "none is due": the tool does not know the facts these depend on.
+  if (payouts) {
+    items.push(
+      { id: 'socialSecurity', params: {} },
+      { id: 'vat', params: {} },
+      { id: 'advanceTax', params: {} },
+    );
+  }
   if (app5) {
     items.push({
       id: 'app5Part2',
@@ -71,7 +87,10 @@ export function buildBeforeStart(
       illustration: 'app5Part2',
     });
   }
-  if (app6) items.push({ id: 'app6Interest', params: { amount: result.appendix6.gross.value } });
+  if (app6 && result.appendix6.items.length > 0)
+    items.push({ id: 'app6Interest', params: { amount: result.appendix6.gross.value } });
+  if (app6 && result.appendix6Other.items.length > 0)
+    items.push({ id: 'app6Other', params: { amount: result.appendix6Other.gross.value } });
   if (app9) items.push({ id: 'app9Credit', params: { amount: fmt2(interestCredit) } });
   if (part3 && !app9) items.push({ id: 'noApp9', params: {} });
   if (part3 && foreignTaxPaid) items.push({ id: 'proof', params: {}, illustration: 'mainRow18' });

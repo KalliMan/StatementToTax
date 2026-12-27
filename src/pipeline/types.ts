@@ -1,8 +1,9 @@
 import type { MigrationCandidate } from '../brokers/types';
-import type { BrokerEvent, Instrument } from '../core/events';
+import type { BrokerEvent, Instrument, PayoutKind } from '../core/events';
 import type { Issue } from '../core/issues';
 import type { CalcResult, OpenQuestionUse } from '../tax/bg/results';
 import type { CryptoValueQuestion } from '../tax/bg/valueCrypto';
+import type { PayoutQuestion } from './payouts';
 import type { SecurityQuestion, SecurityRef } from './securities';
 import type { TransferCandidate } from './transfers';
 
@@ -52,6 +53,7 @@ export interface UserAnswers {
   cryptoValues?: Record<string, string>; // CryptoValueQuestion id -> euro amount typed by the user
   securities?: Record<string, string>; // SecurityQuestion id -> the key of a target, or 'separate'
   sameSecurity?: [string, string][]; // node keys joined by the user (one company under two tickers)
+  payoutKinds?: Record<string, PayoutKind>; // PayoutTool -> the kind of income the user chose
 }
 
 /** The crypto questions of the check step; each list stays on screen with its answers. */
@@ -59,6 +61,11 @@ export interface CryptoQuestions {
   migrationQuestions?: MigrationCandidate[];
   transferQuestions?: TransferCandidate[];
   valueQuestions?: CryptoValueQuestion[];
+}
+
+/** One question per monetization tool with payouts; it stays on screen with its answer. */
+export interface PayoutQuestions {
+  payoutQuestions?: PayoutQuestion[];
 }
 
 /** The questions about which rows are the same security, and what the join block offers. */
@@ -70,7 +77,9 @@ export interface SecurityInfo {
 
 export type ComputeOutcome =
   | ({ status: 'blocked'; issues: Issue[] } & SecurityInfo)
-  | ({ status: 'needs-input'; countryQuestions: MissingCountry[] } & CryptoQuestions & SecurityInfo)
+  | ({ status: 'needs-input'; countryQuestions: MissingCountry[] } & CryptoQuestions &
+      PayoutQuestions &
+      SecurityInfo)
   | ({
       status: 'ok';
       result: Extract<CalcResult, { status: 'ok' }>;
@@ -78,4 +87,5 @@ export type ComputeOutcome =
       /** The securities the user was asked a country for (may be empty); they stay editable. */
       countryQuestions: MissingCountry[];
     } & CryptoQuestions &
+      PayoutQuestions &
       SecurityInfo);

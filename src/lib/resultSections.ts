@@ -3,9 +3,16 @@ import type { CalcResult } from '../tax/bg/results';
 
 export type OkCalcResult = Extract<CalcResult, { status: 'ok' }>;
 
-export type ResultSectionId = 'app5' | 'app6' | 'app8p1' | 'app8p3' | 'app9p2';
+export type ResultSectionId = 'app3' | 'app5' | 'app6' | 'app8p1' | 'app8p3' | 'app9p2';
 /** In the order of the form's appendices. */
-export const resultSectionIds: readonly ResultSectionId[] = ['app5', 'app6', 'app8p1', 'app8p3', 'app9p2'];
+export const resultSectionIds: readonly ResultSectionId[] = [
+  'app3',
+  'app5',
+  'app6',
+  'app8p1',
+  'app8p3',
+  'app9p2',
+];
 
 export type FieldLabelKey = keyof Messages['results']['fields'];
 export type FieldValueKey = keyof Messages['results']['values'];
@@ -21,7 +28,7 @@ export interface ResultField {
 
 export interface ResultBlock {
   id: string;
-  titleParams: Record<string, string>; // app5 and app6: { code }; others: { n, name }
+  titleParams: Record<string, string>; // app3, app5 and app6: { code } (app3 also { percent }, or none for its total); others: { n, name }
   fields: ResultField[];
 }
 
@@ -69,19 +76,64 @@ export function buildSections(result: OkCalcResult): ResultSection[] {
     ],
   };
 
-  // Appendix 6, Part I: one row, code 603, the sum of all taxable interest.
+  // Appendix 3, Part I, as the form has it: row 1 per code, rows 3 to 5 per group of flat expenses, then row 6.
+  const app3: ResultSection = {
+    id: 'app3',
+    blocks:
+      result.appendix3.length === 0
+        ? []
+        : [
+            ...result.appendix3.flatMap((group): ResultBlock[] => {
+              const base = `app3.${group.id}`;
+              return [
+                ...group.codes.map(({ code, gross }) => ({
+                  id: `app3.${code}`,
+                  titleParams: { code },
+                  fields: [amount(`app3.${code}.gross`, 'app3Gross', gross.value)],
+                })),
+                {
+                  id: base,
+                  titleParams: { percent: group.id },
+                  fields: [
+                    amount(`${base}.gross`, 'app3Base', group.gross),
+                    amount(`${base}.expenses`, 'app3Expenses', group.expenses),
+                    amount(`${base}.taxable`, 'app3Taxable', group.taxable),
+                  ],
+                },
+              ];
+            }),
+            {
+              id: 'app3.total',
+              titleParams: {},
+              fields: [amount('app3.total', 'app3Total', result.appendix3Total)],
+            },
+          ],
+  };
+
+  // Appendix 6, Part I: code 603 (the sum of all taxable interest) and code 606 (payouts for ads).
+  const { appendix6, appendix6Other } = result;
   const app6: ResultSection = {
     id: 'app6',
-    blocks:
-      result.appendix6.items.length === 0
+    blocks: [
+      ...(appendix6.items.length === 0
         ? []
         : [
             {
               id: 'app6',
-              titleParams: { code: result.appendix6.code },
-              fields: [amount('app6.603.gross', 'interestGross', result.appendix6.gross.value)],
+              titleParams: { code: appendix6.code },
+              fields: [amount('app6.603.gross', 'interestGross', appendix6.gross.value)],
             },
-          ],
+          ]),
+      ...(appendix6Other.items.length === 0
+        ? []
+        : [
+            {
+              id: 'app6.606',
+              titleParams: { code: appendix6Other.code },
+              fields: [amount('app6.606.gross', 'otherGross', appendix6Other.gross.value)],
+            },
+          ]),
+    ],
   };
 
   const app8p1: ResultSection = {
@@ -156,7 +208,7 @@ export function buildSections(result: OkCalcResult): ResultSection[] {
     }),
   };
 
-  return [app5, app6, app8p1, app8p3, app9p2];
+  return [app3, app5, app6, app8p1, app8p3, app9p2];
 }
 
 /** The sections the user needs: app5 only with sales, the others only with rows. Order kept. */

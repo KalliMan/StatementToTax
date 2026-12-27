@@ -5,6 +5,18 @@ has a written plan in [`docs/plans/`](docs/plans).
 
 ## December 2026
 
+### Facebook and Instagram payouts to creators
+
+- Payouts from Meta can now be typed in under „Ръчно въвеждане“: the monetization tool, the day the money arrived,
+  the currency and the amount.
+- The check step asks which kind of income they are, once for each tool. The tool never chooses, and nothing is
+  preselected.
+- The results fill in Appendix 3, Part I up to row 6 (codes 304, 306 and 307) or Appendix 6, code 606. Payouts
+  marked as a trader's activity are only listed: Appendix 2 is not filled in.
+- Social security, VAT registration and advance tax are not calculated. The checklist says that they exist.
+- Tax withheld on a payout is not supported yet: such a payout is refused with a message. There is no reader for
+  Meta's files yet.
+
 ### Your answers stay after a page reload
 
 - The answers of the check step (countries, euro values of crypto trades, transfers, which shares are the same) are

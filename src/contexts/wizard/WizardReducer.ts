@@ -1,7 +1,13 @@
 import type { ManualEntry } from '../../brokers/manual';
 import { MANUAL_BROKER } from '../../brokers/manual';
 import { config } from '../../config';
-import { buildSections, firstFieldId, sectionFieldIds, type ResultSectionId } from '../../lib/resultSections';
+import {
+  buildSections,
+  firstFieldId,
+  sectionFieldIds,
+  visibleSections,
+  type ResultSectionId,
+} from '../../lib/resultSections';
 import type { ComputeOutcome, PreparedInput, UserAnswers } from '../../pipeline';
 import { digestOf, dropAnswersOfChangedFiles } from './savedAnswers';
 import type { UploadedFile, WizardAction, WizardStep } from './WizardActionTypes';
@@ -197,6 +203,16 @@ export function wizardReducer(state: WizardState, action: WizardAction): WizardS
       return { ...state, answers: { ...state.answers, sameSecurity }, ...staleResults(state) };
     }
 
+    case 'SET_PAYOUT_KIND':
+      return {
+        ...state,
+        answers: {
+          ...state.answers,
+          payoutKinds: { ...state.answers.payoutKinds, [action.tool]: action.kind },
+        },
+        ...staleResults(state),
+      };
+
     case 'CLEAR_ANSWERS':
       return { ...state, answers: { countries: {} }, restored: false, ...staleResults(state) };
 
@@ -213,8 +229,9 @@ export function wizardReducer(state: WizardState, action: WizardAction): WizardS
     case 'CALCULATION_FINISHED': {
       const finished = { ...state, calculating: false, outcome: action.outcome };
       if (action.outcome.status !== 'ok') return finished;
-      const sections = buildSections(action.outcome.result);
-      return { ...finished, selectedFieldId: firstFieldId(sections), sectionId: 'app5' };
+      const { result } = action.outcome;
+      const sections = visibleSections(result, buildSections(result));
+      return { ...finished, selectedFieldId: firstFieldId(sections), sectionId: sections[0]?.id ?? 'app5' };
     }
 
     case 'TOGGLE_ENTERED':

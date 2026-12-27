@@ -39,3 +39,19 @@ export function interest(walk: Walk, e: BrokerEvent, date: string): void {
   // OPEN QUESTION: lending-interest-code
   if (kind === 'securities-lending') walk.markUse('lending-interest-code', e.id);
 }
+
+export function payout(walk: Walk, e: BrokerEvent, date: string): void {
+  if (date < walk.firstDay) return;
+  const gross = walk.convert(e.gross as Money, date, e);
+  if (!gross) return;
+  const { payer, tool, kind } = e.payout as Required<NonNullable<BrokerEvent['payout']>>;
+  walk.payoutItems.push({
+    kind,
+    item: { eventId: e.id, source: e.source, date, payer, tool, gross },
+  });
+  if (gross.quote?.noRateDay) walk.markUse('no-rate-day', e.id);
+  // OPEN QUESTION: creator-income-kind
+  walk.markUse('creator-income-kind', e.id);
+  // OPEN QUESTION: payout-amount
+  if (gross.original.currency !== 'EUR') walk.markUse('payout-amount', e.id);
+}

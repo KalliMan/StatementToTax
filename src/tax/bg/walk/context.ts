@@ -1,13 +1,20 @@
 import { Dec } from '../../../core/decimal';
 import { instrumentKey } from '../../../core/events';
-import type { BrokerEvent, Instrument, Money } from '../../../core/events';
+import type { BrokerEvent, Instrument, Money, PayoutKind } from '../../../core/events';
 import type { Issue } from '../../../core/issues';
 import type { RateTable } from '../../../rates/RateTable';
 import { toEur } from '../conversion';
 import type { Conversion } from '../conversion';
 import type { HoldingState, LotRecord } from '../holdings';
 import type { LevaCostRounding, OpenQuestionId } from '../openQuestions';
-import type { CryptoReward, CryptoTransferOut, DividendItem, InterestItem, SaleDetail } from '../results';
+import type {
+  CryptoReward,
+  CryptoTransferOut,
+  DividendItem,
+  InterestItem,
+  PayoutItem,
+  SaleDetail,
+} from '../results';
 import { EURO_START } from '../rules';
 import { instrumentLabel, issue } from './common';
 
@@ -21,6 +28,7 @@ export class Walk {
   readonly sales: SaleDetail[] = [];
   readonly dividendGroups = new Map<string, DividendItem[]>();
   readonly interestItems: InterestItem[] = [];
+  readonly payoutItems: { kind: PayoutKind; item: PayoutItem }[] = [];
   readonly cryptoTransfersOut: CryptoTransferOut[] = [];
   readonly cryptoRewards: CryptoReward[] = [];
 
